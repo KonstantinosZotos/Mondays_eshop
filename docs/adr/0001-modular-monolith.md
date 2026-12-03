@@ -27,7 +27,7 @@ Rules that keep the modules independent:
 3. **Views stay thin.** They handle HTTP only; business logic lives in services,
    where it can be tested without HTTP.
 4. **Side effects react to events.** E.g. when an order is placed, the
-   notifications and tax-sync modules react to it; the orders module doesn't
+   notifications and xqpos-sync modules react to it; the orders module doesn't
    need to know they exist.
 
 ## Alternatives considered
@@ -43,7 +43,7 @@ Rules that keep the modules independent:
 
 - One codebase, one deployment, one database: simple to run, debug and test.
 - Database transactions keep related data consistent (an order, its loyalty
-  points and its tax-sync entry are saved together or not at all).
+  points and its xqpos-sync entry are saved together or not at all).
 - Clear module boundaries make it easy to add features, and to extract a module
   into its own service later if a real need appears.
 - The boundary rules are a convention, not enforced by the framework, so code
