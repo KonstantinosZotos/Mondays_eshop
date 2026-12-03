@@ -31,6 +31,8 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 # ---------------------------------------------------------------------------
 
 DJANGO_APPS = [
+    # Must come before django.contrib.admin so admin shows el/en fields.
+    "modeltranslation",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -53,6 +55,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "apps.core",
     "apps.accounts",
+    "apps.stores",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -163,6 +166,11 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 USE_I18N = True
 
+# Translated database fields (django-modeltranslation): a field "name" gets
+# columns name_el and name_en. Greek is required; English falls back to Greek.
+MODELTRANSLATION_DEFAULT_LANGUAGE = "el"
+MODELTRANSLATION_FALLBACK_LANGUAGES = ("el",)
+
 TIME_ZONE = "Europe/Athens"
 USE_TZ = True  # store all times in UTC, show them in Athens time
 
@@ -227,7 +235,10 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     # Give shared choice lists one clear name in the generated TypeScript types.
-    "ENUM_NAME_OVERRIDES": {"HealthStateEnum": "apps.core.views.HEALTH_STATES"},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthStateEnum": "apps.core.views.HEALTH_STATES",
+        "StoreStatusEnum": "apps.stores.selectors.StoreState",
+    },
 }
 
 # ---------------------------------------------------------------------------

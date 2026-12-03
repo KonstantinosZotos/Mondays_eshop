@@ -20,6 +20,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 # Each module adds its routes here.
 api_v1_patterns: list = [
     path("accounts/", include("apps.accounts.urls")),
+    path("stores/", include("apps.stores.urls")),
 ]
 
 urlpatterns = [

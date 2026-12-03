@@ -19,6 +19,7 @@ backend/                Django + Django REST Framework API
   apps/                 one folder per business module
     core/               shared building blocks (base models, health check)
     accounts/           users, saved addresses, login (django-allauth)
+    stores/             stores, opening hours, delivery zones, store staff
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
 docs/architecture/      database design
@@ -55,11 +56,15 @@ pnpm dev:order
 | Login/signup API docs (allauth) | http://localhost:8000/_allauth/openapi.html |
 | Email inbox (Mailpit) | http://localhost:8025 |
 
-Create an admin login with:
+Create an admin login, and load the initial stores (first time only):
 
 ```bash
 docker compose exec backend python manage.py createsuperuser
+docker compose exec backend python manage.py load_initial_stores
 ```
+
+The stores' opening hours are placeholders to
+correct in admin. Each starts with a temporary 4 km delivery zone.
 
 ## Trying the login flow
 

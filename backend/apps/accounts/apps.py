@@ -7,7 +7,7 @@ class AccountsConfig(AppConfig):
 
     name = "apps.accounts"
     label = "accounts"
-    verbose_name = _("Accounts")
+    verbose_name = _("Users")  # "Accounts" is already used by allauth in admin
 
     def ready(self) -> None:
         # Register the API docs extension (importing the module is enough).
