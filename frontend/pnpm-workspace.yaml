@@ -1,0 +1,6 @@
+# Every folder in apps/ and packages/ is its own package in one workspace.
+# apps/      deployable websites (order, later portal and site)
+# packages/  shared code (later ui components and the generated API client)
+packages:
+  - 'apps/*'
+  - 'packages/*'

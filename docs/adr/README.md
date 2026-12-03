@@ -1,0 +1,12 @@
+# Architecture Decision Records (ADRs)
+
+Each file records one important technical decision: the situation, what we
+chose, the alternatives, and the trade-offs we accepted. They explain *why*
+the code looks the way it does, long after the decision was made.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-modular-monolith.md) | Modular monolith architecture | Accepted |
+| [0002](0002-tech-stack.md) | Technology stack | Accepted |
+
+New ADRs copy the structure of an existing one and take the next number.

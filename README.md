@@ -1,0 +1,91 @@
+# Mondays
+
+Online ordering platform for Mondays café: pickup and delivery from multiple
+stores, loyalty, coupons, a portal for each store, and receipts through the
+stores' tax software.
+
+| Surface | URL (production) | Code |
+|---|---|---|
+| Marketing site | mondayscafe.gr | `frontend/apps/site` (later) |
+| Ordering app | order.mondayscafe.gr | `frontend/apps/order` |
+| Store portal | (later) | `frontend/apps/portal` (later) |
+| API + admin | (later) | `backend/` |
+
+## Project structure
+
+```
+backend/                Django + Django REST Framework API
+  config/               project settings (base / dev / test / prod) and URLs
+  apps/                 one folder per business module
+    core/               shared building blocks (base models, health check)
+    accounts/           users and login
+frontend/               pnpm workspace with all web apps
+  apps/order/           customer ordering app (React + TypeScript + Vite)
+docs/adr/               architecture decision records: why things are built this way
+docker-compose.yml      local database and backend
+```
+
+Architecture: a **modular monolith**, explained in
+[docs/adr/0001-modular-monolith.md](docs/adr/0001-modular-monolith.md).
+
+## Running locally
+
+**Requirements:** Docker Desktop, Node.js 26+, pnpm, and uv.
+
+```bash
+# 1. Create your local settings file (first time only), then set DJANGO_SECRET_KEY in it
+cp .env.example .env
+
+# 2. Start the database and the API (applies migrations automatically)
+docker compose up
+
+# 3. In a second terminal, start the ordering app
+cd frontend
+pnpm install
+pnpm dev:order
+```
+
+| What | Where |
+|---|---|
+| Ordering app | http://localhost:5173 |
+| API docs (Swagger) | http://localhost:8000/api/docs/ |
+| Health check | http://localhost:8000/api/health/ |
+| Django admin | http://localhost:8000/admin/ |
+
+Create an admin login with:
+
+```bash
+docker compose exec backend python manage.py createsuperuser
+```
+
+## Common commands
+
+**Backend** (run inside the container, which has the database):
+
+```bash
+docker compose exec backend pytest                           # run tests
+docker compose exec backend python manage.py makemigrations  # after changing models
+docker compose exec backend python manage.py migrate         # apply migrations
+```
+
+Linting doesn't need the database, so it can run from `backend/` on your Mac:
+
+```bash
+uv run ruff check .        # find problems
+uv run ruff format .       # auto-format code
+```
+
+**Frontend** (from `frontend/`):
+
+```bash
+pnpm lint          # find problems
+pnpm typecheck     # TypeScript checks
+pnpm format        # auto-format code
+pnpm build         # production build
+```
+
+## Continuous integration
+
+Every push runs [.github/workflows/ci.yml](.github/workflows/ci.yml): linting,
+formatting, a missing-migration check and tests for the backend, and
+formatting, linting, type-checking and a build for the frontend.

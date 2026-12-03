@@ -1,0 +1,76 @@
+# Continuous Integration: on every push and pull request, GitHub checks that
+# the code is formatted, lint-free, type-safe, and that all tests pass.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # A real PostGIS database for the tests, same image as local development.
+    services:
+      db:
+        image: imresamu/postgis:18-3.6
+        env:
+          POSTGRES_DB: mondays
+          POSTGRES_USER: mondays
+          POSTGRES_PASSWORD: mondays
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mondays -d mondays"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
+      DATABASE_URL: postgres://mondays:mondays@localhost:5432/mondays
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Check formatting
+        run: uv run ruff format --check .
+      - name: Check for model changes without a migration
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Run tests
+        run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check formatting
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Build
+        run: pnpm build
