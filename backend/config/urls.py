@@ -7,15 +7,19 @@ Top-level URL routes.
 - /api/docs/      interactive API documentation (Swagger UI)
 - /api/v1/...     feature endpoints, versioned so the mobile app can't break
                   when the API changes later
+- /_allauth/...   signup, login, email verification, password reset (allauth)
+                  /_allauth/browser/v1/...  for the websites (login cookie)
+                  /_allauth/app/v1/...      for the mobile app (session token)
+                  /_allauth/openapi.html    documentation of these endpoints
 """
 
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+# Each module adds its routes here.
 api_v1_patterns: list = [
-    # Each module adds its routes here, e.g.
-    # path("catalog/", include("apps.catalog.urls")),
+    path("accounts/", include("apps.accounts.urls")),
 ]
 
 urlpatterns = [
@@ -24,4 +28,5 @@ urlpatterns = [
     path("api/v1/", include(api_v1_patterns)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
+    path("_allauth/", include("allauth.headless.urls")),
 ]

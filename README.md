@@ -18,9 +18,10 @@ backend/                Django + Django REST Framework API
   config/               project settings (base / dev / test / prod) and URLs
   apps/                 one folder per business module
     core/               shared building blocks (base models, health check)
-    accounts/           users and login
+    accounts/           users, saved addresses, login (django-allauth)
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
+docs/architecture/      database design
 docs/adr/               architecture decision records: why things are built this way
 docker-compose.yml      local database and backend
 ```
@@ -51,6 +52,8 @@ pnpm dev:order
 | API docs (Swagger) | http://localhost:8000/api/docs/ |
 | Health check | http://localhost:8000/api/health/ |
 | Django admin | http://localhost:8000/admin/ |
+| Login/signup API docs (allauth) | http://localhost:8000/_allauth/openapi.html |
+| Email inbox (Mailpit) | http://localhost:8025 |
 
 Create an admin login with:
 
@@ -58,9 +61,28 @@ Create an admin login with:
 docker compose exec backend python manage.py createsuperuser
 ```
 
+## Trying the login flow
+
+Login is handled by django-allauth ([ADR 0003](docs/adr/0003-authentication.md)).
+To try it without a frontend, use the mobile-app endpoints:
+
+1. Open http://localhost:8000/_allauth/openapi.html, scroll to
+   **Authentication: Account → POST /_allauth/{client}/v1/auth/signup**, click
+   **Try it out**, choose `client` = `app`, and send `email`, `password`,
+   `first_name`, `last_name` and `phone`. Copy `meta.session_token` from the
+   response.
+2. Open http://localhost:8025, find the verification email and copy the code.
+3. **POST /_allauth/{client}/v1/auth/email/verify** with `client` = `app`,
+   `{"key": "<code>"}`, and `X-Session-Token` = the token from step 1. The
+   response contains a new `session_token`: you are logged in.
+4. In http://localhost:8000/api/docs/, click **Authorize**, paste that token
+   under `sessionToken`, and try `/api/v1/accounts/me/` and
+   `/api/v1/accounts/addresses/`.
+
 ## Common commands
 
-**Backend** (run inside the container, which has the database):
+**Backend** (run inside the container, which has the database and the map
+libraries Django needs):
 
 ```bash
 docker compose exec backend pytest                           # run tests

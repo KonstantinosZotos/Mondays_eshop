@@ -37,11 +37,16 @@ DJANGO_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.gis",  # PostGIS: map points and delivery zones
 ]
 
 THIRD_PARTY_APPS = [
     "rest_framework",
     "drf_spectacular",
+    "phonenumber_field",
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
 ]
 
 # Our own modules. Each business area is one Django app inside apps/.
@@ -61,6 +66,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -89,6 +95,8 @@ TEMPLATES = [
 # One URL holds all connection details, e.g.
 # postgres://user:password@host:5432/dbname
 DATABASES = {"default": env.db("DATABASE_URL")}
+# Use the PostGIS flavour of the PostgreSQL backend (adds geographic queries).
+DATABASES["default"]["ENGINE"] = "django.contrib.gis.db.backends.postgis"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------------------------------------------------------------------------
@@ -105,6 +113,43 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",  # Django admin login
+    "allauth.account.auth_backends.AuthenticationBackend",  # customer login
+]
+
+# --- django-allauth: sign up, login, email verification, password reset ---
+# Docs: https://docs.allauth.org/en/latest/headless/
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # our User has no username
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]  # "*" means required
+# Extra signup fields (name, phone, language, newsletter consent)
+ACCOUNT_SIGNUP_FORM_CLASS = "apps.accounts.forms.SignupForm"
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # must verify email before logging in
+# Users type a short code from the email instead of clicking a link:
+# works the same in the browser and in the mobile app.
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_PASSWORD_RESET_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "Mondays · "  # branded email templates come in step 7
+
+HEADLESS_ONLY = True  # API only: allauth renders no HTML pages of its own
+HEADLESS_SERVE_SPECIFICATION = True  # auth API docs at /_allauth/openapi.html
+# Show those docs with Swagger UI (has "Try it out") instead of Redoc (read-only).
+HEADLESS_SPECIFICATION_TEMPLATE_NAME = "accounts/auth_api_docs.html"
+
+# Where the ordering app lives, used to build links inside emails.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+HEADLESS_FRONTEND_URLS = {
+    "account_signup": f"{FRONTEND_URL}/account/signup",
+    "account_confirm_email": f"{FRONTEND_URL}/account/verify-email/{{key}}",
+    "account_reset_password": f"{FRONTEND_URL}/account/password/reset",
+    "account_reset_password_from_key": f"{FRONTEND_URL}/account/password/reset/{{key}}",
+}
+
+# Phone numbers typed without a country code are treated as Greek.
+PHONENUMBER_DEFAULT_REGION = "GR"
 
 # ---------------------------------------------------------------------------
 # Languages and time
@@ -131,6 +176,32 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # ---------------------------------------------------------------------------
+# Email
+# ---------------------------------------------------------------------------
+
+# One URL describes the email server, e.g. smtp+tls://user:password@host:587
+# Development uses Mailpit, a fake inbox at http://localhost:8025.
+# The fallback prints emails to the console.
+_email = env.email_url("EMAIL_URL", default="consolemail://")
+_email_options = {
+    "host": _email.get("EMAIL_HOST"),
+    "port": _email.get("EMAIL_PORT"),
+    "username": _email.get("EMAIL_HOST_USER"),
+    "password": _email.get("EMAIL_HOST_PASSWORD"),
+    "use_tls": _email.get("EMAIL_USE_TLS"),
+    "use_ssl": _email.get("EMAIL_USE_SSL"),
+}
+# Django 6.1 format for email servers ("mailers"). Empty options are left out,
+# because backends such as the console one accept no server options.
+MAILERS = {
+    "default": {
+        "BACKEND": _email["EMAIL_BACKEND"],
+        "OPTIONS": {key: value for key, value in _email_options.items() if value},
+    },
+}
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mondays <no-reply@mondayscafe.gr>")
+
+# ---------------------------------------------------------------------------
 # Django REST Framework
 # ---------------------------------------------------------------------------
 
@@ -138,7 +209,12 @@ REST_FRAMEWORK = {
     # Secure by default: every endpoint requires login unless it explicitly
     # opts out (e.g. the public menu or the health check).
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # Listed first so that requests without login get "401 Unauthorized"
+    # (log in, please) instead of "403 Forbidden" (not allowed).
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        # Mobile app: the "X-Session-Token" header returned at login
+        "apps.accounts.authentication.SessionTokenAuthentication",
+        # Web: the login cookie set by allauth (with CSRF protection)
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
