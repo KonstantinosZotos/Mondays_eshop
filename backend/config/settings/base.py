@@ -236,6 +236,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Backend API for the Mondays ordering platform.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Describe requests and responses separately, so fields that are always in
+    # responses are marked required (the generated TypeScript types need no
+    # "might be undefined" checks for them).
+    "COMPONENT_SPLIT_REQUEST": True,
     # Give shared choice lists one clear name in the generated TypeScript types.
     "ENUM_NAME_OVERRIDES": {
         "HealthStateEnum": "apps.core.views.HEALTH_STATES",

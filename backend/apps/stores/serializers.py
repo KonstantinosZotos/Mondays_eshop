@@ -25,6 +25,7 @@ class OpeningHoursSerializer(serializers.ModelSerializer):
     class Meta:
         model = OpeningHours
         fields = ["weekday", "opens_at", "closes_at"]
+        read_only_fields = fields
 
 
 class StoreSerializer(serializers.ModelSerializer):
@@ -58,6 +59,7 @@ class StoreSerializer(serializers.ModelSerializer):
             "next_opening_at",
             "opening_hours",
         ]
+        read_only_fields = fields  # output only: also marks them required in the API schema
 
     @extend_schema_field(OpenApiTypes.DOUBLE)
     def get_latitude(self, store: Store) -> float:

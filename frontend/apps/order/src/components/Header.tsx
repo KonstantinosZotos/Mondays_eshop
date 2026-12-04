@@ -1,0 +1,39 @@
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+
+import logo from '../assets/logo.png'
+import { LANGUAGES } from '../i18n'
+
+export function Header() {
+  const { t } = useTranslation()
+  return (
+    <header className="border-b border-stone-200 bg-white">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2">
+        <Link to="/" aria-label={t('app.home')}>
+          <img src={logo} alt="Monday's" className="h-12 w-auto" width={92} height={48} />
+        </Link>
+        <LanguageSwitch />
+      </div>
+    </header>
+  )
+}
+
+function LanguageSwitch() {
+  const { t, i18n } = useTranslation()
+  return (
+    <div role="group" aria-label={t('app.language')} className="flex rounded-full bg-stone-100 p-1">
+      {LANGUAGES.map((language) => (
+        <button
+          key={language}
+          type="button"
+          lang={language}
+          aria-pressed={i18n.language === language}
+          onClick={() => void i18n.changeLanguage(language)}
+          className="rounded-full px-3 py-1 text-sm font-semibold uppercase text-stone-600 aria-pressed:bg-white aria-pressed:text-stone-900 aria-pressed:shadow-sm"
+        >
+          {language === 'el' ? 'ΕΛ' : 'EN'}
+        </button>
+      ))}
+    </div>
+  )
+}

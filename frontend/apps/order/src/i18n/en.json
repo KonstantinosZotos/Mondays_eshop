@@ -1,0 +1,53 @@
+{
+  "app": {
+    "title": "Monday's · Order",
+    "home": "Home",
+    "language": "Language",
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "retry": "Try again",
+    "notFound": "Page not found.",
+    "backHome": "Back to the home page"
+  },
+  "stores": {
+    "choose": "Choose a store",
+    "chooseHint": "See the menu and order from the store near you.",
+    "change": "Change",
+    "open": "Open",
+    "closed": "Closed",
+    "paused": "Paused",
+    "closedBanner": "The store is closed.",
+    "pausedBanner": "The store isn't taking online orders right now.",
+    "browseOnly": "You can browse the menu, but not order.",
+    "opensToday": "Opens today at {{time}}",
+    "opensTomorrow": "Opens tomorrow at {{time}}",
+    "opensOn": "Opens on {{day}} at {{time}}",
+    "notFound": "Store not found."
+  },
+  "menu": {
+    "categories": "Categories",
+    "empty": "The menu isn't available right now.",
+    "unavailable": "Unavailable",
+    "outOfStock": "Out of stock",
+    "add": "Add",
+    "addToCart": "Add · {{price}}",
+    "storeClosed": "The store is closed",
+    "required": "Required",
+    "optional": "Optional",
+    "chooseOne": "Choose 1",
+    "chooseExactly": "Choose {{count}}",
+    "chooseUpTo": "Up to {{count}}",
+    "chooseBetween": "Choose {{min}} to {{max}}",
+    "missing": "Choose: {{groups}}",
+    "quantity": "Quantity",
+    "decrease": "Fewer",
+    "increase": "More",
+    "close": "Close"
+  },
+  "cart": {
+    "view": "Cart",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "added": "Added to cart"
+  }
+}

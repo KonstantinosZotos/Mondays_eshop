@@ -4,9 +4,11 @@
   "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev:order": "pnpm --filter @mondays/order dev",
+    "api:sync": "docker compose exec -T backend python manage.py spectacular --lang en --validate --fail-on-warn > packages/api/openapi.yaml && pnpm --filter @mondays/api generate",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

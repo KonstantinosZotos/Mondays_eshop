@@ -6,7 +6,6 @@ Input and output serializers are separate on purpose: what a client may send
 """
 
 from django.utils.translation import gettext_lazy as _
-from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from phonenumber_field.serializerfields import PhoneNumberField
 from rest_framework import serializers
@@ -60,12 +59,13 @@ class AddressOutputSerializer(serializers.ModelSerializer):
             "longitude",
             "is_default",
         ]
+        read_only_fields = fields  # output only: also marks them required in the API schema
 
-    @extend_schema_field(OpenApiTypes.DOUBLE)
+    @extend_schema_field({"type": "number", "format": "double", "nullable": True})
     def get_latitude(self, address: Address) -> float | None:
         return address.location.y if address.location else None
 
-    @extend_schema_field(OpenApiTypes.DOUBLE)
+    @extend_schema_field({"type": "number", "format": "double", "nullable": True})
     def get_longitude(self, address: Address) -> float | None:
         return address.location.x if address.location else None
 

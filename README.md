@@ -20,8 +20,10 @@ backend/                Django + Django REST Framework API
     core/               shared building blocks (base models, health check)
     accounts/           users, saved addresses, login (django-allauth)
     stores/             stores, opening hours, delivery zones, store staff
+    catalog/            products, catalogues (price lists), modifiers, menu API
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
+  packages/api/         typed API client, generated from the backend's OpenAPI schema
 docs/architecture/      database design
 docs/adr/               architecture decision records: why things are built this way
 docker-compose.yml      local database and backend
@@ -111,11 +113,19 @@ uv run ruff format .       # auto-format code
 **Frontend** (from `frontend/`):
 
 ```bash
+pnpm test          # run tests (Vitest)
 pnpm lint          # find problems
 pnpm typecheck     # TypeScript checks
 pnpm format        # auto-format code
 pnpm build         # production build
+pnpm api:sync      # after changing the API: refresh the frontend's API types
 ```
+
+`pnpm api:sync` exports the OpenAPI schema from Django (needs `docker compose up`)
+and regenerates `packages/api/src/schema.ts`. CI fails if you forget.
+
+The ordering app reads its settings from `frontend/apps/order/.env.local`
+(copy `.env.example`); see that file for the Google Maps key.
 
 ## Continuous integration
 

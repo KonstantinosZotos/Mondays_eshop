@@ -1,0 +1,76 @@
+/**
+ * The cart, kept in the browser with Zustand and saved in localStorage, so it
+ * survives a page reload.
+ *
+ * Prices here are for display only. At checkout the server prices the cart
+ * again from the ids (product and modifier ids) stored in each line.
+ */
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+import type { Cents } from '../../lib/money'
+import type { ApiModifierChoice } from '../menu/selection'
+
+export interface CartLine {
+  /** Same product with the same options = same key, so the quantities add up. */
+  key: string
+  productId: number
+  name: string
+  summary: string // "Medium, Oat milk"
+  choices: ApiModifierChoice[]
+  unitPrice: Cents
+  quantity: number
+}
+
+export type NewCartLine = Omit<CartLine, 'key'>
+
+interface CartState {
+  storeSlug: string | null
+  currency: string
+  lines: CartLine[]
+  addLine: (storeSlug: string, currency: string, line: NewCartLine) => void
+  clear: () => void
+}
+
+export const MAX_QUANTITY = 99 // same limit as the backend
+
+export function lineKey(productId: number, choices: ApiModifierChoice[]): string {
+  return `${productId}:${JSON.stringify(choices)}`
+}
+
+export const useCart = create<CartState>()(
+  persist(
+    (set) => ({
+      storeSlug: null,
+      currency: 'EUR',
+      lines: [],
+
+      addLine: (storeSlug, currency, line) =>
+        set((state) => {
+          // A cart belongs to one store. (Step 6b warns before switching stores.)
+          const lines = state.storeSlug === storeSlug ? state.lines : []
+          const key = lineKey(line.productId, line.choices)
+          const existing = lines.find((l) => l.key === key)
+          const updated = existing
+            ? lines.map((l) =>
+                l.key === key
+                  ? { ...l, quantity: Math.min(l.quantity + line.quantity, MAX_QUANTITY) }
+                  : l,
+              )
+            : [...lines, { ...line, key }]
+          return { storeSlug, currency, lines: updated }
+        }),
+
+      clear: () => set({ storeSlug: null, lines: [] }),
+    }),
+    { name: 'mondays.cart', version: 1 },
+  ),
+)
+
+export function cartCount(lines: readonly CartLine[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity, 0)
+}
+
+export function cartSubtotal(lines: readonly CartLine[]): Cents {
+  return lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+}

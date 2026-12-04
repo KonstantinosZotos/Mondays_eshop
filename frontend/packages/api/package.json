@@ -1,0 +1,24 @@
+{
+  "name": "@mondays/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Typed client for the Mondays API, generated from the backend's OpenAPI schema.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml --output src/schema.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "5.9.3"
+  },
+  "//": [
+    "typescript 5 is only for openapi-typescript, which needs the TypeScript 5 JavaScript API",
+    "(gone in TypeScript 7). The apps type-check this package's code with TypeScript 7."
+  ]
+}

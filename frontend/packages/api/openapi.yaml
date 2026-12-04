@@ -1,0 +1,1000 @@
+openapi: 3.0.3
+info:
+  title: Mondays API
+  version: 0.1.0
+  description: Backend API for the Mondays ordering platform.
+paths:
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      description: |-
+        Reports whether the API is running and can reach the database.
+
+        Used by the frontend during development, and later by the hosting
+        platform to know when the app is ready to receive traffic.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+          description: ''
+  /api/v1/accounts/addresses/:
+    get:
+      operationId: v1_accounts_addresses_list
+      description: List your saved addresses, or add a new one.
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AddressOutput'
+          description: ''
+    post:
+      operationId: v1_accounts_addresses_create
+      description: List your saved addresses, or add a new one.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressOutput'
+          description: ''
+  /api/v1/accounts/addresses/{address_id}/:
+    get:
+      operationId: v1_accounts_addresses_retrieve
+      description: View, change or delete one of your saved addresses.
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressOutput'
+          description: ''
+    patch:
+      operationId: v1_accounts_addresses_partial_update
+      description: View, change or delete one of your saved addresses.
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressInputRequest'
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressOutput'
+          description: ''
+    delete:
+      operationId: v1_accounts_addresses_destroy
+      description: View, change or delete one of your saved addresses.
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/accounts/addresses/{address_id}/set-default/:
+    post:
+      operationId: v1_accounts_addresses_set_default_create
+      description: Make one of your saved addresses the default.
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressOutput'
+          description: ''
+  /api/v1/accounts/me/:
+    get:
+      operationId: v1_accounts_me_retrieve
+      description: The logged-in user's own profile.
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: v1_accounts_me_partial_update
+      description: The logged-in user's own profile.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/accounts/me/delete/:
+    post:
+      operationId: v1_accounts_me_delete_create
+      description: Permanently delete the logged-in user's account. Requires the password.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/stores/:
+    get:
+      operationId: v1_stores_list
+      description: All active stores.
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Store'
+          description: ''
+  /api/v1/stores/{slug}/:
+    get:
+      operationId: v1_stores_retrieve
+      description: One store, by its slug.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+          description: ''
+  /api/v1/stores/{slug}/menu/:
+    get:
+      operationId: v1_stores_menu_retrieve
+      description: |-
+        The menu of a store: categories, products with the store's prices, and
+        their modifiers. Out-of-stock items are included with is_available=false.
+        Names come back in the request's language (Accept-Language: el or en).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+          description: ''
+  /api/v1/stores/delivery-check/:
+    get:
+      operationId: v1_stores_delivery_check_retrieve
+      description: Which store delivers to a location (if any).
+      parameters:
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+        description: Latitude, e.g. 37.9757
+        required: true
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+        description: Longitude, e.g. 23.7339
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryCheck'
+          description: ''
+  /api/v1/stores/nearby/:
+    get:
+      operationId: v1_stores_nearby_list
+      description: Pickup stores ordered by distance from a location, closest first.
+      parameters:
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+        description: Latitude, e.g. 37.9757
+        required: true
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+        description: Longitude, e.g. 23.7339
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StoreWithDistance'
+          description: ''
+components:
+  schemas:
+    AddressInputRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 50
+        street:
+          type: string
+          minLength: 1
+          maxLength: 255
+        street_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        floor:
+          type: string
+          maxLength: 20
+        doorbell_name:
+          type: string
+          maxLength: 100
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        postal_code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        notes:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        make_default:
+          type: boolean
+          default: false
+      required:
+      - city
+      - postal_code
+      - street
+      - street_number
+    AddressOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          type: string
+          readOnly: true
+          description: e.g. Home
+        street:
+          type: string
+          readOnly: true
+        street_number:
+          type: string
+          readOnly: true
+        floor:
+          type: string
+          readOnly: true
+        doorbell_name:
+          type: string
+          readOnly: true
+          title: Name on doorbell
+        city:
+          type: string
+          readOnly: true
+        postal_code:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          readOnly: true
+          title: Notes for the courier
+        latitude:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        is_default:
+          type: boolean
+          readOnly: true
+          title: Default address
+      required:
+      - city
+      - doorbell_name
+      - floor
+      - id
+      - is_default
+      - label
+      - latitude
+      - longitude
+      - notes
+      - postal_code
+      - street
+      - street_number
+    DeleteAccountInputRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          description: Current password, to confirm.
+      required:
+      - password
+    DeliveryCheck:
+      type: object
+      properties:
+        delivers:
+          type: boolean
+        store:
+          allOf:
+          - $ref: '#/components/schemas/StoreWithDistance'
+          nullable: true
+      required:
+      - delivers
+      - store
+    HealthCheck:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthStateEnum'
+        database:
+          $ref: '#/components/schemas/HealthStateEnum'
+      required:
+      - database
+      - status
+    HealthStateEnum:
+      enum:
+      - ok
+      - error
+      type: string
+      description: |-
+        * `ok` - ok
+        * `error` - error
+    Menu:
+      type: object
+      properties:
+        store:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        currency:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuCategory'
+      required:
+      - categories
+      - currency
+      - store
+    MenuCategory:
+      type: object
+      properties:
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuProduct'
+      required:
+      - image
+      - name
+      - products
+      - slug
+    MenuGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        min_choices:
+          type: integer
+          description: 0 = optional.
+        max_choices:
+          type: integer
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuModifier'
+      required:
+      - id
+      - max_choices
+      - min_choices
+      - modifiers
+      - name
+    MenuModifier:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: Extra charge.
+        is_default:
+          type: boolean
+          description: Pre-select it.
+        is_available:
+          type: boolean
+          description: 'False = out of stock: show greyed out.'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuNestedGroup'
+          description: Groups that open when this modifier is chosen.
+      required:
+      - groups
+      - id
+      - is_available
+      - is_default
+      - name
+      - price
+    MenuNestedGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        min_choices:
+          type: integer
+        max_choices:
+          type: integer
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuOption'
+      required:
+      - id
+      - max_choices
+      - min_choices
+      - modifiers
+      - name
+    MenuOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: Extra charge.
+        is_default:
+          type: boolean
+          description: Pre-select it.
+        is_available:
+          type: boolean
+          description: 'False = out of stock: show greyed out.'
+      required:
+      - id
+      - is_available
+      - is_default
+      - name
+      - price
+    MenuProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        is_available:
+          type: boolean
+          description: 'False = out of stock: show greyed out.'
+        modifier_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuGroup'
+      required:
+      - description
+      - id
+      - image
+      - is_available
+      - modifier_groups
+      - name
+      - price
+    OpeningHours:
+      type: object
+      properties:
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          readOnly: true
+        opens_at:
+          type: string
+          format: time
+          readOnly: true
+        closes_at:
+          type: string
+          format: time
+          readOnly: true
+      required:
+      - closes_at
+      - opens_at
+      - weekday
+    PatchedAddressInputRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 50
+        street:
+          type: string
+          minLength: 1
+          maxLength: 255
+        street_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        floor:
+          type: string
+          maxLength: 20
+        doorbell_name:
+          type: string
+          maxLength: 100
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        postal_code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        notes:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        make_default:
+          type: boolean
+          default: false
+    PatchedProfileRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+        preferred_language:
+          allOf:
+          - $ref: '#/components/schemas/PreferredLanguageEnum'
+          description: |-
+            Language used for emails.
+
+            * `el` - Ελληνικά
+            * `en` - English
+        marketing_opt_in:
+          type: boolean
+          title: Newsletter consent
+          description: The user agreed to receive marketing emails.
+    PreferredLanguageEnum:
+      enum:
+      - el
+      - en
+      type: string
+      description: |-
+        * `el` - Ελληνικά
+        * `en` - English
+    Profile:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email address
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+        preferred_language:
+          allOf:
+          - $ref: '#/components/schemas/PreferredLanguageEnum'
+          description: |-
+            Language used for emails.
+
+            * `el` - Ελληνικά
+            * `en` - English
+        marketing_opt_in:
+          type: boolean
+          title: Newsletter consent
+          description: The user agreed to receive marketing emails.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+    Store:
+      type: object
+      description: |-
+        A store as the ordering app sees it, including whether it can take orders
+        right now. Pass {"now": <datetime>} in the context to calculate the status
+        for a specific moment (all stores in one response use the same moment).
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          description: Used in web addresses.
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+        offers_pickup:
+          type: boolean
+          readOnly: true
+        offers_delivery:
+          type: boolean
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+        min_order_for_delivery:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Minimum order for delivery
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StoreStatusEnum'
+          readOnly: true
+        next_opening_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        opening_hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningHours'
+          readOnly: true
+      required:
+      - address
+      - delivery_fee
+      - latitude
+      - longitude
+      - min_order_for_delivery
+      - name
+      - next_opening_at
+      - offers_delivery
+      - offers_pickup
+      - opening_hours
+      - phone
+      - slug
+      - status
+    StoreStatusEnum:
+      enum:
+      - open
+      - paused
+      - closed
+      type: string
+      description: |-
+        * `open` - Open
+        * `paused` - Paused
+        * `closed` - Closed
+    StoreWithDistance:
+      type: object
+      description: |-
+        A store as the ordering app sees it, including whether it can take orders
+        right now. Pass {"now": <datetime>} in the context to calculate the status
+        for a specific moment (all stores in one response use the same moment).
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          description: Used in web addresses.
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+        offers_pickup:
+          type: boolean
+          readOnly: true
+        offers_delivery:
+          type: boolean
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+        min_order_for_delivery:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Minimum order for delivery
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StoreStatusEnum'
+          readOnly: true
+        next_opening_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        opening_hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningHours'
+          readOnly: true
+        distance_m:
+          type: integer
+          readOnly: true
+          description: Distance in metres.
+      required:
+      - address
+      - delivery_fee
+      - distance_m
+      - latitude
+      - longitude
+      - min_order_for_delivery
+      - name
+      - next_opening_at
+      - offers_delivery
+      - offers_pickup
+      - opening_hours
+      - phone
+      - slug
+      - status
+    WeekdayEnum:
+      enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      type: integer
+      description: |-
+        * `0` - Monday
+        * `1` - Tuesday
+        * `2` - Wednesday
+        * `3` - Thursday
+        * `4` - Friday
+        * `5` - Saturday
+        * `6` - Sunday
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    sessionToken:
+      type: apiKey
+      in: header
+      name: X-Session-Token

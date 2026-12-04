@@ -1,9 +1,10 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
     // During development, forward API requests and uploaded images to Django.
@@ -12,5 +13,9 @@ export default defineConfig({
       '/api': 'http://localhost:8000',
       '/media': 'http://localhost:8000',
     },
+  },
+  test: {
+    environment: 'jsdom', // a simulated browser, so components can render in tests
+    setupFiles: ['./src/test/setup.ts'],
   },
 })

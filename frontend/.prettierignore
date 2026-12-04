@@ -1,2 +1,5 @@
 pnpm-lock.yaml
 **/dist
+# Generated from the backend (pnpm api:sync)
+packages/api/openapi.yaml
+packages/api/src/schema.ts
