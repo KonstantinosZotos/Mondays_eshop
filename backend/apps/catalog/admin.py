@@ -88,7 +88,10 @@ class ProductAdmin(DragOrTypeOrderMixin, SortableAdminBase, TranslationAdmin):
     inlines = [ProductModifierGroupInline, ProductPriceInline, ProductUnavailableInline]
     fieldsets = [
         (None, {"fields": ["sku", "name", "description", "category", "image"]}),
-        (_("Sales"), {"fields": ["vat_rate", "sort_order", "is_active"]}),
+        (
+            _("Sales"),
+            {"fields": ["vat_rate", "includes_environmental_tax", "sort_order", "is_active"]},
+        ),
     ]
 
 
@@ -114,6 +117,13 @@ class ModifierGroupAdmin(SortableAdminBase, TranslationAdmin):
     search_fields = ["internal_name", "name"]
     inlines = [ModifierInline]
     fieldsets = [(None, {"fields": ["internal_name", "name", ("min_choices", "max_choices")]})]
+    readonly_fields = ["import_code"]
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj and obj.import_code:  # only imported groups have one
+            return [*fieldsets, (_("Menu import"), {"fields": ["import_code"]})]
+        return fieldsets
 
 
 class ModifierChildGroupInline(SortableTabularInline):

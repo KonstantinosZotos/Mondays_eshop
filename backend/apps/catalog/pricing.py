@@ -21,6 +21,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
@@ -165,3 +166,17 @@ def _price_choices(
                 code="too_many_choices",
             )
     return tuple(priced)
+
+
+# --- xqpos ------------------------------------------------------------------------------
+
+
+def xqpos_unit_price(price: Decimal, *, includes_environmental_tax: bool) -> Decimal:
+    """
+    The unit price to send to xqpos. xqpos adds the environmental tax
+    (settings.ENVIRONMENTAL_TAX) to some products by itself and our price already
+    includes it, so it is taken off here; otherwise the customer would pay it twice.
+    """
+    if not includes_environmental_tax:
+        return price
+    return max(price - settings.ENVIRONMENTAL_TAX, Decimal("0.00"))

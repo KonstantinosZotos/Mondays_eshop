@@ -6,6 +6,7 @@ from environment variables, never written in code. In development those
 variables come from the .env file at the repository root.
 """
 
+from decimal import Decimal
 from pathlib import Path
 
 import environ
@@ -227,6 +228,11 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mondays <no-reply@monday
 ORDER_ACCEPT_MINUTES = 10
 # Orders staff never mark as completed are completed this long after their promised time.
 ORDER_AUTO_COMPLETE_MINUTES = 60
+
+# Περιβαλλοντικός φόρος, per unit, on products marked "environmental tax" (the
+# old site's "foros"). Our prices include it; xqpos adds it by itself, so it is
+# taken off the prices sent to xqpos (step 10).
+ENVIRONMENTAL_TAX = Decimal("0.10")
 
 # ---------------------------------------------------------------------------
 # Background tasks (Django's Tasks framework)

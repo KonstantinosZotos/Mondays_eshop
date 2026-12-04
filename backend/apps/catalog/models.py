@@ -97,6 +97,15 @@ class Product(TimeStampedModel):
         choices=VatRate.choices,
         help_text=_("Its modifiers (extras) are taxed at the same rate."),
     )
+    includes_environmental_tax = models.BooleanField(
+        _("environmental tax"),
+        default=False,
+        help_text=_(
+            "Tick if the item carries the environmental tax (€0.10). The price here already "
+            "includes it. xqpos adds the tax by itself, so it is taken off the price sent "
+            "to xqpos."
+        ),
+    )
     modifier_groups = models.ManyToManyField(
         "ModifierGroup",
         through="ProductModifierGroup",
@@ -206,6 +215,15 @@ class ModifierGroup(TimeStampedModel):
         unique=True,
         help_text=_("Only shown in admin, to tell similar groups apart: Milk (coffees)"),
     )
+    import_code = models.CharField(
+        _("import code"),
+        max_length=30,
+        blank=True,
+        help_text=_(
+            "Set by the menu import (woofood:150), which finds the group again by it. "
+            "Leave it as it is."
+        ),
+    )
     min_choices = models.PositiveSmallIntegerField(
         _("minimum choices"), default=0, help_text=_("0 = optional, 1 or more = required.")
     )
@@ -224,6 +242,11 @@ class ModifierGroup(TimeStampedModel):
                 violation_error_message=_(
                     "Maximum choices must be at least 1 and not less than the minimum."
                 ),
+            ),
+            models.UniqueConstraint(
+                fields=["import_code"],
+                condition=~Q(import_code=""),
+                name="catalog_modifier_group_unique_import_code",
             ),
         ]
 
