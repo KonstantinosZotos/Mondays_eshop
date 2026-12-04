@@ -5,15 +5,19 @@
  *
  *   pnpm api:sync      (from frontend/: exports the schema from Django, then generates)
  *
- * so request paths, parameters and response shapes are checked by TypeScript.
+ * auth-schema.ts is generated the same way from django-allauth's schema
+ * (login, signup, email verification, password reset).
+ *
+ * So request paths, parameters and response shapes are checked by TypeScript.
  * If the backend renames a field, the apps fail to build instead of failing
  * in front of a customer.
  */
 import createClient, { type Middleware } from 'openapi-fetch'
 
+import type { components as authComponents, paths as authPaths } from './auth-schema'
 import type { components, paths } from './schema'
 
-export type { components, paths }
+export type { authComponents, authPaths, components, paths }
 
 type Schemas = components['schemas']
 
@@ -29,6 +33,9 @@ export type MenuGroup = Schemas['MenuGroup']
 export type MenuModifier = Schemas['MenuModifier']
 export type MenuNestedGroup = Schemas['MenuNestedGroup']
 export type MenuOption = Schemas['MenuOption']
+export type Profile = Schemas['Profile']
+export type Address = Schemas['AddressOutput']
+export type AddressInput = Schemas['AddressInputRequest']
 
 /** Thrown when the API answers with an error status (4xx/5xx). */
 export class ApiError extends Error {
@@ -48,28 +55,50 @@ export interface ApiClientOptions {
   baseUrl: string
   /** The current language ('el' or 'en'); the API answers in it. */
   getLanguage: () => string
+  /**
+   * Websites log in with a cookie, so requests that change something (POST,
+   * PATCH, DELETE) must carry Django's CSRF token, proving they come from our
+   * own pages. The mobile app uses a session token instead and leaves this out.
+   */
+  getCsrfToken?: () => string | undefined
 }
 
-export function createApiClient({ baseUrl, getLanguage }: ApiClientOptions) {
-  const client = createClient<paths>({
-    baseUrl,
-    // Look up fetch on every call rather than once at start-up, so tools that
-    // replace it (the fake API in tests) are picked up.
-    fetch: (request) => globalThis.fetch(request),
-  })
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
-  // Runs before every request: ask for names and messages in the current language.
-  const language: Middleware = {
+function middleware({ getLanguage, getCsrfToken }: ApiClientOptions): Middleware {
+  return {
+    // Runs before every request.
     onRequest({ request }) {
-      request.headers.set('Accept-Language', getLanguage())
+      request.headers.set('Accept-Language', getLanguage()) // answers in the current language
+      const csrfToken = getCsrfToken?.()
+      if (csrfToken && !SAFE_METHODS.includes(request.method)) {
+        request.headers.set('X-CSRFToken', csrfToken)
+      }
       return request
     },
   }
-  client.use(language)
+}
+
+// Look up fetch on every call rather than once at start-up, so tools that
+// replace it (the fake API in tests) are picked up.
+const lateFetch = (request: Request) => globalThis.fetch(request)
+
+/** Our own API (/api/...). */
+export function createApiClient(options: ApiClientOptions) {
+  const client = createClient<paths>({ baseUrl: options.baseUrl, fetch: lateFetch })
+  client.use(middleware(options))
+  return client
+}
+
+/** The login/signup API of django-allauth (/_allauth/...), typed from its own schema. */
+export function createAuthClient(options: ApiClientOptions) {
+  const client = createClient<authPaths>({ baseUrl: options.baseUrl, fetch: lateFetch })
+  client.use(middleware(options))
   return client
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>
+export type AuthClient = ReturnType<typeof createAuthClient>
 
 /**
  * openapi-fetch returns { data, error } instead of throwing. Data-loading

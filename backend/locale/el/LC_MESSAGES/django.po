@@ -1,0 +1,734 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 14:46+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Personal info"
+msgstr "Προσωπικά στοιχεία"
+
+msgid "Consent"
+msgstr "Συγκατάθεση"
+
+msgid "Permissions"
+msgstr "Δικαιώματα"
+
+msgid "Important dates"
+msgstr "Σημαντικές ημερομηνίες"
+
+msgid "Users"
+msgstr "Χρήστες"
+
+msgid "first name"
+msgstr "όνομα"
+
+msgid "last name"
+msgstr "επώνυμο"
+
+msgid "phone"
+msgstr "τηλέφωνο"
+
+msgid "preferred language"
+msgstr "προτιμώμενη γλώσσα"
+
+msgid "newsletter consent"
+msgstr "συγκατάθεση για newsletter"
+
+msgid "email address"
+msgstr "διεύθυνση email"
+
+msgid "Language used for emails."
+msgstr "Η γλώσσα των email."
+
+msgid "The user agreed to receive marketing emails."
+msgstr "Ο χρήστης συμφώνησε να λαμβάνει διαφημιστικά email."
+
+msgid "user"
+msgstr "χρήστης"
+
+msgid "users"
+msgstr "χρήστες"
+
+msgid "label"
+msgstr "ετικέτα"
+
+msgid "e.g. Home"
+msgstr "π.χ. Σπίτι"
+
+msgid "street"
+msgstr "οδός"
+
+msgid "street number"
+msgstr "αριθμός"
+
+msgid "floor"
+msgstr "όροφος"
+
+msgid "name on doorbell"
+msgstr "όνομα στο κουδούνι"
+
+msgid "city"
+msgstr "πόλη"
+
+msgid "postal code"
+msgstr "ταχυδρομικός κώδικας"
+
+msgid "notes for the courier"
+msgstr "σημειώσεις για τον διανομέα"
+
+msgid "location"
+msgstr "τοποθεσία"
+
+msgid "default address"
+msgstr "προεπιλεγμένη διεύθυνση"
+
+msgid "address"
+msgstr "διεύθυνση"
+
+msgid "addresses"
+msgstr "διευθύνσεις"
+
+msgid "Current password, to confirm."
+msgstr "Ο τρέχων κωδικός πρόσβασης, για επιβεβαίωση."
+
+msgid "Send both latitude and longitude, or neither."
+msgstr "Στείλτε και γεωγραφικό πλάτος και μήκος, ή κανένα από τα δύο."
+
+msgid "Incorrect password."
+msgstr "Λάθος κωδικός πρόσβασης."
+
+msgid "Modifier groups (drag to re-order)"
+msgstr "Ομάδες επιλογών (σύρετε για αλλαγή σειράς)"
+
+msgid "Sales"
+msgstr "Πωλήσεις"
+
+msgid "Options (drag to re-order; open one to give it nested groups)"
+msgstr ""
+"Επιλογές (σύρετε για αλλαγή σειράς· ανοίξτε μία για να της δώσετε "
+"εμφωλευμένες ομάδες)"
+
+msgid "Nested groups: choosing this option opens them"
+msgstr "Εμφωλευμένες ομάδες: ανοίγουν όταν διαλεχτεί αυτή η επιλογή"
+
+msgid "Different price in a catalogue"
+msgstr "Διαφορετική τιμή σε κατάλογο"
+
+msgid "Display"
+msgstr "Εμφάνιση"
+
+msgid "Stores using this catalogue (a store uses one catalogue)"
+msgstr "Καταστήματα με αυτόν τον κατάλογο (κάθε κατάστημα έχει έναν κατάλογο)"
+
+msgid "Modifier prices that differ from the default"
+msgstr "Τιμές επιλογών διαφορετικές από την προεπιλογή"
+
+msgid "stores"
+msgstr "καταστήματα"
+
+msgid "Add all active products missing from the catalogue"
+msgstr "Προσθήκη όλων των ενεργών προϊόντων που λείπουν από τον κατάλογο"
+
+#, python-format
+msgid ""
+"%(catalogue)s: added %(count)d product as unavailable at €0.00. Set its "
+"price and tick “available”."
+msgid_plural ""
+"%(catalogue)s: added %(count)d products as unavailable at €0.00. Set their "
+"prices and tick “available”."
+msgstr[0] ""
+"%(catalogue)s: προστέθηκε %(count)d προϊόν ως μη διαθέσιμο με 0,00 €. Ορίστε"
+" τιμή και τσεκάρετε «διαθέσιμο»."
+msgstr[1] ""
+"%(catalogue)s: προστέθηκαν %(count)d προϊόντα ως μη διαθέσιμα με 0,00 €. "
+"Ορίστε τιμές και τσεκάρετε «διαθέσιμο»."
+
+msgid "status"
+msgstr "κατάσταση"
+
+msgid "Still out of stock"
+msgstr "Ακόμα εξαντλημένα"
+
+msgid "Back in stock"
+msgstr "Ξανά διαθέσιμα"
+
+msgid "Catalog"
+msgstr "Κατάλογος"
+
+msgid "Delivery"
+msgstr "Παράδοση"
+
+msgid "Pickup"
+msgstr "Παραλαβή"
+
+msgid "The cart is empty."
+msgstr "Το καλάθι είναι άδειο."
+
+msgid "Some items can't be ordered."
+msgstr "Κάποια προϊόντα δεν μπορούν να παραγγελθούν."
+
+msgid "The store isn't taking orders right now."
+msgstr "Το κατάστημα δεν δέχεται παραγγελίες αυτή τη στιγμή."
+
+msgid "The store doesn't offer this option."
+msgstr "Το κατάστημα δεν προσφέρει αυτή την επιλογή."
+
+msgid "The minimum order for delivery isn't reached."
+msgstr "Δεν έχει συμπληρωθεί η ελάχιστη παραγγελία για παράδοση."
+
+msgid "sort order"
+msgstr "σειρά"
+
+msgid "Smaller numbers come first."
+msgstr "Οι μικρότεροι αριθμοί εμφανίζονται πρώτοι."
+
+msgid "name"
+msgstr "όνομα"
+
+msgid "slug"
+msgstr "slug"
+
+msgid "image"
+msgstr "εικόνα"
+
+msgid "active"
+msgstr "ενεργό"
+
+msgid "category"
+msgstr "κατηγορία"
+
+msgid "categories"
+msgstr "κατηγορίες"
+
+msgid "xqpos ID"
+msgstr "κωδικός xqpos"
+
+msgid "The item's ID in xqpos. Orders are sent to xqpos with this code."
+msgstr ""
+"Ο κωδικός του είδους στο xqpos. Οι παραγγελίες στέλνονται στο xqpos με αυτόν"
+" τον κωδικό."
+
+msgid "description"
+msgstr "περιγραφή"
+
+msgid "VAT rate"
+msgstr "συντελεστής ΦΠΑ"
+
+msgid "Its modifiers (extras) are taxed at the same rate."
+msgstr "Οι επιλογές του (έξτρα) φορολογούνται με τον ίδιο συντελεστή."
+
+msgid "modifier groups"
+msgstr "ομάδες επιλογών"
+
+msgid "Inactive products are hidden in every store."
+msgstr "Τα ανενεργά προϊόντα κρύβονται σε όλα τα καταστήματα."
+
+msgid "product"
+msgstr "προϊόν"
+
+msgid "products"
+msgstr "προϊόντα"
+
+msgid "e.g. Greece"
+msgstr "π.χ. Ελλάδα"
+
+msgid "currency"
+msgstr "νόμισμα"
+
+msgid "Stores with an inactive catalogue sell nothing."
+msgstr "Τα καταστήματα με ανενεργό κατάλογο δεν πουλάνε τίποτα."
+
+msgid "catalogue"
+msgstr "κατάλογος"
+
+msgid "catalogues"
+msgstr "κατάλογοι"
+
+msgid "store"
+msgstr "κατάστημα"
+
+msgid "This store already uses another catalogue."
+msgstr "Αυτό το κατάστημα έχει ήδη άλλον κατάλογο."
+
+msgid "store using this catalogue"
+msgstr "κατάστημα με αυτόν τον κατάλογο"
+
+msgid "stores using this catalogue"
+msgstr "καταστήματα με αυτόν τον κατάλογο"
+
+msgid "price"
+msgstr "τιμή"
+
+msgid "available"
+msgstr "διαθέσιμο"
+
+msgid ""
+"Untick to stop selling it in this catalogue's stores, keeping the price."
+msgstr ""
+"Ξετσεκάρετε για να σταματήσει να πωλείται στα καταστήματα του καταλόγου, "
+"κρατώντας την τιμή."
+
+msgid "product price"
+msgstr "τιμή προϊόντος"
+
+msgid "product prices"
+msgstr "τιμές προϊόντων"
+
+msgid "This product is already in the catalogue."
+msgstr "Το προϊόν υπάρχει ήδη στον κατάλογο."
+
+msgid "Shown to customers: Milk"
+msgstr "Εμφανίζεται στους πελάτες: Γάλα"
+
+msgid "internal name"
+msgstr "εσωτερικό όνομα"
+
+msgid "Only shown in admin, to tell similar groups apart: Milk (coffees)"
+msgstr ""
+"Εμφανίζεται μόνο στο admin, για να ξεχωρίζουν παρόμοιες ομάδες: Γάλα "
+"(καφέδες)"
+
+msgid "minimum choices"
+msgstr "ελάχιστες επιλογές"
+
+msgid "0 = optional, 1 or more = required."
+msgstr "0 = προαιρετικό, 1 ή περισσότερες = υποχρεωτικό."
+
+msgid "maximum choices"
+msgstr "μέγιστες επιλογές"
+
+msgid "1 = pick one, 3 = up to three."
+msgstr "1 = μία επιλογή, 3 = έως τρεις."
+
+msgid "modifier group"
+msgstr "ομάδα επιλογών"
+
+msgid "Maximum choices must be at least 1 and not less than the minimum."
+msgstr ""
+"Οι μέγιστες επιλογές πρέπει να είναι τουλάχιστον 1 και όχι λιγότερες από τις"
+" ελάχιστες."
+
+msgid "group"
+msgstr "ομάδα"
+
+msgid "Only if xqpos has this extra as an item of its own."
+msgstr "Μόνο αν το xqpos έχει αυτό το έξτρα ως ξεχωριστό είδος."
+
+msgid "Extra charge. Catalogues can override it."
+msgstr "Επιπλέον χρέωση. Οι κατάλογοι μπορούν να την αλλάξουν."
+
+msgid "pre-selected"
+msgstr "προεπιλεγμένο"
+
+msgid "opens groups"
+msgstr "ανοίγει ομάδες"
+
+msgid "modifier"
+msgstr "επιλογή"
+
+msgid "modifiers"
+msgstr "επιλογές"
+
+msgid "modifier group of the product"
+msgstr "ομάδα επιλογών του προϊόντος"
+
+msgid "modifier groups of the product"
+msgstr "ομάδες επιλογών του προϊόντος"
+
+msgid "This group is already on the product."
+msgstr "Η ομάδα υπάρχει ήδη στο προϊόν."
+
+msgid "opens group"
+msgstr "ανοίγει ομάδα"
+
+msgid "nested group"
+msgstr "εμφωλευμένη ομάδα"
+
+msgid "nested groups"
+msgstr "εμφωλευμένες ομάδες"
+
+msgid "This modifier already opens that group."
+msgstr "Αυτή η επιλογή ανοίγει ήδη αυτή την ομάδα."
+
+msgid "A modifier can't open its own group."
+msgstr "Μια επιλογή δεν μπορεί να ανοίγει τη δική της ομάδα."
+
+msgid ""
+"That group's options open groups of their own. Only one level of nesting."
+msgstr ""
+"Οι επιλογές αυτής της ομάδας ανοίγουν δικές τους ομάδες. Επιτρέπεται μόνο "
+"ένα επίπεδο εμφώλευσης."
+
+msgid "This modifier's group is itself nested. Only one level of nesting."
+msgstr ""
+"Η ομάδα αυτής της επιλογής είναι ήδη εμφωλευμένη. Επιτρέπεται μόνο ένα "
+"επίπεδο εμφώλευσης."
+
+msgid "out of stock until"
+msgstr "εξαντλημένο έως"
+
+msgid "out-of-stock product"
+msgstr "εξαντλημένο προϊόν"
+
+msgid "out-of-stock products"
+msgstr "εξαντλημένα προϊόντα"
+
+msgid "out-of-stock modifier"
+msgstr "εξαντλημένη επιλογή"
+
+msgid "out-of-stock modifiers"
+msgstr "εξαντλημένες επιλογές"
+
+msgid "modifier price"
+msgstr "τιμή επιλογής"
+
+msgid "modifier prices"
+msgstr "τιμές επιλογών"
+
+msgid "This modifier already has a price in the catalogue."
+msgstr "Η επιλογή έχει ήδη τιμή στον κατάλογο."
+
+#, python-format
+msgid "Quantity must be between 1 and %(max)s."
+msgstr "Η ποσότητα πρέπει να είναι από 1 έως %(max)s."
+
+msgid "This product isn't on the menu."
+msgstr "Το προϊόν δεν υπάρχει στο μενού."
+
+#, python-format
+msgid "%(product)s is out of stock."
+msgstr "Το %(product)s εξαντλήθηκε."
+
+msgid "A modifier was chosen twice."
+msgstr "Μια επιλογή διαλέχτηκε δύο φορές."
+
+msgid "This option isn't available for this product."
+msgstr "Αυτή η επιλογή δεν είναι διαθέσιμη για το προϊόν."
+
+#, python-format
+msgid "%(option)s is out of stock."
+msgstr "Το %(option)s εξαντλήθηκε."
+
+#, python-format
+msgid "Choose at least %(min)s in “%(group)s”."
+msgstr "Επιλέξτε τουλάχιστον %(min)s στο «%(group)s»."
+
+#, python-format
+msgid "Choose at most %(max)s in “%(group)s”."
+msgstr "Επιλέξτε έως %(max)s στο «%(group)s»."
+
+msgid "“Until” must be in the future."
+msgstr "Το «έως» πρέπει να είναι στο μέλλον."
+
+msgid "created at"
+msgstr "δημιουργήθηκε"
+
+msgid "updated at"
+msgstr "ενημερώθηκε"
+
+msgid "Monday's · It's a happy start"
+msgstr "Monday's · It's a happy start"
+
+#, python-format
+msgid "The file is too large. The maximum size is %(max)s MB."
+msgstr "Το αρχείο είναι πολύ μεγάλο. Το μέγιστο μέγεθος είναι %(max)s MB."
+
+msgid "Contact and location"
+msgstr "Επικοινωνία και τοποθεσία"
+
+msgid "Ordering"
+msgstr "Παραγγελίες"
+
+#, python-format
+msgid "Imported %(count)d zone."
+msgid_plural "Imported %(count)d zones."
+msgstr[0] "Εισήχθη %(count)d ζώνη."
+msgstr[1] "Εισήχθησαν %(count)d ζώνες."
+
+msgid "Import delivery zones"
+msgstr "Εισαγωγή ζωνών παράδοσης"
+
+msgid "Stores"
+msgstr "Καταστήματα"
+
+msgid "map file"
+msgstr "αρχείο χάρτη"
+
+msgid ""
+"GeoJSON, KML or KMZ, e.g. exported from Google My Maps. Every polygon in the"
+" file becomes one zone."
+msgstr ""
+"GeoJSON, KML ή KMZ, π.χ. εξαγωγή από το Google My Maps. Κάθε πολύγωνο του "
+"αρχείου γίνεται μία ζώνη."
+
+msgid "replace the store's existing zones"
+msgstr "αντικατάσταση των υπαρχουσών ζωνών του καταστήματος"
+
+msgid "Monday"
+msgstr "Δευτέρα"
+
+msgid "Tuesday"
+msgstr "Τρίτη"
+
+msgid "Wednesday"
+msgstr "Τετάρτη"
+
+msgid "Thursday"
+msgstr "Πέμπτη"
+
+msgid "Friday"
+msgstr "Παρασκευή"
+
+msgid "Saturday"
+msgstr "Σάββατο"
+
+msgid "Sunday"
+msgstr "Κυριακή"
+
+msgid "Used in web addresses."
+msgstr "Χρησιμοποιείται στις διευθύνσεις της σελίδας."
+
+msgid "email"
+msgstr "email"
+
+msgid "offers pickup"
+msgstr "παραλαβή από το κατάστημα"
+
+msgid "offers delivery"
+msgstr "παράδοση"
+
+msgid "delivery fee"
+msgstr "κόστος παράδοσης"
+
+msgid "minimum order for delivery"
+msgstr "ελάχιστη παραγγελία για παράδοση"
+
+msgid "default pickup time (minutes)"
+msgstr "προεπιλεγμένος χρόνος παραλαβής (λεπτά)"
+
+msgid "Suggested estimate when staff accept a pickup order."
+msgstr ""
+"Προτεινόμενος χρόνος όταν το προσωπικό αποδέχεται παραγγελία παραλαβής."
+
+msgid "default delivery time (minutes)"
+msgstr "προεπιλεγμένος χρόνος παράδοσης (λεπτά)"
+
+msgid "Suggested estimate when staff accept a delivery order."
+msgstr ""
+"Προτεινόμενος χρόνος όταν το προσωπικό αποδέχεται παραγγελία παράδοσης."
+
+msgid "accepting online orders"
+msgstr "δέχεται online παραγγελίες"
+
+msgid "Staff can switch this off temporarily, e.g. when overloaded."
+msgstr ""
+"Το προσωπικό μπορεί να το απενεργοποιήσει προσωρινά, π.χ. όταν έχει πολύ "
+"φόρτο."
+
+msgid "Inactive stores are hidden everywhere."
+msgstr "Τα ανενεργά καταστήματα κρύβονται παντού."
+
+msgid "weekday"
+msgstr "ημέρα"
+
+msgid "opens at"
+msgstr "ανοίγει"
+
+msgid "closes at"
+msgstr "κλείνει"
+
+msgid "opening hours"
+msgstr "ωράριο"
+
+msgid "Opening and closing time can't be the same."
+msgstr "Η ώρα ανοίγματος και κλεισίματος δεν μπορεί να είναι ίδια."
+
+msgid "date"
+msgstr "ημερομηνία"
+
+msgid "closed all day"
+msgstr "κλειστό όλη μέρα"
+
+msgid "special hours"
+msgstr "έκτακτο ωράριο"
+
+msgid ""
+"Either tick 'closed all day', or fill in both opening and closing time."
+msgstr ""
+"Είτε τσεκάρετε «κλειστό όλη μέρα», είτε συμπληρώστε ώρα ανοίγματος και "
+"κλεισίματος."
+
+msgid "closed"
+msgstr "κλειστό"
+
+msgid "area"
+msgstr "περιοχή"
+
+msgid "delivery zone"
+msgstr "ζώνη παράδοσης"
+
+msgid "delivery zones"
+msgstr "ζώνες παράδοσης"
+
+msgid "Staff"
+msgstr "Προσωπικό"
+
+msgid "Manager"
+msgstr "Υπεύθυνος"
+
+msgid "role"
+msgstr "ρόλος"
+
+msgid "store staff member"
+msgstr "μέλος προσωπικού"
+
+msgid "store staff"
+msgstr "προσωπικό καταστήματος"
+
+msgid "Open"
+msgstr "Ανοιχτό"
+
+msgid "Paused"
+msgstr "Προσωρινά εκτός"
+
+msgid "Closed"
+msgstr "Κλειστό"
+
+msgid "The file contains no polygons."
+msgstr "Το αρχείο δεν περιέχει πολύγωνα."
+
+#, python-format
+msgid "Unsupported file type. Use one of: %(types)s"
+msgstr "Μη υποστηριζόμενος τύπος αρχείου. Χρησιμοποιήστε: %(types)s"
+
+msgid "The file could not be read as a map file."
+msgstr "Το αρχείο δεν διαβάστηκε ως αρχείο χάρτη."
+
+#, python-format
+msgid "Zone %(number)s"
+msgstr "Ζώνη %(number)s"
+
+msgid "The KMZ file contains no KML file."
+msgstr "Το αρχείο KMZ δεν περιέχει αρχείο KML."
+
+msgid "The KMZ file is damaged."
+msgstr "Το αρχείο KMZ είναι κατεστραμμένο."
+
+msgid "Import from file"
+msgstr "Εισαγωγή από αρχείο"
+
+msgid "Home"
+msgstr "Αρχική"
+
+msgid ""
+"In Google My Maps: open the map, click the three dots, choose \"Export to "
+"KML/KMZ\", then upload the file here."
+msgstr ""
+"Στο Google My Maps: ανοίξτε τον χάρτη, πατήστε τις τρεις τελείες, επιλέξτε "
+"«Εξαγωγή σε KML/KMZ» και ανεβάστε το αρχείο εδώ."
+
+msgid "Import"
+msgstr "Εισαγωγή"
+
+msgid "You already have an account"
+msgstr "Έχετε ήδη λογαριασμό"
+
+#, python-format
+msgid ""
+"Someone tried to sign up with <strong>%(email)s</strong>, but an account "
+"with this email already exists."
+msgstr ""
+"Κάποιος προσπάθησε να εγγραφεί με το <strong>%(email)s</strong>, αλλά "
+"υπάρχει ήδη λογαριασμός με αυτό το email."
+
+msgid "Forgot your password?"
+msgstr "Ξεχάσατε τον κωδικό πρόσβασης;"
+
+msgid "Reset it here"
+msgstr "Αλλάξτε τον εδώ"
+
+#, python-format
+msgid ""
+"Someone tried to sign up with %(email)s, but an account with this email "
+"already exists."
+msgstr ""
+"Κάποιος προσπάθησε να εγγραφεί με το %(email)s, αλλά υπάρχει ήδη λογαριασμός"
+" με αυτό το email."
+
+msgid "Forgot your password? Reset it here:"
+msgstr "Ξεχάσατε τον κωδικό πρόσβασης; Αλλάξτε τον εδώ:"
+
+msgid "Your verification code"
+msgstr "Ο κωδικός επιβεβαίωσης"
+
+msgid "Welcome to Monday's!"
+msgstr "Καλώς ήρθατε στα Monday's!"
+
+msgid "Enter this code to verify your email address:"
+msgstr "Πληκτρολογήστε αυτόν τον κωδικό για να επιβεβαιώσετε το email σας:"
+
+msgid "If you didn't create an account, you can ignore this email."
+msgstr "Αν δεν δημιουργήσατε λογαριασμό, αγνοήστε αυτό το email."
+
+msgid "Welcome to Monday's! Enter this code to verify your email address:"
+msgstr ""
+"Καλώς ήρθατε στα Monday's! Πληκτρολογήστε αυτόν τον κωδικό για να "
+"επιβεβαιώσετε το email σας:"
+
+msgid "Your password reset code"
+msgstr "Ο κωδικός για νέο κωδικό πρόσβασης"
+
+msgid "Enter this code to choose a new password:"
+msgstr "Πληκτρολογήστε αυτόν τον κωδικό για να ορίσετε νέο κωδικό πρόσβασης:"
+
+msgid ""
+"If you didn't ask to reset your password, you can ignore this email. Your "
+"password stays the same."
+msgstr ""
+"Αν δεν ζητήσατε νέο κωδικό πρόσβασης, αγνοήστε αυτό το email. Ο κωδικός "
+"πρόσβασής σας δεν αλλάζει."
+
+msgid "Password reset request"
+msgstr "Αίτημα αλλαγής κωδικού πρόσβασης"
+
+#, python-format
+msgid ""
+"Someone asked to reset the password of <strong>%(email)s</strong>, but there"
+" is no Monday's account with this email."
+msgstr ""
+"Κάποιος ζήτησε αλλαγή κωδικού πρόσβασης για το <strong>%(email)s</strong>, αλλά "
+"δεν υπάρχει λογαριασμός Monday's με αυτό το email."
+
+msgid "If it was you,"
+msgstr "Αν ήσασταν εσείς,"
+
+msgid "create an account here"
+msgstr "δημιουργήστε λογαριασμό εδώ"
+
+msgid "Otherwise, you can ignore this email."
+msgstr "Διαφορετικά, αγνοήστε αυτό το email."
+
+#, python-format
+msgid ""
+"Someone asked to reset the password of %(email)s, but there is no Monday's "
+"account with this email."
+msgstr ""
+"Κάποιος ζήτησε αλλαγή κωδικού πρόσβασης για το %(email)s, αλλά δεν υπάρχει "
+"λογαριασμός Monday's με αυτό το email."
+
+msgid "If it was you, you can create an account here:"
+msgstr "Αν ήσασταν εσείς, μπορείτε να δημιουργήσετε λογαριασμό εδώ:"

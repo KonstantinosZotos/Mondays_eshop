@@ -103,6 +103,15 @@ docker compose exec backend python manage.py makemigrations  # after changing mo
 docker compose exec backend python manage.py migrate         # apply migrations
 ```
 
+**Translations** (Greek texts of emails, error messages and admin): after adding or
+changing translatable text in Python or templates:
+
+```bash
+docker compose exec backend python manage.py makemessages -l el --ignore=.venv --no-location
+# translate the new entries in backend/locale/el/LC_MESSAGES/django.po, then:
+docker compose exec backend python manage.py compilemessages --ignore=.venv
+```
+
 Linting doesn't need the database, so it can run from `backend/` on your Mac:
 
 ```bash
@@ -121,8 +130,9 @@ pnpm build         # production build
 pnpm api:sync      # after changing the API: refresh the frontend's API types
 ```
 
-`pnpm api:sync` exports the OpenAPI schema from Django (needs `docker compose up`)
-and regenerates `packages/api/src/schema.ts`. CI fails if you forget.
+`pnpm api:sync` exports the OpenAPI schemas from Django, ours and django-allauth's
+(needs `docker compose up`), and regenerates the TypeScript types in
+`packages/api/src/`. CI fails if you forget.
 
 The ordering app reads its settings from `frontend/apps/order/.env.local`
 (copy `.env.example`); see that file for the Google Maps key.

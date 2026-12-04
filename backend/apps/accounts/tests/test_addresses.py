@@ -10,6 +10,8 @@ LIST_URL = reverse("accounts:address-list")
 ADDRESS = {
     "street": "Ermou",
     "street_number": "10",
+    "floor": "2",
+    "doorbell_name": "Papadopoulou",
     "city": "Athens",
     "postal_code": "10563",
 }
@@ -138,3 +140,11 @@ def test_set_default_via_api(auth_client, user):
 @pytest.mark.django_db
 def test_addresses_require_login(api_client):
     assert api_client.get(LIST_URL).status_code == 401
+
+
+@pytest.mark.parametrize("missing", ["floor", "doorbell_name", "latitude"])
+def test_floor_doorbell_and_location_are_required(auth_client, missing):
+    data = {**ADDRESS, "latitude": 37.9757, "longitude": 23.7339}
+    del data[missing]
+
+    assert auth_client.post(LIST_URL, data, format="json").status_code == 400

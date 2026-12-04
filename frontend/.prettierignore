@@ -3,3 +3,5 @@ pnpm-lock.yaml
 # Generated from the backend (pnpm api:sync)
 packages/api/openapi.yaml
 packages/api/src/schema.ts
+packages/api/allauth.json
+packages/api/src/auth-schema.ts

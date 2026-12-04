@@ -46,7 +46,7 @@ function fakeApi({ delivers = true } = {}) {
 }
 
 async function typeAddress(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByRole('combobox', { name: 'Delivery address' }), 'Ermou')
+  await user.type(await screen.findByRole('combobox', { name: 'Delivery address' }), 'Ermou')
   await user.click(await screen.findByRole('option', { name: /Ermou 10/ }))
 }
 
@@ -103,7 +103,7 @@ describe('choosing delivery or pickup', () => {
     fakeApi()
     const router = renderApp('/')
 
-    await user.click(screen.getByRole('tab', { name: 'Pickup' }))
+    await user.click(await screen.findByRole('tab', { name: 'Pickup' }))
     await user.click(await screen.findByRole('button', { name: /Monday's Piraeus/ }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/piraeus'))

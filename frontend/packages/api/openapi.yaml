@@ -416,9 +416,11 @@ components:
           maxLength: 20
         floor:
           type: string
+          minLength: 1
           maxLength: 20
         doorbell_name:
           type: string
+          minLength: 1
           maxLength: 100
         city:
           type: string
@@ -446,6 +448,10 @@ components:
           default: false
       required:
       - city
+      - doorbell_name
+      - floor
+      - latitude
+      - longitude
       - postal_code
       - street
       - street_number
@@ -859,9 +865,11 @@ components:
           maxLength: 20
         floor:
           type: string
+          minLength: 1
           maxLength: 20
         doorbell_name:
           type: string
+          minLength: 1
           maxLength: 100
         city:
           type: string
@@ -889,6 +897,7 @@ components:
           default: false
     PatchedProfileRequest:
       type: object
+      description: 'Read with GET, changed with PATCH (partial: send only what changes).'
       properties:
         first_name:
           type: string
@@ -935,6 +944,7 @@ components:
         * `below_minimum` - The minimum order for delivery isn't reached.
     Profile:
       type: object
+      description: 'Read with GET, changed with PATCH (partial: send only what changes).'
       properties:
         email:
           type: string
@@ -968,6 +978,11 @@ components:
       required:
       - date_joined
       - email
+      - first_name
+      - last_name
+      - marketing_opt_in
+      - phone
+      - preferred_language
     QuotedLine:
       type: object
       properties:

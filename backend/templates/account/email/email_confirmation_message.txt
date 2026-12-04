@@ -1,0 +1,7 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% translate "Welcome to Monday's! Enter this code to verify your email address:" %}
+
+{{ code }}
+
+{% translate "If you didn't create an account, you can ignore this email." %}{% endblock %}

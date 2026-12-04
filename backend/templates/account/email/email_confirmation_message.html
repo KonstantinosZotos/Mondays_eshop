@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Your verification code" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 8px;font-size:20px;font-weight:bold;">{% translate "Welcome to Monday's!" %}</p>
+<p style="margin:0;">{% translate "Enter this code to verify your email address:" %}</p>
+{% include "emails/code_block.html" %}
+<p style="margin:0;color:#78716c;font-size:14px;">{% translate "If you didn't create an account, you can ignore this email." %}</p>
+{% endblock %}

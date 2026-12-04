@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import logo from '../assets/logo.png'
+import { useProfile, useSession } from '../features/account/session'
 import { LANGUAGES } from '../i18n'
 
 export function Header() {
@@ -12,9 +13,29 @@ export function Header() {
         <Link to="/" aria-label={t('app.home')}>
           <img src={logo} alt="Monday's" className="h-12 w-auto" width={92} height={48} />
         </Link>
-        <LanguageSwitch />
+        <div className="flex items-center gap-3">
+          <AccountLink />
+          <LanguageSwitch />
+        </div>
       </div>
     </header>
+  )
+}
+
+/** "Log in", or the customer's first name linking to their account. */
+function AccountLink() {
+  const { t } = useTranslation()
+  const session = useSession()
+  const profile = useProfile()
+  if (session.isPending) return null
+  const loggedIn = session.data?.type === 'authenticated'
+  return (
+    <Link
+      to={loggedIn ? '/account' : '/account/login'}
+      className="rounded-full px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+    >
+      {loggedIn ? profile.data?.first_name || t('account.myAccount') : t('account.login')}
+    </Link>
   )
 }
 

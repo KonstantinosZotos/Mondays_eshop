@@ -7,10 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    // During development, forward API requests and uploaded images to Django.
+    // During development, forward API requests, login and uploaded images to Django.
     // The browser then sees one origin (localhost:5173), so no CORS setup is needed.
     proxy: {
       '/api': 'http://localhost:8000',
+      '/_allauth': 'http://localhost:8000', // login, signup, password reset
       '/media': 'http://localhost:8000',
     },
   },

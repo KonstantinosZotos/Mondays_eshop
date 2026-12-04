@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}Monday's
+
+{% block content %}{% endblock %}
+
+--
+{% translate "Monday's · It's a happy start" %}
+https://mondayscafe.gr
+{% endautoescape %}

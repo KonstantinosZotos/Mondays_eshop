@@ -81,7 +81,9 @@ ASGI_APPLICATION = "config.asgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        # Project-level templates, checked before the apps' own: used to
+        # override third-party templates (e.g. allauth's emails in templates/account/).
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -137,7 +139,7 @@ ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # must verify email before logging in
 # works the same in the browser and in the mobile app.
 ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
 ACCOUNT_PASSWORD_RESET_BY_CODE_ENABLED = True
-ACCOUNT_EMAIL_SUBJECT_PREFIX = "Mondays · "  # branded email templates come in step 7
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "Monday's · "
 
 HEADLESS_ONLY = True  # API only: allauth renders no HTML pages of its own
 HEADLESS_SERVE_SPECIFICATION = True  # auth API docs at /_allauth/openapi.html

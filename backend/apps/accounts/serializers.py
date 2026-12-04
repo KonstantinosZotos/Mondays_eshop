@@ -16,7 +16,9 @@ from .models import Address, User
 
 
 class ProfileSerializer(serializers.ModelSerializer):
-    phone = PhoneNumberField(required=False)
+    """Read with GET, changed with PATCH (partial: send only what changes)."""
+
+    phone = PhoneNumberField()
 
     class Meta:
         model = User
@@ -30,6 +32,11 @@ class ProfileSerializer(serializers.ModelSerializer):
             "date_joined",
         ]
         read_only_fields = ["email", "date_joined"]
+        # Always present in responses (PATCH requests may still send any subset).
+        extra_kwargs = {
+            field: {"required": True}
+            for field in ["first_name", "last_name", "preferred_language", "marketing_opt_in"]
+        }
 
 
 class DeleteAccountInputSerializer(serializers.Serializer):
@@ -74,16 +81,18 @@ class AddressInputSerializer(serializers.Serializer):
     label = serializers.CharField(max_length=50, required=False, allow_blank=True)
     street = serializers.CharField(max_length=255)
     street_number = serializers.CharField(max_length=20)
-    floor = serializers.CharField(max_length=20, required=False, allow_blank=True)
-    doorbell_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    floor = serializers.CharField(max_length=20)  # required for delivery
+    doorbell_name = serializers.CharField(max_length=100)
     city = serializers.CharField(max_length=100)
     postal_code = serializers.CharField(max_length=10)
     notes = serializers.CharField(max_length=255, required=False, allow_blank=True)
-    latitude = serializers.FloatField(min_value=-90, max_value=90, required=False)
-    longitude = serializers.FloatField(min_value=-180, max_value=180, required=False)
+    # From the address search: every saved address can be checked against delivery zones.
+    latitude = serializers.FloatField(min_value=-90, max_value=90)
+    longitude = serializers.FloatField(min_value=-180, max_value=180)
     make_default = serializers.BooleanField(required=False, default=False)
 
     def validate(self, attrs: dict) -> dict:
+        # Edits (PATCH) may leave the location out, but not send only half of it.
         if ("latitude" in attrs) != ("longitude" in attrs):
             raise serializers.ValidationError(_("Send both latitude and longitude, or neither."))
         return attrs

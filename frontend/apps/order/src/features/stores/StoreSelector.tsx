@@ -13,6 +13,7 @@ import { LoadingState } from '../../components/states'
 import { type Coordinates, currentPosition, isGeolocationAvailable } from '../../lib/geolocation'
 import { formatPrice, toCents } from '../../lib/money'
 import type { PickedAddress } from '../../lib/places'
+import { formatAddress, toPickedAddress, useAddresses } from '../account/session'
 import { AddressSearch } from './AddressSearch'
 import { type Fulfilment, useOrderSetup } from './orderSetup'
 import { useDeliveryCheck, useNearbyStores, useStores } from './queries'
@@ -75,9 +76,33 @@ function DeliveryPanel({
   const [address, setAddress] = useState<PickedAddress | null>(savedAddress)
   const hasNumber = Boolean(address?.streetNumber)
   const check = useDeliveryCheck(address && hasNumber ? address : null)
+  const myAddresses = useAddresses() // only loads when logged in
 
   return (
     <div className="space-y-4">
+      {myAddresses.data && myAddresses.data.length > 0 && (
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">{t('setup.myAddresses')}</legend>
+          <div className="flex flex-wrap gap-2">
+            {myAddresses.data.map((saved) => {
+              const picked = toPickedAddress(saved)
+              if (!picked) return null
+              const chosen = address?.savedAddressId === saved.id
+              return (
+                <button
+                  key={saved.id}
+                  type="button"
+                  aria-pressed={chosen}
+                  onClick={() => setAddress(picked)}
+                  className="rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-stone-300 hover:ring-brand-500 aria-pressed:bg-brand-700 aria-pressed:text-white aria-pressed:ring-brand-700"
+                >
+                  {saved.label || formatAddress(saved)}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
       <AddressSearch
         label={t('setup.deliveryAddress')}
         initialValue={savedAddress?.label}

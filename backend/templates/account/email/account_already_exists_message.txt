@@ -1,0 +1,6 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% blocktranslate trimmed %}Someone tried to sign up with {{ email }}, but an account with this email already exists.{% endblocktranslate %}
+
+{% translate "Forgot your password? Reset it here:" %}
+{{ password_reset_url }}{% endblock %}

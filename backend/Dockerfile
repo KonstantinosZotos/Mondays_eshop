@@ -12,9 +12,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     PATH="/opt/venv/bin:$PATH"
 
-# GDAL, GEOS and PROJ: map libraries Django needs for PostGIS features.
+# - gdal-bin: GDAL, GEOS and PROJ, map libraries Django needs for PostGIS features
+# - gettext: tools for the Greek/English translation files (makemessages, compilemessages)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gdal-bin \
+    && apt-get install -y --no-install-recommends gdal-bin gettext \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

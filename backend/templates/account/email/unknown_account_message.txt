@@ -1,0 +1,8 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% blocktranslate trimmed %}Someone asked to reset the password of {{ email }}, but there is no Monday's account with this email.{% endblocktranslate %}
+
+{% translate "If it was you, you can create an account here:" %}
+{{ signup_url }}
+
+{% translate "Otherwise, you can ignore this email." %}{% endblock %}

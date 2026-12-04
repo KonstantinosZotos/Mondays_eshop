@@ -1,0 +1,7 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "You already have an account" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">{% blocktranslate trimmed %}Someone tried to sign up with <strong>{{ email }}</strong>, but an account with this email already exists.{% endblocktranslate %}</p>
+<p style="margin:0;">{% translate "Forgot your password?" %} <a href="{{ password_reset_url }}" style="color:#4f7a1a;font-weight:bold;">{% translate "Reset it here" %}</a></p>
+{% endblock %}

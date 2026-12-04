@@ -13,5 +13,6 @@ the code looks the way it does, long after the decision was made.
 | [0005](0005-catalogue-pricing.md) | Catalogue-based pricing, calculated on the server | Accepted |
 | [0006](0006-ordering-app-frontend.md) | Ordering app frontend architecture | Accepted |
 | [0007](0007-store-selection-and-cart.md) | Store selection, address search and the cart | Accepted |
+| [0008](0008-accounts-in-the-ordering-app.md) | Accounts in the ordering app | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

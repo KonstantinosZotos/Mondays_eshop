@@ -234,17 +234,17 @@ export interface components {
             label?: string;
             street: string;
             street_number: string;
-            floor?: string;
-            doorbell_name?: string;
+            floor: string;
+            doorbell_name: string;
             city: string;
             postal_code: string;
             notes?: string;
             /** Format: double */
-            latitude?: number;
+            latitude: number;
             /** Format: double */
-            longitude?: number;
+            longitude: number;
             /** @default false */
-            make_default: boolean;
+            make_default?: boolean;
         };
         AddressOutput: {
             readonly id: number;
@@ -418,8 +418,9 @@ export interface components {
             /** Format: double */
             longitude?: number;
             /** @default false */
-            make_default: boolean;
+            make_default?: boolean;
         };
+        /** @description Read with GET, changed with PATCH (partial: send only what changes). */
         PatchedProfileRequest: {
             first_name?: string;
             last_name?: string;
@@ -452,27 +453,28 @@ export interface components {
          * @enum {string}
          */
         ProblemsEnum: "empty" | "unavailable_items" | "store_not_open" | "fulfilment_unavailable" | "below_minimum";
+        /** @description Read with GET, changed with PATCH (partial: send only what changes). */
         Profile: {
             /**
              * Email address
              * Format: email
              */
             readonly email: string;
-            first_name?: string;
-            last_name?: string;
-            phone?: string;
+            first_name: string;
+            last_name: string;
+            phone: string;
             /**
              * @description Language used for emails.
              *
              *     * `el` - Ελληνικά
              *     * `en` - English
              */
-            preferred_language?: components["schemas"]["PreferredLanguageEnum"];
+            preferred_language: components["schemas"]["PreferredLanguageEnum"];
             /**
              * Newsletter consent
              * @description The user agreed to receive marketing emails.
              */
-            marketing_opt_in?: boolean;
+            marketing_opt_in: boolean;
             /** Format: date-time */
             readonly date_joined: string;
         };

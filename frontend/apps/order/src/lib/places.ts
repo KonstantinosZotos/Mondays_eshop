@@ -18,6 +18,7 @@ export interface PickedAddress {
   streetNumber: string // empty if Google didn't return one
   city: string
   postalCode: string
+  savedAddressId?: number // set when it comes from the customer's saved addresses
 }
 
 export interface AddressSuggestion {

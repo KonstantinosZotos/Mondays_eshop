@@ -1,17 +1,51 @@
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 
+import { LoadingState } from '../../components/states'
+import { toPickedAddress, useAddresses, useSession } from '../account/session'
 import { useOrderSetup } from './orderSetup'
+import { useDeliveryCheck } from './queries'
 import { StoreSelector } from './StoreSelector'
 
 /**
- * The first page: delivery or pickup, and from which store. Returning
- * customers who already chose go straight to their store's menu.
+ * The first page: delivery or pickup, and from which store.
+ * - Returning customers who already chose go straight to their store's menu.
+ * - Logged-in customers with a default address that a store delivers to skip
+ *   the question: that store's menu opens with delivery to that address.
  */
 export function StartPage() {
-  const { t } = useTranslation()
   const storeSlug = useOrderSetup((state) => state.storeSlug)
   if (storeSlug) return <Navigate to={`/${storeSlug}`} replace />
+  return <FirstVisit />
+}
+
+function FirstVisit() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const choose = useOrderSetup((state) => state.choose)
+  const session = useSession()
+  const addresses = useAddresses()
+  const defaultAddress = useMemo(() => {
+    const saved = addresses.data?.find((address) => address.is_default)
+    return saved ? toPickedAddress(saved) : null
+  }, [addresses.data])
+  const check = useDeliveryCheck(defaultAddress)
+
+  const deliveringStore = check.data?.store
+  useEffect(() => {
+    if (deliveringStore && defaultAddress) {
+      choose({ fulfilment: 'delivery', storeSlug: deliveringStore.slug, address: defaultAddress })
+      void navigate(`/${deliveringStore.slug}`, { replace: true })
+    }
+  }, [deliveringStore, defaultAddress, choose, navigate])
+
+  const loggedIn = session.data?.type === 'authenticated'
+  const stillChecking =
+    session.isPending ||
+    (loggedIn && addresses.isPending) ||
+    (defaultAddress !== null && (check.isPending || Boolean(deliveringStore)))
+  if (stillChecking) return <LoadingState />
 
   return (
     <main className="mx-auto max-w-lg px-4 py-8">

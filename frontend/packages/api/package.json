@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "openapi-typescript openapi.yaml --output src/schema.ts"
+    "generate": "openapi-typescript openapi.yaml --default-non-nullable false --output src/schema.ts && openapi-typescript allauth.json --default-non-nullable false --output src/auth-schema.ts"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0"

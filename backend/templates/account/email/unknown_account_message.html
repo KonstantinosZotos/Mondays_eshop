@@ -1,0 +1,8 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Password reset request" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">{% blocktranslate trimmed %}Someone asked to reset the password of <strong>{{ email }}</strong>, but there is no Monday's account with this email.{% endblocktranslate %}</p>
+<p style="margin:0 0 16px;">{% translate "If it was you," %} <a href="{{ signup_url }}" style="color:#4f7a1a;font-weight:bold;">{% translate "create an account here" %}</a>.</p>
+<p style="margin:0;color:#78716c;font-size:14px;">{% translate "Otherwise, you can ignore this email." %}</p>
+{% endblock %}

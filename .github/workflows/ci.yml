@@ -51,6 +51,8 @@ jobs:
         run: |
           uv run python manage.py spectacular --lang en --validate --fail-on-warn --file /tmp/openapi.yaml
           diff -u ../frontend/packages/api/openapi.yaml /tmp/openapi.yaml
+          uv run python manage.py export_auth_schema --file /tmp/allauth.json
+          diff -u ../frontend/packages/api/allauth.json /tmp/allauth.json
       - name: Run tests
         run: uv run pytest
 
@@ -75,7 +77,7 @@ jobs:
       - name: Check the generated API types match the schema (run pnpm api:sync)
         run: |
           pnpm --filter @mondays/api generate
-          git diff --exit-code packages/api/src/schema.ts
+          git diff --exit-code packages/api/src/schema.ts packages/api/src/auth-schema.ts
       - name: Check formatting
         run: pnpm format:check
       - name: Lint
