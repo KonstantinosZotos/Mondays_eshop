@@ -7,7 +7,7 @@ import { FormErrors, PrimaryButton, TextField } from '../../components/forms'
 import { ErrorState, LoadingState } from '../../components/states'
 import { api } from '../../lib/api'
 import type { FieldError } from '../../lib/auth'
-import { errorFor, fieldErrors } from '../../lib/errors'
+import { errorFor, fieldErrors } from '@mondays/web'
 import { AddressForm } from './AddressForm'
 import { RequireLogin } from './RequireLogin'
 import {

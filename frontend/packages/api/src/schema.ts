@@ -166,6 +166,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portal/orders/{public_id}/actions/{action}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Staff answer an order: accept (minutes), reject (reason), ready,
+         *     out_for_delivery, complete, estimate (minutes), cancel (reason).
+         */
+        post: operations["v1_portal_orders_actions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The stores the logged-in user works in (all stores for HQ). */
+        get: operations["v1_portal_stores_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/board/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The orders board of a store. The portal asks for it every 5 seconds. */
+        get: operations["v1_portal_stores_board_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/pause/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Pause online orders for some minutes, or until closing (minutes = null). */
+        post: operations["v1_portal_stores_pause_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/resume/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Take online orders again. */
+        post: operations["v1_portal_stores_resume_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/stock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Products and options of the store, with what's out of stock. */
+        get: operations["v1_portal_stores_stock_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/stock/modifiers/{modifier_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mark an option out of stock (until closing) or back in stock. */
+        post: operations["v1_portal_stores_stock_modifiers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/stock/products/{product_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mark a product out of stock (until closing) or back in stock. */
+        post: operations["v1_portal_stores_stock_products_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stores/": {
         parameters: {
             query?: never;
@@ -316,6 +455,19 @@ export interface components {
             readonly longitude: number | null;
             /** Default address */
             readonly is_default: boolean;
+        };
+        AvailabilityInputRequest: {
+            /** @description false = out of stock until the store closes today; true = back in stock. */
+            available: boolean;
+        };
+        Board: {
+            /**
+             * Format: date-time
+             * @description The server's clock, so countdowns are right even if the device's clock isn't.
+             */
+            server_time: string;
+            store: components["schemas"]["PortalStore"];
+            orders: components["schemas"]["PortalOrder"][];
         };
         CartLineInputRequest: {
             product_id: number;
@@ -582,6 +734,15 @@ export interface components {
             /** @description The customer may cancel (only while the store hasn't accepted). */
             readonly can_cancel: boolean;
         };
+        OrderActionInputRequest: {
+            /** @description accept, estimate */
+            minutes?: number;
+            /**
+             * @description reject, cancel
+             * @default
+             */
+            reason?: string;
+        };
         /** @description One step of the order's timeline (who did it is not shown to customers). */
         OrderEvent: {
             /** Event */
@@ -682,6 +843,10 @@ export interface components {
              */
             marketing_opt_in?: boolean;
         };
+        PauseInputRequest: {
+            /** @description Empty = until closing. */
+            minutes: number | null;
+        };
         /**
          * @description * `cash` - Cash
          *     * `card_on_delivery` - Card on delivery
@@ -689,6 +854,101 @@ export interface components {
          * @enum {string}
          */
         PaymentMethodEnum: "cash" | "card_on_delivery" | "pay_at_store";
+        /**
+         * @description * `accept` - accept
+         *     * `reject` - reject
+         *     * `ready` - ready
+         *     * `out_for_delivery` - out_for_delivery
+         *     * `complete` - complete
+         *     * `cancel` - cancel
+         *     * `estimate` - estimate
+         * @enum {string}
+         */
+        PortalActionEnum: "accept" | "reject" | "ready" | "out_for_delivery" | "complete" | "cancel" | "estimate";
+        /** @description An order as staff need it: customer contact, address and what they can do next. */
+        PortalOrder: {
+            /**
+             * Tracking ID
+             * Format: uuid
+             * @description In tracking links: long and random, so links can't be guessed.
+             */
+            readonly public_id: string;
+            /**
+             * Order number
+             * @description Short number for people: 100245. From a database sequence.
+             */
+            readonly number: string;
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            readonly fulfilment: components["schemas"]["FulfilmentEnum"];
+            readonly customer_name: string;
+            readonly customer_phone: string;
+            /** Street */
+            readonly delivery_street: string;
+            /** Street number */
+            readonly delivery_street_number: string;
+            /** Floor */
+            readonly delivery_floor: string;
+            /** Name on doorbell */
+            readonly delivery_doorbell_name: string;
+            /** City */
+            readonly delivery_city: string;
+            /** Postal code */
+            readonly delivery_postal_code: string;
+            /** Notes for the courier */
+            readonly delivery_notes: string;
+            /** Order notes */
+            readonly customer_notes: string;
+            /** Format: date-time */
+            readonly placed_at: string;
+            /**
+             * Format: date-time
+             * @description The store must answer by then, or the order is cancelled.
+             */
+            readonly accept_by: string;
+            /** Format: date-time */
+            readonly accepted_at: string | null;
+            /**
+             * Estimated time
+             * Format: date-time
+             * @description Ready (pickup) or arrival time.
+             */
+            readonly estimated_at: string | null;
+            readonly rejection_reason: string;
+            /** Format: decimal */
+            readonly subtotal: string;
+            /** Format: decimal */
+            readonly delivery_fee: string;
+            /** Format: decimal */
+            readonly total: string;
+            readonly payment_method: components["schemas"]["PaymentMethodEnum"];
+            readonly items: components["schemas"]["OrderItem"][];
+            /** @description What staff can do with it now. */
+            readonly actions: components["schemas"]["PortalActionEnum"][];
+        };
+        PortalStore: {
+            /** @description Used in web addresses. */
+            readonly slug: string;
+            readonly name: string;
+            readonly address: string;
+            readonly phone: string;
+            readonly status: components["schemas"]["StoreStatusEnum"];
+            /**
+             * Online orders paused until
+             * Format: date-time
+             * @description Staff pause online orders when overloaded (for some minutes, or until closing). Empty = taking orders.
+             */
+            readonly paused_until: string | null;
+            /**
+             * Default pickup time (minutes)
+             * @description Suggested estimate when staff accept a pickup order.
+             */
+            readonly default_pickup_minutes: number;
+            /**
+             * Default delivery time (minutes)
+             * @description Suggested estimate when staff accept a delivery order.
+             */
+            readonly default_delivery_minutes: number;
+        };
         /**
          * @description * `el` - Ελληνικά
          *     * `en` - English
@@ -743,6 +1003,20 @@ export interface components {
             error_code: string | null;
             error_message: string | null;
         };
+        Stock: {
+            products: components["schemas"]["StockSection"][];
+            modifiers: components["schemas"]["StockSection"][];
+        };
+        StockItem: {
+            id: number;
+            name: string;
+            /** Format: date-time */
+            unavailable_until: string | null;
+        };
+        StockSection: {
+            name: string;
+            items: components["schemas"]["StockItem"][];
+        };
         /**
          * @description A store as the ordering app sees it, including whether it can take orders
          *     right now. Pass {"now": <datetime>} in the context to calculate the status
@@ -770,6 +1044,12 @@ export interface components {
             readonly status: components["schemas"]["StoreStatusEnum"];
             /** Format: date-time */
             readonly next_opening_at: string | null;
+            /**
+             * Online orders paused until
+             * Format: date-time
+             * @description Staff pause online orders when overloaded (for some minutes, or until closing). Empty = taking orders.
+             */
+            readonly paused_until: string | null;
             readonly opening_hours: components["schemas"]["OpeningHours"][];
         };
         /**
@@ -806,6 +1086,12 @@ export interface components {
             readonly status: components["schemas"]["StoreStatusEnum"];
             /** Format: date-time */
             readonly next_opening_at: string | null;
+            /**
+             * Online orders paused until
+             * Format: date-time
+             * @description Staff pause online orders when overloaded (for some minutes, or until closing). Empty = taking orders.
+             */
+            readonly paused_until: string | null;
             readonly opening_hours: components["schemas"]["OpeningHours"][];
             /** @description Distance in metres. */
             readonly distance_m: number;
@@ -1138,6 +1424,197 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CheckoutError"];
                 };
+            };
+        };
+    };
+    v1_portal_orders_actions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action: string;
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OrderActionInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderActionInputRequest"];
+                "multipart/form-data": components["schemas"]["OrderActionInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOrder"];
+                };
+            };
+        };
+    };
+    v1_portal_stores_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStore"][];
+                };
+            };
+        };
+    };
+    v1_portal_stores_board_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Board"];
+                };
+            };
+        };
+    };
+    v1_portal_stores_pause_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PauseInputRequest"];
+                "multipart/form-data": components["schemas"]["PauseInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStore"];
+                };
+            };
+        };
+    };
+    v1_portal_stores_resume_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStore"];
+                };
+            };
+        };
+    };
+    v1_portal_stores_stock_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Stock"];
+                };
+            };
+        };
+    };
+    v1_portal_stores_stock_modifiers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                modifier_id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityInputRequest"];
+                "multipart/form-data": components["schemas"]["AvailabilityInputRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_portal_stores_stock_products_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityInputRequest"];
+                "multipart/form-data": components["schemas"]["AvailabilityInputRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

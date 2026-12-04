@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 import pytest
 import time_machine
@@ -43,9 +43,13 @@ def test_closed_store_shows_next_opening(api_client):
 
 @time_machine.travel(MONDAY_NOON)
 def test_paused_store(api_client):
-    make_store(slug="busy", is_accepting_orders=False)
+    make_store(slug="busy", paused_until=MONDAY_NOON + timedelta(minutes=30))
+    make_store(slug="pause-over", paused_until=MONDAY_NOON - timedelta(minutes=1))
 
-    assert api_client.get(reverse("stores:detail", args=["busy"])).json()["status"] == "paused"
+    busy = api_client.get(reverse("stores:detail", args=["busy"])).json()
+    assert (busy["status"], busy["paused_until"]) == ("paused", "2026-12-07T12:30:00+02:00")
+    # A pause that has ended needs no clean-up: the store is open again.
+    assert api_client.get(reverse("stores:detail", args=["pause-over"])).json()["status"] == "open"
 
 
 @time_machine.travel(MONDAY_NOON)

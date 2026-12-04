@@ -1,0 +1,20 @@
+{
+  "name": "@mondays/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Code shared by the Mondays websites: login, money, times and form errors.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mondays/api": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

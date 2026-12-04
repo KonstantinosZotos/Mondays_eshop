@@ -8,7 +8,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import type { Cents } from '../../lib/money'
+import type { Cents } from '@mondays/web'
 import type { ApiModifierChoice } from '../menu/selection'
 
 export interface CartLine {

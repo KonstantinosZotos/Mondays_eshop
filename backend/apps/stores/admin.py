@@ -58,7 +58,7 @@ class StoreAdmin(TranslationAdmin, GISModelAdmin):
         "address",
         "offers_pickup",
         "offers_delivery",
-        "is_accepting_orders",
+        "paused_until",
         "is_active",
     ]
     list_filter = ["is_active", "offers_delivery", "offers_pickup"]
@@ -72,7 +72,7 @@ class StoreAdmin(TranslationAdmin, GISModelAdmin):
             _("Ordering"),
             {
                 "fields": [
-                    "is_accepting_orders",
+                    "paused_until",
                     ("offers_pickup", "default_pickup_minutes"),
                     ("offers_delivery", "default_delivery_minutes"),
                     ("delivery_fee", "min_order_for_delivery"),

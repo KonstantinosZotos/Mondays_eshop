@@ -2,7 +2,7 @@ import type { MenuProduct } from '@mondays/api'
 import { useTranslation } from 'react-i18next'
 
 import icon from '../../assets/icon.png'
-import { formatPrice, toCents } from '../../lib/money'
+import { formatPrice, toCents } from '@mondays/web'
 
 interface Props {
   product: MenuProduct

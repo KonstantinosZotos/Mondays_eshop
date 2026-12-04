@@ -135,6 +135,7 @@ export const store: Store = {
   min_order_for_delivery: '8.00',
   status: 'open',
   next_opening_at: null,
+  paused_until: null,
   opening_hours: [],
 }
 

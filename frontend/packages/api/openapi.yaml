@@ -321,6 +321,236 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckoutError'
           description: ''
+  /api/v1/portal/orders/{public_id}/actions/{action}/:
+    post:
+      operationId: v1_portal_orders_actions_create
+      description: |-
+        Staff answer an order: accept (minutes), reject (reason), ready,
+        out_for_delivery, complete, estimate (minutes), cancel (reason).
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderActionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderActionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderActionInputRequest'
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalOrder'
+          description: ''
+  /api/v1/portal/stores/:
+    get:
+      operationId: v1_portal_stores_list
+      description: The stores the logged-in user works in (all stores for HQ).
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PortalStore'
+          description: ''
+  /api/v1/portal/stores/{slug}/board/:
+    get:
+      operationId: v1_portal_stores_board_retrieve
+      description: The orders board of a store. The portal asks for it every 5 seconds.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+  /api/v1/portal/stores/{slug}/pause/:
+    post:
+      operationId: v1_portal_stores_pause_create
+      description: Pause online orders for some minutes, or until closing (minutes
+        = null).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PauseInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PauseInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalStore'
+          description: ''
+  /api/v1/portal/stores/{slug}/resume/:
+    post:
+      operationId: v1_portal_stores_resume_create
+      description: Take online orders again.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalStore'
+          description: ''
+  /api/v1/portal/stores/{slug}/stock/:
+    get:
+      operationId: v1_portal_stores_stock_retrieve
+      description: Products and options of the store, with what's out of stock.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+          description: ''
+  /api/v1/portal/stores/{slug}/stock/modifiers/{modifier_id}/:
+    post:
+      operationId: v1_portal_stores_stock_modifiers_create
+      description: Mark an option out of stock (until closing) or back in stock.
+      parameters:
+      - in: path
+        name: modifier_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/portal/stores/{slug}/stock/products/{product_id}/:
+    post:
+      operationId: v1_portal_stores_stock_products_create
+      description: Mark a product out of stock (until closing) or back in stock.
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/stores/:
     get:
       operationId: v1_stores_list
@@ -609,6 +839,33 @@ components:
       - postal_code
       - street
       - street_number
+    AvailabilityInputRequest:
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: false = out of stock until the store closes today; true = back
+            in stock.
+      required:
+      - available
+    Board:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+          description: The server's clock, so countdowns are right even if the device's
+            clock isn't.
+        store:
+          $ref: '#/components/schemas/PortalStore'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalOrder'
+      required:
+      - orders
+      - server_time
+      - store
     CartLineInputRequest:
       type: object
       properties:
@@ -1253,6 +1510,19 @@ components:
       - store
       - subtotal
       - total
+    OrderActionInputRequest:
+      type: object
+      properties:
+        minutes:
+          type: integer
+          maximum: 240
+          minimum: 1
+          description: accept, estimate
+        reason:
+          type: string
+          default: ''
+          description: reject, cancel
+          maxLength: 200
     OrderEvent:
       type: object
       description: One step of the order's timeline (who did it is not shown to customers).
@@ -1470,6 +1740,17 @@ components:
           type: boolean
           title: Newsletter consent
           description: The user agreed to receive marketing emails.
+    PauseInputRequest:
+      type: object
+      properties:
+        minutes:
+          type: integer
+          maximum: 240
+          minimum: 1
+          nullable: true
+          description: Empty = until closing.
+      required:
+      - minutes
     PaymentMethodEnum:
       enum:
       - cash
@@ -1480,6 +1761,214 @@ components:
         * `cash` - Cash
         * `card_on_delivery` - Card on delivery
         * `pay_at_store` - Pay at the store
+    PortalActionEnum:
+      enum:
+      - accept
+      - reject
+      - ready
+      - out_for_delivery
+      - complete
+      - cancel
+      - estimate
+      type: string
+      description: |-
+        * `accept` - accept
+        * `reject` - reject
+        * `ready` - ready
+        * `out_for_delivery` - out_for_delivery
+        * `complete` - complete
+        * `cancel` - cancel
+        * `estimate` - estimate
+    PortalOrder:
+      type: object
+      description: 'An order as staff need it: customer contact, address and what
+        they can do next.'
+      properties:
+        public_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Tracking ID
+          description: 'In tracking links: long and random, so links can''t be guessed.'
+        number:
+          type: string
+          readOnly: true
+          title: Order number
+          description: 'Short number for people: 100245. From a database sequence.'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        fulfilment:
+          allOf:
+          - $ref: '#/components/schemas/FulfilmentEnum'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+        delivery_street:
+          type: string
+          readOnly: true
+          title: Street
+        delivery_street_number:
+          type: string
+          readOnly: true
+          title: Street number
+        delivery_floor:
+          type: string
+          readOnly: true
+          title: Floor
+        delivery_doorbell_name:
+          type: string
+          readOnly: true
+          title: Name on doorbell
+        delivery_city:
+          type: string
+          readOnly: true
+          title: City
+        delivery_postal_code:
+          type: string
+          readOnly: true
+          title: Postal code
+        delivery_notes:
+          type: string
+          readOnly: true
+          title: Notes for the courier
+        customer_notes:
+          type: string
+          readOnly: true
+          title: Order notes
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accept_by:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The store must answer by then, or the order is cancelled.
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        estimated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Estimated time
+          description: Ready (pickup) or arrival time.
+        rejection_reason:
+          type: string
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalActionEnum'
+          readOnly: true
+          description: What staff can do with it now.
+      required:
+      - accept_by
+      - accepted_at
+      - actions
+      - customer_name
+      - customer_notes
+      - customer_phone
+      - delivery_city
+      - delivery_doorbell_name
+      - delivery_fee
+      - delivery_floor
+      - delivery_notes
+      - delivery_postal_code
+      - delivery_street
+      - delivery_street_number
+      - estimated_at
+      - fulfilment
+      - items
+      - number
+      - payment_method
+      - placed_at
+      - public_id
+      - rejection_reason
+      - status
+      - subtotal
+      - total
+    PortalStore:
+      type: object
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          description: Used in web addresses.
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StoreStatusEnum'
+          readOnly: true
+        paused_until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Online orders paused until
+          description: Staff pause online orders when overloaded (for some minutes,
+            or until closing). Empty = taking orders.
+        default_pickup_minutes:
+          type: integer
+          readOnly: true
+          title: Default pickup time (minutes)
+          description: Suggested estimate when staff accept a pickup order.
+        default_delivery_minutes:
+          type: integer
+          readOnly: true
+          title: Default delivery time (minutes)
+          description: Suggested estimate when staff accept a delivery order.
+      required:
+      - address
+      - default_delivery_minutes
+      - default_pickup_minutes
+      - name
+      - paused_until
+      - phone
+      - slug
+      - status
     PreferredLanguageEnum:
       enum:
       - el
@@ -1585,6 +2074,47 @@ components:
       - quantity
       - total
       - unit_price
+    Stock:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockSection'
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockSection'
+      required:
+      - modifiers
+      - products
+    StockItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        unavailable_until:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - name
+      - unavailable_until
+    StockSection:
+      type: object
+      properties:
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockItem'
+      required:
+      - items
+      - name
     Store:
       type: object
       description: |-
@@ -1640,6 +2170,14 @@ components:
           format: date-time
           nullable: true
           readOnly: true
+        paused_until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Online orders paused until
+          description: Staff pause online orders when overloaded (for some minutes,
+            or until closing). Empty = taking orders.
         opening_hours:
           type: array
           items:
@@ -1656,6 +2194,7 @@ components:
       - offers_delivery
       - offers_pickup
       - opening_hours
+      - paused_until
       - phone
       - slug
       - status
@@ -1724,6 +2263,14 @@ components:
           format: date-time
           nullable: true
           readOnly: true
+        paused_until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Online orders paused until
+          description: Staff pause online orders when overloaded (for some minutes,
+            or until closing). Empty = taking orders.
         opening_hours:
           type: array
           items:
@@ -1745,6 +2292,7 @@ components:
       - offers_delivery
       - offers_pickup
       - opening_hours
+      - paused_until
       - phone
       - slug
       - status

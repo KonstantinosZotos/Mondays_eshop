@@ -1,7 +1,7 @@
 import { Dialog } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 
-import { formatPrice } from '../../lib/money'
+import { formatPrice } from '@mondays/web'
 import { CartPanel } from './CartPanel'
 import { cartCount, cartSubtotal, useCart } from './cartStore'
 

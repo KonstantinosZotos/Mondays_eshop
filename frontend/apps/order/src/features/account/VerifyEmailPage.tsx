@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { AuthCard, FormErrors, PrimaryButton, TextField } from '../../components/forms'
 import { LoadingState } from '../../components/states'
-import { errorFor } from '../../lib/errors'
+import { errorFor } from '@mondays/web'
 import { type FieldError, resendVerificationCode, verifyEmail } from '../../lib/auth'
 import { safeNext } from './next'
 import { useSession, useSetSession } from './session'

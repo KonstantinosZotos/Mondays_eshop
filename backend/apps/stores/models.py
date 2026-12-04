@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 
 from django.conf import settings
@@ -5,6 +6,7 @@ from django.contrib.gis.db import models as gis_models
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import F, Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from phonenumber_field.modelfields import PhoneNumberField
 
@@ -61,10 +63,14 @@ class Store(TimeStampedModel):
         default=35,
         help_text=_("Suggested estimate when staff accept a delivery order."),
     )
-    is_accepting_orders = models.BooleanField(
-        _("accepting online orders"),
-        default=True,
-        help_text=_("Staff can switch this off temporarily, e.g. when overloaded."),
+    paused_until = models.DateTimeField(
+        _("online orders paused until"),
+        null=True,
+        blank=True,
+        help_text=_(
+            "Staff pause online orders when overloaded (for some minutes, or until closing). "
+            "Empty = taking orders."
+        ),
     )
     is_active = models.BooleanField(
         _("active"), default=True, help_text=_("Inactive stores are hidden everywhere.")
@@ -77,6 +83,9 @@ class Store(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.name
+
+    def is_paused(self, at: datetime | None = None) -> bool:
+        return self.paused_until is not None and self.paused_until > (at or timezone.now())
 
 
 class OpeningHours(TimeStampedModel):

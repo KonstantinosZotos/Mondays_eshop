@@ -146,6 +146,17 @@ def test_answered_order_is_left_alone(staff):
     assert order.status == OrderStatus.ACCEPTED
 
 
+def test_safety_net_expires_every_overdue_pending_order(staff):
+    past = timezone.now() - timedelta(minutes=1)
+    overdue, answered, fresh = make_order(accept_by=past), make_order(accept_by=past), make_order()
+    workflow.order_accept(order=answered, actor=staff, minutes=10)
+
+    assert workflow.orders_expire_overdue() == 1
+    for order, status in [(overdue, "not_responded"), (answered, "accepted"), (fresh, "pending")]:
+        order.refresh_from_db()
+        assert order.status == status
+
+
 def test_order_is_not_expired_before_its_deadline():
     order = make_order()  # accept_by is 10 minutes away
 

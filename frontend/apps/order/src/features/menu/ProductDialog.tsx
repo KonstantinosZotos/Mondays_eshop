@@ -11,7 +11,7 @@ import { Dialog } from 'radix-ui'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { formatPrice, toCents } from '../../lib/money'
+import { formatPrice, toCents } from '@mondays/web'
 import { MAX_QUANTITY, useCart } from '../cart/cartStore'
 import { ProductImage } from './ProductCard'
 import {

@@ -1,0 +1,91 @@
+/**
+ * The portal's texts. Store staff work in Greek, so there is one language and
+ * no translation library; keeping every text here makes them easy to review.
+ */
+export const T = {
+  appName: "Monday's · Κατάστημα",
+  loading: 'Φόρτωση…',
+  error: 'Κάτι πήγε στραβά. Δοκιμάστε ξανά.',
+  retry: 'Δοκιμή ξανά',
+
+  // Login
+  login: 'Σύνδεση',
+  email: 'Email',
+  password: 'Κωδικός πρόσβασης',
+  code: 'Κωδικός από το email',
+  verify: 'Επιβεβαίωση',
+  verifyHint: 'Σας στείλαμε έναν κωδικό στο email. Πληκτρολογήστε τον για να συνεχίσετε.',
+  logout: 'Αποσύνδεση',
+  noStores:
+    'Ο λογαριασμός σας δεν έχει πρόσβαση σε κανένα κατάστημα. Επικοινωνήστε με τα κεντρικά.',
+  chooseStore: 'Επιλέξτε κατάστημα',
+
+  // Header
+  orders: 'Παραγγελίες',
+  stock: 'Διαθεσιμότητα',
+  open: 'Ανοιχτό',
+  closed: 'Κλειστό',
+  paused: 'Σε παύση',
+  pausedUntil: (time: string) => `Online παραγγελίες σε παύση έως ${time}`,
+  pause: 'Παύση online παραγγελιών',
+  pauseFor: (minutes: number) => `${minutes} λεπτά`,
+  pauseUntilClosing: 'Μέχρι το κλείσιμο',
+  resume: 'Συνέχεια παραγγελιών',
+  enableSound: 'Ενεργοποίηση ήχου',
+  soundOn: 'Ήχος ενεργός',
+  autoPrint: 'Αυτόματη εκτύπωση',
+
+  // Board
+  newOrders: 'Νέες',
+  preparing: 'Σε προετοιμασία',
+  readyOrOnTheWay: 'Έτοιμες / στον δρόμο',
+  finishedToday: 'Ολοκληρωμένες σήμερα',
+  noOrders: 'Καμία παραγγελία',
+  delivery: 'Παράδοση',
+  pickup: 'Παραλαβή',
+  autoCancelIn: (time: string) => `Αυτόματη ακύρωση σε ${time}`,
+  readyAt: (time: string) => `Έτοιμη στις ${time}`,
+  arrivesAt: (time: string) => `Παράδοση στις ${time}`,
+  placedAt: (time: string) => `Παραγγελία ${time}`,
+  floor: (floor: string) => `Όροφος ${floor}`,
+  notes: 'Σημειώσεις',
+  courierNotes: 'Για τον διανομέα',
+  total: 'Σύνολο',
+  deliveryFee: 'Κόστος παράδοσης',
+  acceptIn: 'Αποδοχή σε:',
+  minutes: (minutes: number) => `${minutes}′`,
+  reject: 'Απόρριψη',
+  rejectReasons: ['Εξαντλημένο προϊόν', 'Πολύς φόρτος', 'Εκτός περιοχής παράδοσης', 'Κλείνουμε'],
+  otherReason: 'Άλλη αιτία',
+  confirmReject: 'Απόρριψη παραγγελίας',
+  cancelOrder: 'Ακύρωση παραγγελίας',
+  confirmCancel: 'Επιβεβαίωση ακύρωσης',
+  back: 'Πίσω',
+  ready: 'Έτοιμη για παραλαβή',
+  outForDelivery: 'Στον δρόμο',
+  complete: 'Ολοκληρώθηκε',
+  changeTime: 'Αλλαγή χρόνου',
+  print: 'Εκτύπωση',
+  status: {
+    pending: 'Νέα',
+    accepted: 'Σε προετοιμασία',
+    ready: 'Έτοιμη',
+    out_for_delivery: 'Στον δρόμο',
+    completed: 'Ολοκληρώθηκε',
+    rejected: 'Απορρίφθηκε',
+    not_responded: 'Χωρίς απάντηση',
+    cancelled: 'Ακυρώθηκε',
+  },
+  payment: {
+    cash: 'Μετρητά',
+    card_on_delivery: 'Κάρτα στην παράδοση',
+    pay_at_store: 'Πληρωμή στο κατάστημα',
+  },
+
+  // Stock
+  products: 'Προϊόντα',
+  options: 'Επιλογές',
+  available: 'Διαθέσιμο',
+  outOfStockUntil: (time: string) => `Εξαντλημένο έως ${time}`,
+  stockHint: 'Ό,τι σημειώνετε ως εξαντλημένο επιστρέφει αυτόματα στο κλείσιμο του καταστήματος.',
+}

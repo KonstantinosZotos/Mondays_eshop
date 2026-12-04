@@ -61,6 +61,7 @@ LOCAL_APPS = [
     "apps.catalog",
     "apps.orders",
     "apps.notifications",
+    "apps.portal",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -272,6 +273,7 @@ SPECTACULAR_SETTINGS = {
         "HealthStateEnum": "apps.core.views.HEALTH_STATES",
         "StoreStatusEnum": "apps.stores.selectors.StoreState",
         "OrderStatusEnum": "apps.orders.models.OrderStatus",
+        "PortalActionEnum": "apps.portal.serializers.ACTIONS",
     },
 }
 

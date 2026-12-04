@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { FormErrors, PrimaryButton, TextField } from '../../components/forms'
 import type { FieldError } from '../../lib/auth'
-import { errorFor, fieldErrors } from '../../lib/errors'
+import { errorFor, fieldErrors } from '@mondays/web'
 import type { PickedAddress } from '../../lib/places'
 import { AddressSearch } from '../stores/AddressSearch'
 import { formatAddress, useAddressActions } from './session'

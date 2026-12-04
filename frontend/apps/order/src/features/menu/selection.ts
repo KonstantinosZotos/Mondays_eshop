@@ -15,7 +15,7 @@
  */
 import type { MenuGroup, MenuProduct } from '@mondays/api'
 
-import { type Cents, toCents } from '../../lib/money'
+import { type Cents, toCents } from '@mondays/web'
 
 // Top-level groups (MenuGroup) and nested groups (MenuNestedGroup) share these
 // fields; nested options simply have no `groups`.

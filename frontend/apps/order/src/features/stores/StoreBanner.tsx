@@ -1,6 +1,8 @@
 import type { Store } from '@mondays/api'
 import { useTranslation } from 'react-i18next'
 
+import { formatTime } from '@mondays/web'
+
 import { describeNextOpening } from './opening'
 
 /** Shown above the menu when the store can't take orders right now. */
@@ -10,7 +12,9 @@ export function StoreBanner({ store }: { store: Store }) {
 
   const reason =
     store.status === 'paused'
-      ? t('stores.pausedBanner')
+      ? store.paused_until
+        ? t('stores.pausedUntil', { time: formatTime(store.paused_until, i18n.language) })
+        : t('stores.pausedBanner')
       : [
           t('stores.closedBanner'),
           store.next_opening_at && describeNextOpening(store.next_opening_at, t, i18n.language),

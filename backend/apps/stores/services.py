@@ -5,6 +5,7 @@ radius or from a map file (GeoJSON, KML, KMZ).
 
 import tempfile
 import zipfile
+from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.gis.gdal import DataSource, GDALException, OGRGeometry
@@ -12,8 +13,10 @@ from django.contrib.gis.geos import MultiPolygon, Point, Polygon
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from .hours import end_of_business_day
 from .models import DeliveryZone, Store
 
 WGS84 = 4326  # GPS coordinates (degrees)
@@ -23,6 +26,36 @@ SUPPORTED_ZONE_FILES = (".geojson", ".json", ".kml", ".kmz")
 
 
 # --- Zones from a radius --------------------------------------------------------------
+
+
+# --- Pausing online orders --------------------------------------------------------------
+
+
+def store_pause(*, store: Store, minutes: int | None = None) -> Store:
+    """
+    Stop taking online orders for `minutes`, or until the store's working day
+    ends (None). Ending at closing time means a forgotten pause can never carry
+    over to the next day.
+    """
+    now = timezone.now()
+    if minutes is None:
+        until = end_of_business_day(now, store.opening_hours.all(), store.special_hours.all())
+    elif 1 <= minutes <= 240:
+        until = now + timedelta(minutes=minutes)
+    else:
+        raise ValidationError(_("Pause for 1 to 240 minutes."))
+    store.paused_until = until
+    store.save(update_fields=["paused_until", "updated_at"])
+    return store
+
+
+def store_resume(*, store: Store) -> Store:
+    store.paused_until = None
+    store.save(update_fields=["paused_until", "updated_at"])
+    return store
+
+
+# --- Delivery zones ----------------------------------------------------------------------
 
 
 def circle_around(point: Point, radius_m: float) -> MultiPolygon:

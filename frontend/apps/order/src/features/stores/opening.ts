@@ -5,7 +5,7 @@
  */
 import type { TFunction } from 'i18next'
 
-import { formatTime, STORE_TIME_ZONE } from '../../lib/time'
+import { formatTime, STORE_TIME_ZONE } from '@mondays/web'
 
 function athensDate(moment: Date): string {
   // en-CA formats dates as YYYY-MM-DD, convenient for comparing days.

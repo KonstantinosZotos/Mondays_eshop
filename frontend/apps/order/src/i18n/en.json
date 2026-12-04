@@ -20,7 +20,8 @@
     "opensToday": "Opens today at {{time}}",
     "opensTomorrow": "Opens tomorrow at {{time}}",
     "opensOn": "Opens on {{day}} at {{time}}",
-    "notFound": "Store not found."
+    "notFound": "Store not found.",
+    "pausedUntil": "The store isn't taking online orders until {{time}}."
   },
   "menu": {
     "categories": "Categories",

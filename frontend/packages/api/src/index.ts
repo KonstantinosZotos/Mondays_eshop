@@ -40,6 +40,11 @@ export type Order = Schemas['Order']
 export type OrderStatus = Schemas['OrderStatusEnum']
 export type CheckoutInput = Schemas['CheckoutInputRequest']
 export type CheckoutError = Schemas['CheckoutError']
+export type PortalStore = Schemas['PortalStore']
+export type PortalOrder = Schemas['PortalOrder']
+export type PortalAction = Schemas['PortalActionEnum']
+export type Board = Schemas['Board']
+export type Stock = Schemas['Stock']
 
 /** Thrown when the API answers with an error status (4xx/5xx). */
 export class ApiError extends Error {

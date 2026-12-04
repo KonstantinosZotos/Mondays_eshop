@@ -57,6 +57,7 @@ class StoreSerializer(serializers.ModelSerializer):
             "min_order_for_delivery",
             "status",
             "next_opening_at",
+            "paused_until",
             "opening_hours",
         ]
         read_only_fields = fields  # output only: also marks them required in the API schema

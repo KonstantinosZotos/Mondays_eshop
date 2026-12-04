@@ -271,3 +271,70 @@ class _MenuBuilder:
             and all(group.can_be_satisfied for group in child_groups),
             groups=child_groups,
         )
+
+
+# --- Stock (store portal) ------------------------------------------------------------
+
+
+@dataclass
+class StockItem:
+    id: int
+    name: str
+    unavailable_until: datetime | None  # set while out of stock
+
+
+@dataclass
+class StockSection:
+    name: str  # a category (products) or a modifier group (options)
+    items: list[StockItem]
+
+
+@dataclass
+class Stock:
+    products: list[StockSection]
+    modifiers: list[StockSection]
+
+
+def store_stock(*, store: Store, at: datetime | None = None) -> Stock:
+    """
+    What staff can mark out of stock: every product the store sells (by
+    category) and every option those products use (by group), each with its
+    "out of stock until" time if it is out of stock now.
+    """
+    at = at or timezone.now()
+    link = CatalogueStore.objects.select_related("catalogue").filter(store=store).first()
+    if link is None:
+        return Stock(products=[], modifiers=[])
+    rows = _MenuRows.load(store=store, catalogue=link.catalogue, product_ids=None, at=at)
+
+    product_until = dict(
+        StoreProductAvailability.objects.filter(store=store, unavailable_until__gt=at).values_list(
+            "product_id", "unavailable_until"
+        )
+    )
+    modifier_until = dict(
+        StoreModifierAvailability.objects.filter(store=store, unavailable_until__gt=at).values_list(
+            "modifier_id", "unavailable_until"
+        )
+    )
+
+    categories: dict[int, StockSection] = {}
+    for entry in rows.entries:
+        category = entry.product.category
+        categories.setdefault(category.id, StockSection(name=category.name, items=[])).items.append(
+            StockItem(entry.product.id, entry.product.name, product_until.get(entry.product.id))
+        )
+
+    groups = {link.modifier_group_id: link.modifier_group for link in rows.product_links}
+    groups |= {link.child_group_id: link.child_group for link in rows.child_links}
+    sections: dict[int, StockSection] = {}
+    for modifier in rows.modifiers:
+        group = groups[modifier.group_id]
+        sections.setdefault(
+            group.id, StockSection(name=group.internal_name, items=[])
+        ).items.append(StockItem(modifier.id, modifier.name, modifier_until.get(modifier.id)))
+
+    return Stock(
+        products=list(categories.values()),
+        modifiers=sorted(sections.values(), key=lambda section: section.name),
+    )

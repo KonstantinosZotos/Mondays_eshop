@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router'
 
 import { LoadingState } from '../../components/states'
 import { type Coordinates, currentPosition, isGeolocationAvailable } from '../../lib/geolocation'
-import { formatPrice, toCents } from '../../lib/money'
+import { formatPrice, toCents } from '@mondays/web'
 import type { PickedAddress } from '../../lib/places'
 import { formatAddress, toPickedAddress, useAddresses } from '../account/session'
 import { AddressSearch } from './AddressSearch'

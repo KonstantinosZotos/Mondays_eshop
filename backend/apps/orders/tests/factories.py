@@ -15,7 +15,7 @@ from apps.stores.tests.factories import make_store
 def make_order(*, store: Store | None = None, fulfilment: str = "delivery", **fields) -> Order:
     store = store or make_store(slug=f"store-{uuid4().hex[:6]}")
     product = make_product()
-    now = timezone.now()
+    now = fields.pop("placed_at", timezone.now())
     order = Order.objects.create(
         number=fields.pop("number", str(200000 + Order.objects.count())),
         idempotency_key=str(uuid4()),

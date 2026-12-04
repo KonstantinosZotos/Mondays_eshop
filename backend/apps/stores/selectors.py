@@ -105,7 +105,7 @@ def store_status(store: Store, *, at: datetime | None = None) -> StoreStatus:
 
     if not hours.is_open_at(at, weekly, special):
         return StoreStatus(StoreState.CLOSED, hours.next_opening(at, weekly, special))
-    if not store.is_accepting_orders:
+    if store.is_paused(at):
         return StoreStatus(StoreState.PAUSED, None)
     return StoreStatus(StoreState.OPEN, None)
 

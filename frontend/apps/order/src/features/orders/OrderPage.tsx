@@ -8,8 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { ErrorState, LoadingState, NotFoundState } from '../../components/states'
-import { formatPrice, toCents } from '../../lib/money'
-import { formatTime } from '../../lib/time'
+import { formatPrice, toCents } from '@mondays/web'
+import { formatTime } from '@mondays/web'
 import { useCancelOrder, useOrder } from './queries'
 
 export function OrderPage() {

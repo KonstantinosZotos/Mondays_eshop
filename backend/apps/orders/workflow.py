@@ -131,6 +131,23 @@ def order_expire_if_pending(*, order_id: int, now: datetime | None = None) -> Or
         return None  # answered at the very last moment
 
 
+def orders_expire_overdue(*, store=None, now: datetime | None = None) -> int:
+    """
+    Safety net for the per-order task: mark every pending order past its
+    deadline as "not responded" (e.g. if a task was lost). Safe to run any
+    time; returns how many orders changed.
+    """
+    now = now or timezone.now()
+    overdue = Order.objects.filter(status=S.PENDING, accept_by__lte=now)
+    if store is not None:
+        overdue = overdue.filter(store=store)
+    return sum(
+        1
+        for order_id in overdue.values_list("id", flat=True)
+        if order_expire_if_pending(order_id=order_id, now=now)
+    )
+
+
 # --- The single place where statuses change ---------------------------------------------
 
 

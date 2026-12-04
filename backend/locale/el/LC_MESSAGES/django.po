@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 15:41+0200\n"
+"POT-Creation-Date: 2026-12-04 19:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -447,7 +447,6 @@ msgstr "Monday's · It's a happy start"
 msgid "The file is too large. The maximum size is %(max)s MB."
 msgstr "Το αρχείο είναι πολύ μεγάλο. Το μέγιστο μέγεθος είναι %(max)s MB."
 
-#| msgid "location"
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
 
@@ -469,7 +468,6 @@ msgstr "παραλήπτης"
 msgid "email"
 msgstr "email"
 
-#| msgid "e.g. Greece"
 msgid "e.g. order_accepted"
 msgstr "π.χ. order_accepted"
 
@@ -485,30 +483,24 @@ msgstr "σφάλμα"
 msgid "sent at"
 msgstr "στάλθηκε"
 
-#| msgid "email"
 msgid "email log"
 msgstr "αρχείο email"
 
-#| msgid "sort order"
 msgid "View your order"
 msgstr "Δείτε την παραγγελία σας"
 
-#| msgid "delivery fee"
 msgid "Delivery fee"
 msgstr "Κόστος παράδοσης"
 
-#| msgid "Totals"
 msgid "Total"
 msgstr "Σύνολο"
 
-#| msgid "floor"
 msgid "Floor"
 msgstr "Όροφος"
 
 msgid "Payment"
 msgstr "Πληρωμή"
 
-#| msgid "customer phone"
 msgid "Store phone"
 msgstr "Τηλέφωνο καταστήματος"
 
@@ -550,7 +542,6 @@ msgstr "Δεν έχετε χρεωθεί."
 msgid "Order #%(number)s was cancelled"
 msgstr "Η παραγγελία #%(number)s ακυρώθηκε"
 
-#| msgid "Store did not respond"
 msgid "The store didn't respond"
 msgstr "Το κατάστημα δεν απάντησε"
 
@@ -579,12 +570,10 @@ msgstr ""
 msgid "Order #%(number)s received"
 msgstr "Λάβαμε την παραγγελία #%(number)s"
 
-#| msgid "Some items can't be ordered."
 msgid "Sorry, we can't take your order"
 msgstr "Λυπούμαστε, δεν μπορούμε να εκτελέσουμε την παραγγελία σας"
 
 #, python-format
-#| msgid "The store isn't taking orders right now."
 msgid "%(store)s can't take order #%(number)s right now."
 msgstr ""
 "Το %(store)s δεν μπορεί να εκτελέσει την παραγγελία #%(number)s αυτή τη "
@@ -866,45 +855,36 @@ msgstr "Προσθέστε διεύθυνση παράδοσης."
 msgid "This store doesn't deliver to this address."
 msgstr "Το κατάστημα δεν κάνει παράδοση σε αυτή τη διεύθυνση."
 
-#| msgid "Store answer"
 msgid "Store actions"
 msgstr "Ενέργειες καταστήματος"
 
-#| msgid "default delivery time (minutes)"
 msgid "Ready / arrives in (minutes)"
 msgstr "Έτοιμη / φτάνει σε (λεπτά)"
 
-#| msgid "Accepted"
 msgid "Accept"
 msgstr "Αποδοχή"
 
-#| msgid "default pickup time (minutes)"
 msgid "New time: in (minutes)"
 msgstr "Νέος χρόνος: σε (λεπτά)"
 
 msgid "Change time"
 msgstr "Αλλαγή χρόνου"
 
-#| msgid "Shown to customers: Milk"
 msgid "Reason (the customer sees it)"
 msgstr "Αιτία (τη βλέπει ο πελάτης)"
 
-#| msgid "Rejected"
 msgid "Reject"
 msgstr "Απόρριψη"
 
-#| msgid "Cancelled"
 msgid "Cancel order"
 msgstr "Ακύρωση παραγγελίας"
 
 msgid "No actions: the order is finished."
 msgstr "Καμία ενέργεια: η παραγγελία έχει ολοκληρωθεί."
 
-#| msgid "Quantity must be between 1 and %(max)s."
 msgid "The estimate must be between 1 and 240 minutes."
 msgstr "Ο χρόνος πρέπει να είναι από 1 έως 240 λεπτά."
 
-#| msgid "The store must answer by then, or the order is cancelled."
 msgid "The time can only change after the order is accepted."
 msgstr "Ο χρόνος αλλάζει μόνο αφού γίνει δεκτή η παραγγελία."
 
@@ -920,6 +900,10 @@ msgstr "Το κατάστημα δεν απάντησε εγκαίρως."
 #, python-format
 msgid "This order can't go from “%(from)s” to “%(to)s”."
 msgstr "Η παραγγελία δεν μπορεί να περάσει από «%(from)s» σε «%(to)s»."
+
+#| msgid "Store phone"
+msgid "Store portal"
+msgstr "Πύλη καταστημάτων"
 
 msgid "Contact and location"
 msgstr "Επικοινωνία και τοποθεσία"
@@ -999,13 +983,15 @@ msgid "Suggested estimate when staff accept a delivery order."
 msgstr ""
 "Προτεινόμενος χρόνος όταν το προσωπικό αποδέχεται παραγγελία παράδοσης."
 
-msgid "accepting online orders"
-msgstr "δέχεται online παραγγελίες"
+msgid "online orders paused until"
+msgstr "online παραγγελίες σε παύση έως"
 
-msgid "Staff can switch this off temporarily, e.g. when overloaded."
+msgid ""
+"Staff pause online orders when overloaded (for some minutes, or until "
+"closing). Empty = taking orders."
 msgstr ""
-"Το προσωπικό μπορεί να το απενεργοποιήσει προσωρινά, π.χ. όταν έχει πολύ "
-"φόρτο."
+"Το προσωπικό σταματά προσωρινά τις online παραγγελίες όταν έχει φόρτο (για "
+"λίγα λεπτά ή μέχρι το κλείσιμο). Κενό = δέχεται παραγγελίες."
 
 msgid "Inactive stores are hidden everywhere."
 msgstr "Τα ανενεργά καταστήματα κρύβονται παντού."
@@ -1075,6 +1061,9 @@ msgstr "Προσωρινά εκτός"
 
 msgid "Closed"
 msgstr "Κλειστό"
+
+msgid "Pause for 1 to 240 minutes."
+msgstr "Παύση από 1 έως 240 λεπτά."
 
 msgid "The file contains no polygons."
 msgstr "Το αρχείο δεν περιέχει πολύγωνα."
@@ -1200,3 +1189,11 @@ msgstr ""
 
 msgid "If it was you, you can create an account here:"
 msgstr "Αν ήσασταν εσείς, μπορείτε να δημιουργήσετε λογαριασμό εδώ:"
+
+#~ msgid "accepting online orders"
+#~ msgstr "δέχεται online παραγγελίες"
+
+#~ msgid "Staff can switch this off temporarily, e.g. when overloaded."
+#~ msgstr ""
+#~ "Το προσωπικό μπορεί να το απενεργοποιήσει προσωρινά, π.χ. όταν έχει πολύ "
+#~ "φόρτο."

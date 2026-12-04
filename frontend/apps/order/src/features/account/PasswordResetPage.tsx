@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { AuthCard, FormErrors, PrimaryButton, TextField } from '../../components/forms'
-import { errorFor } from '../../lib/errors'
+import { errorFor } from '@mondays/web'
 import { type FieldError, requestPasswordReset, resetPassword } from '../../lib/auth'
 import { useSetSession } from './session'
 

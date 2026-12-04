@@ -20,7 +20,8 @@
     "opensToday": "Ανοίγει σήμερα στις {{time}}",
     "opensTomorrow": "Ανοίγει αύριο στις {{time}}",
     "opensOn": "Ανοίγει {{day}} στις {{time}}",
-    "notFound": "Το κατάστημα δεν βρέθηκε."
+    "notFound": "Το κατάστημα δεν βρέθηκε.",
+    "pausedUntil": "Το κατάστημα δεν δέχεται online παραγγελίες έως τις {{time}}."
   },
   "menu": {
     "categories": "Κατηγορίες",

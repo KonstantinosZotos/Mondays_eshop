@@ -7,7 +7,7 @@ import type { components } from '@mondays/api'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
-import { formatPrice, toCents } from '../../lib/money'
+import { formatPrice, toCents } from '@mondays/web'
 import { type Fulfilment, useOrderSetup } from '../stores/orderSetup'
 import { type CartLine, cartSubtotal, MAX_QUANTITY, useCart } from './cartStore'
 import { useCartQuote } from './quote'

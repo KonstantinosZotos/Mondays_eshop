@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+/* Same Mondays theme as the ordering app (see apps/order/src/index.css). */
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #f4f9ee;
+  --color-brand-100: #e6f2d8;
+  --color-brand-200: #cde5b2;
+  --color-brand-500: #86bc55;
+  --color-brand-600: #6a9f1e;
+  --color-brand-700: #4f7a1a;
+  --color-brand-800: #3d5f14;
+  --color-cocoa-500: #975b3a;
+  --color-cocoa-600: #7d4a2f;
+}
+
+@layer base {
+  html {
+    @apply bg-stone-100 text-stone-900 antialiased;
+  }
+}
+
+/*
+ * Printing the kitchen ticket on the stores' 80 mm thermal printers: only the
+ * ticket (#print-root) is printed, on paper 80 mm wide (72 mm printable).
+ */
+#print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+  #print-root {
+    display: block;
+  }
+}

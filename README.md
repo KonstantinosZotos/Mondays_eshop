@@ -8,7 +8,7 @@ stores' tax software.
 |---|---|---|
 | Marketing site | mondayscafe.gr | `frontend/apps/site` (later) |
 | Ordering app | order.mondayscafe.gr | `frontend/apps/order` |
-| Store portal | (later) | `frontend/apps/portal` (later) |
+| Store portal | portal.mondayscafe.gr (planned) | `frontend/apps/portal` |
 | API + admin | (later) | `backend/` |
 
 ## Project structure
@@ -23,9 +23,12 @@ backend/                Django + Django REST Framework API
     catalog/            products, catalogues (price lists), modifiers, menu API, cart quote
     orders/             checkout, orders, status flow, auto-cancel after 10 minutes
     notifications/      order emails (sent by the background worker) and the email log
+    portal/             the store portal's API (staff of each store, HQ for all)
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
+  apps/portal/          store portal for staff: orders board, stock, pause, ticket printing
   packages/api/         typed API client, generated from the backend's OpenAPI schema
+  packages/web/         code shared by the websites: login, money, times, form errors
 docs/architecture/      database design
 docs/adr/               architecture decision records: why things are built this way
 docker-compose.yml      local database and backend
@@ -50,11 +53,15 @@ docker compose up
 cd frontend
 pnpm install
 pnpm dev:order
+
+# 4. Optionally, in a third terminal, the store portal
+pnpm dev:portal
 ```
 
 | What | Where |
 |---|---|
 | Ordering app | http://localhost:5173 |
+| Store portal | http://localhost:5174 |
 | API docs (Swagger) | http://localhost:8000/api/docs/ |
 | Health check | http://localhost:8000/api/health/ |
 | Django admin | http://localhost:8000/admin/ |
@@ -90,6 +97,36 @@ at http://localhost:8000/api/v1/stores/mondays-kallithea/menu/ (add the header
 Orders a store doesn't answer within 10 minutes are cancelled automatically
 ("store did not respond"). See the worker's activity with
 `docker compose logs -f worker`.
+
+## The store portal
+
+Store staff use the portal (http://localhost:5174) on a tablet or PC in the
+store: new orders appear within 5 seconds with a repeating chime, and staff
+accept them with one tap on the minutes, reject them with a reason, mark them
+ready / out for delivery / completed, mark items out of stock until closing,
+and pause online orders.
+
+**Staff accounts:** in admin, create a user (**Users → Add**), then open the
+store (**Stores**) and add the user under **Store staff**. Staff see only their
+store; HQ users ("staff status" in admin) see every store. On the first login
+allauth emails a code to confirm the email address (in development: Mailpit).
+
+**On the store's device:** press **Enable sound** once after opening the
+portal (browsers block sound until the page is touched). The screen stays on
+while the portal is open.
+
+**Ticket printing (80 mm thermal printer):** tickets print automatically when
+an order is accepted (switch **Automatic printing** off per device) and from
+**Print** on any order. Set the thermal printer as the computer's default
+printer, with 80 mm paper and no margins. To print without the print dialog,
+start Chrome in kiosk-printing mode, e.g. on Windows a shortcut to:
+
+```
+chrome.exe --kiosk-printing --app=https://portal.mondayscafe.gr
+```
+
+`--kiosk-printing` prints straight to the default printer; `--app` opens the
+portal in its own window without the address bar.
 
 ## Trying the login flow
 
