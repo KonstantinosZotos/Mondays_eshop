@@ -243,6 +243,9 @@ class OrderDiscount(models.Model):
     code = models.CharField(_("code"), max_length=30, blank=True, help_text=_("Coupon code."))
     description = models.CharField(_("description"), max_length=150)
     amount = money_field(_("amount"))
+    applies_to_delivery = models.BooleanField(
+        _("on the delivery fee"), default=False, help_text=_("Free delivery, not the items.")
+    )
 
     class Meta:
         verbose_name = _("discount")

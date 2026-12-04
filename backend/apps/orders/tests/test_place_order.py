@@ -307,7 +307,8 @@ def test_order_placed_is_announced_only_after_commit(
 def test_order_page_by_tracking_id(api_client, freddo, django_assert_max_num_queries):
     public_id = api_client.post(URL, checkout(freddo), format="json").json()["public_id"]
 
-    with django_assert_max_num_queries(5):  # order + store, items, options, timeline, discounts
+    # order + store, items, options, timeline, discounts, points earned
+    with django_assert_max_num_queries(6):
         response = api_client.get(reverse("orders:detail", args=[public_id]))
 
     assert response.status_code == 200

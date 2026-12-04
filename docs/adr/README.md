@@ -19,5 +19,6 @@ the code looks the way it does, long after the decision was made.
 | [0011](0011-store-portal.md) | Store portal | Accepted |
 | [0012](0012-order-follow-up.md) | Auto-complete, order history, order again, louder alarm | Accepted |
 | [0013](0013-coupons.md) | Coupons | Accepted |
+| [0014](0014-loyalty-points.md) | Loyalty points | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

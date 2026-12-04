@@ -17,7 +17,7 @@ Mermaid Support" extension and open the preview (Cmd+Shift+V).
 5. [catalog](#5-catalog): products, catalogues, modifiers, availability
 6. [orders](#6-orders): orders, items, status history
 7. [promotions](#7-promotions): coupons
-8. [loyalty](#8-loyalty): points, tiers, stamp cards
+8. [loyalty](#8-loyalty): points, stamp cards
 9. [xqpos_sync](#9-xqpos_sync): sending orders to xqpos.io
 10. [notifications](#10-notifications): email log
 11. [Deliberately left for later](#11-deliberately-left-for-later)
@@ -449,6 +449,7 @@ erDiagram
         bigint order_id FK
         string source "coupon, points, stamp_reward"
         string code "the coupon code"
+        bool applies_to_delivery "free delivery: earns no points"
         string description "snapshot: SUMMER10 -10%"
         decimal amount
     }
@@ -575,9 +576,10 @@ one **points program**, and any number of **stamp cards**.
 
 ```mermaid
 erDiagram
-    POINTS_PROGRAM ||--o{ LOYALTY_TIER : "has"
+    POINTS_PROGRAM ||--o{ POINTS_RULE : "points per item"
+    POINTS_RULE }o--o{ PRODUCT : "for"
+    POINTS_RULE }o--o{ CATEGORY : "for"
     USER ||--o| LOYALTY_ACCOUNT : "has"
-    LOYALTY_TIER ||--o{ LOYALTY_ACCOUNT : "current tier"
     LOYALTY_ACCOUNT ||--o{ POINTS_TRANSACTION : "ledger"
     STAMP_CARD_PROGRAM ||--o{ STAMP_CARD : "issued as"
     USER ||--o{ STAMP_CARD : "collects"
@@ -588,30 +590,34 @@ erDiagram
     POINTS_PROGRAM {
         bigint id PK
         string name
-        decimal points_per_euro "e.g. 1 point per EUR 1"
-        decimal point_value "e.g. 1 point = EUR 0.05"
+        decimal points_per_euro "e.g. 1 point per EUR 1 (0 = none)"
+        int points_per_order "fixed points per order (0 = none)"
+        int welcome_bonus_points "with the first completed order"
+        int reward_points "70 points..."
+        decimal reward_value "...are worth EUR 2.00 (0 = collect only)"
+        bool redeem_in_steps "use 70, 140, 210... at a time"
         int min_points_to_redeem
         int max_redeem_percent "points can pay up to X% of an order"
-        int expire_after_inactive_months "balance expires after N months with no orders"
+        int expire_after_inactive_months "empty = never"
         bool is_active "only one active at a time"
     }
-    LOYALTY_TIER {
+    POINTS_RULE {
         bigint id PK
         bigint program_id FK
-        string name "translated: Silver, Gold"
-        int min_points_12_months "points earned in the last 12 months"
-        decimal earn_multiplier "Gold = 1.5x"
+        string name "translated: Every coffee"
+        int points_per_item "e.g. 10 per coffee"
     }
     LOYALTY_ACCOUNT {
         bigint id PK
         bigint user_id FK,UK
-        bigint tier_id FK
+        string member_code UK "random, shown as a QR code"
         int points_balance "cached sum of the ledger"
+        datetime last_activity_at "last completed order (expiry)"
     }
     POINTS_TRANSACTION {
         bigint id PK
         bigint account_id FK
-        string kind "earn, redeem, reverse, expire, adjust"
+        string kind "earn, welcome, redeem, reverse, expire, adjust"
         int points "+ earned, - spent"
         bigint order_id FK "the order it came from"
         bigint created_by_id FK "admin, for manual adjustments"
@@ -656,7 +662,8 @@ erDiagram
 - **Expiry:** if a customer places no completed order for
   `expire_after_inactive_months`, the whole balance expires (an `expire` row).
   Simple for customers to understand: "order at least once every N months".
-- **Tiers** are recalculated from points earned in the last 12 months.
+- **Tiers** were planned but left out (decided 2026-12-04); the tables for
+  them are not built.
 - **Guests earn nothing**, as decided. A coupon's `combinable_with_loyalty` flag
   decides whether points or stamp rewards can be used on the same order.
 

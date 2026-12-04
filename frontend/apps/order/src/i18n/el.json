@@ -245,5 +245,42 @@
     "not_responded": "Ακυρώθηκε · το κατάστημα δεν απάντησε",
     "cancelled": "Ακυρώθηκε",
     "hide": "Απόκρυψη"
+  },
+  "points": {
+    "label": "Πόντοι",
+    "title": "Οι πόντοι μου",
+    "count_one": "{{count}} πόντος",
+    "count_other": "{{count}} πόντοι",
+    "worth": "Αξία {{amount}}",
+    "expiresOn": "Λήγουν αν δεν κάνετε παραγγελία έως {{date}}.",
+    "perEuro_one": "{{count}} πόντος ανά 1 €",
+    "perEuro_other": "{{count}} πόντοι ανά 1 €",
+    "perOrder_one": "{{count}} πόντος ανά παραγγελία",
+    "perOrder_other": "{{count}} πόντοι ανά παραγγελία",
+    "value": "{{count}} πόντοι = {{amount}}",
+    "memberCard": "Κάρτα μέλους",
+    "willEarn_one": "Με αυτή την παραγγελία κερδίζετε {{count}} πόντο.",
+    "willEarn_other": "Με αυτή την παραγγελία κερδίζετε {{count}} πόντους.",
+    "plusWelcome": "Και {{count}} πόντους καλωσορίσματος!",
+    "loginToEarn_one": "για να κερδίσετε {{count}} πόντο με αυτή την παραγγελία.",
+    "loginToEarn_other": "για να κερδίσετε {{count}} πόντους με αυτή την παραγγελία.",
+    "balance_one": "Έχετε {{count}} πόντο",
+    "balance_other": "Έχετε {{count}} πόντους",
+    "use_one": "Χρήση {{count}} πόντου (−{{amount}})",
+    "use_other": "Χρήση {{count}} πόντων (−{{amount}})",
+    "minimum": "Από {{count}} πόντους και πάνω μπορείτε να τους χρησιμοποιήσετε.",
+    "earned_one": "Κερδίσατε {{count}} πόντο με αυτή την παραγγελία!",
+    "earned_other": "Κερδίσατε {{count}} πόντους με αυτή την παραγγελία!",
+    "kinds": {
+      "earn": "Παραγγελία",
+      "welcome": "Μπόνους καλωσορίσματος",
+      "redeem": "Χρήση",
+      "reverse": "Επιστροφή",
+      "expire": "Λήξη",
+      "adjust": "Διόρθωση"
+    },
+    "fromAmount": "Οι πόντοι χρησιμοποιούνται σε παραγγελίες από {{amount}}.",
+    "perItem_one": "{{name}}: {{count}} πόντος ανά τεμάχιο",
+    "perItem_other": "{{name}}: {{count}} πόντοι ανά τεμάχιο"
   }
 }

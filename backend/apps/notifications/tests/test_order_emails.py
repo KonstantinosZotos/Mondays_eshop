@@ -62,13 +62,15 @@ def test_accepted_email_in_the_customers_language(staff, language, subject, text
     assert "Φρέντο Εσπρέσο" in html  # the items (always Greek names)
 
 
-def test_emails_show_the_coupon_discount():
+def test_emails_show_the_discounts():
     order = make_order(language="en")
     order.discounts.create(source="coupon", code="SUMMER10", description="x", amount="0.30")
+    order.discounts.create(source="points", description="100 πόντοι", amount="5.00")
 
     send_order_email(order_id=order.id, template="order_received")
 
     assert "Coupon SUMMER10: −0.30 €" in mail.outbox[0].body
+    assert "Points: −5.00 €" in mail.outbox[0].body  # in the customer's language
     assert "−0.30 €" in mail.outbox[0].alternatives[0][0]
 
 

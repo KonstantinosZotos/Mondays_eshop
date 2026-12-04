@@ -117,6 +117,21 @@ that applies it, e.g. http://localhost:5173/?coupon=SUMMER10. Each coupon's
 uses are listed on its admin page; uses of failed orders are marked void and
 don't count.
 
+## Loyalty points
+
+The points program is set up in admin (**Loyalty → Points programs**) and is
+**off** until you tick **active**. All numbers are settings: points per euro,
+per order and/or per item ("10 points for every coffee"), welcome bonus, the
+reward ("70 points = €2.00", optionally in full steps), minimum to use,
+maximum share of an order, expiry. Customers then earn points on completed orders,
+use them at checkout, and see their balance, history and member QR code under
+**My account**. Corrections: **Loyalty → Points history → Add**. Expire
+inactive balances once a day with:
+
+```bash
+docker compose exec backend python manage.py expire_points
+```
+
 ## The store portal
 
 Store staff use the portal (http://localhost:5174) on a tablet or PC in the

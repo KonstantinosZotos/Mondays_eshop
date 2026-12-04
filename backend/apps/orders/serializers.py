@@ -62,6 +62,9 @@ class CheckoutInputSerializer(serializers.Serializer):
         child=CartLineInputSerializer(), min_length=1, max_length=MAX_LINES
     )
     coupon_code = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    use_points = serializers.BooleanField(
+        required=False, default=False, help_text="Logged-in customers: pay part with points."
+    )
 
     def validate(self, attrs: dict) -> dict:
         user = self.context["request"].user
@@ -77,6 +80,9 @@ class CheckoutQuoteInputSerializer(serializers.Serializer):
     fulfilment = serializers.ChoiceField(choices=Fulfilment.choices)
     lines = serializers.ListField(child=CartLineInputSerializer(), max_length=MAX_LINES)
     coupon_code = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    use_points = serializers.BooleanField(
+        required=False, default=False, help_text="Logged-in customers: pay part with points."
+    )
     email = serializers.EmailField(
         required=False,
         allow_blank=True,
@@ -100,6 +106,23 @@ class CouponErrorSerializer(serializers.Serializer):
     message = serializers.CharField()
 
 
+class PointsInfoSerializer(serializers.Serializer):
+    balance = serializers.IntegerField(allow_null=True, help_text="null for guests.")
+    balance_value = serializers.DecimalField(max_digits=8, decimal_places=2, allow_null=True)
+    min_points_to_redeem = serializers.IntegerField()
+    redeem_from_amount = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Points can be used on items from this amount (null: they can't be used).",
+    )
+    redeemable_points = serializers.IntegerField(help_text="0 = can't use points on this order.")
+    redeemable_amount = serializers.DecimalField(max_digits=8, decimal_places=2)
+    using = serializers.BooleanField()
+    will_earn = serializers.IntegerField(help_text="Points added when the order is completed.")
+    welcome_bonus = serializers.IntegerField()
+
+
 class CheckoutQuoteSerializer(serializers.Serializer):
     """The cart's prices with discounts: the checkout page's summary."""
 
@@ -117,6 +140,7 @@ class CheckoutQuoteSerializer(serializers.Serializer):
     coupon_error = CouponErrorSerializer(
         allow_null=True, help_text="Why the coupon sent can't be used (null if it applies)."
     )
+    points = PointsInfoSerializer(allow_null=True, help_text="null when no program is active.")
     problems = serializers.ListField(child=serializers.ChoiceField(choices=CartProblem.choices))
     can_checkout = serializers.BooleanField()
 
@@ -200,6 +224,9 @@ class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     discounts = OrderDiscountSerializer(many=True, read_only=True)
     events = OrderEventSerializer(many=True, read_only=True)
+    points_earned = serializers.SerializerMethodField(
+        help_text="Points the order added (after it was completed), 0 if none."
+    )
     can_cancel = serializers.SerializerMethodField(
         help_text="The customer may cancel (only while the store hasn't accepted)."
     )
@@ -234,8 +261,15 @@ class OrderSerializer(serializers.ModelSerializer):
             "discounts",
             "events",
             "can_cancel",
+            "points_earned",
         ]
         read_only_fields = fields
+
+    def get_points_earned(self, order: Order) -> int:
+        # Uses the prefetched rows (see selectors): earned + welcome bonus.
+        return sum(
+            row.points for row in order.points_transactions.all() if row.kind in ("earn", "welcome")
+        )
 
     def get_can_cancel(self, order: Order) -> bool:
         return order.status == OrderStatus.PENDING

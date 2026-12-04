@@ -245,5 +245,42 @@
     "not_responded": "Cancelled · the store didn't answer",
     "cancelled": "Cancelled",
     "hide": "Hide"
+  },
+  "points": {
+    "label": "Points",
+    "title": "My points",
+    "count_one": "{{count}} point",
+    "count_other": "{{count}} points",
+    "worth": "Worth {{amount}}",
+    "expiresOn": "They expire if you don't order by {{date}}.",
+    "perEuro_one": "{{count}} point per €1",
+    "perEuro_other": "{{count}} points per €1",
+    "perOrder_one": "{{count}} point per order",
+    "perOrder_other": "{{count}} points per order",
+    "value": "{{count}} points = {{amount}}",
+    "memberCard": "Member card",
+    "willEarn_one": "You earn {{count}} point with this order.",
+    "willEarn_other": "You earn {{count}} points with this order.",
+    "plusWelcome": "Plus {{count}} welcome points!",
+    "loginToEarn_one": "to earn {{count}} point with this order.",
+    "loginToEarn_other": "to earn {{count}} points with this order.",
+    "balance_one": "You have {{count}} point",
+    "balance_other": "You have {{count}} points",
+    "use_one": "Use {{count}} point (−{{amount}})",
+    "use_other": "Use {{count}} points (−{{amount}})",
+    "minimum": "You can use your points from {{count}} points.",
+    "earned_one": "You earned {{count}} point with this order!",
+    "earned_other": "You earned {{count}} points with this order!",
+    "kinds": {
+      "earn": "Order",
+      "welcome": "Welcome bonus",
+      "redeem": "Used",
+      "reverse": "Given back",
+      "expire": "Expired",
+      "adjust": "Correction"
+    },
+    "fromAmount": "Points can be used on orders from {{amount}}.",
+    "perItem_one": "{{name}}: {{count}} point each",
+    "perItem_other": "{{name}}: {{count}} points each"
   }
 }

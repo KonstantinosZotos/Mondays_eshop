@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:14+0200\n"
+"POT-Creation-Date: 2026-12-04 22:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -447,6 +447,202 @@ msgstr "Monday's · It's a happy start"
 msgid "The file is too large. The maximum size is %(max)s MB."
 msgstr "Το αρχείο είναι πολύ μεγάλο. Το μέγιστο μέγεθος είναι %(max)s MB."
 
+msgid "Choose the products or categories that earn points."
+msgstr "Επιλέξτε τα προϊόντα ή τις κατηγορίες που κερδίζουν πόντους."
+
+msgid "Earning points"
+msgstr "Κέρδος πόντων"
+
+msgid ""
+"Points are added when an order is completed. Combine points per euro, points "
+"per order and points per item (below) as you like; 0 turns one off."
+msgstr ""
+"Οι πόντοι προστίθενται όταν ολοκληρώνεται μια παραγγελία. Συνδυάστε πόντους "
+"ανά ευρώ, ανά παραγγελία και ανά τεμάχιο (παρακάτω) όπως θέλετε· το 0 "
+"απενεργοποιεί το καθένα."
+
+msgid "Using points"
+msgstr "Χρήση πόντων"
+
+msgid "Expiry"
+msgstr "Λήξη"
+
+msgid "reward"
+msgstr "ανταμοιβή"
+
+#, python-format
+msgid "New balance: %(points)s points."
+msgstr "Νέο υπόλοιπο: %(points)s πόντοι."
+
+msgid "Loyalty"
+msgstr "Επιβράβευση"
+
+msgid "Customers see and earn points only while a program is active."
+msgstr ""
+"Οι πελάτες βλέπουν και κερδίζουν πόντους μόνο όσο ένα πρόγραμμα είναι ενεργό."
+
+msgid "points per euro"
+msgstr "πόντοι ανά ευρώ"
+
+msgid ""
+"Points for each euro spent on items (after discounts, without the delivery "
+"fee). 0 = none."
+msgstr ""
+"Πόντοι για κάθε ευρώ στα προϊόντα (μετά τις εκπτώσεις, χωρίς το κόστος "
+"παράδοσης). 0 = κανένας."
+
+msgid "points per order"
+msgstr "πόντοι ανά παραγγελία"
+
+msgid "Fixed points for every completed order, whatever the total. 0 = none."
+msgstr ""
+"Σταθεροί πόντοι για κάθε ολοκληρωμένη παραγγελία, ανεξάρτητα από το σύνολο. 0"
+" = κανένας."
+
+msgid "welcome bonus"
+msgstr "μπόνους καλωσορίσματος"
+
+msgid "Extra points with a customer's first completed order. 0 = none."
+msgstr ""
+"Επιπλέον πόντοι με την πρώτη ολοκληρωμένη παραγγελία του πελάτη. 0 = κανένας."
+
+msgid "points"
+msgstr "πόντοι"
+
+msgid "Together with the next field: “70 points = €2.00”."
+msgstr "Μαζί με το επόμενο πεδίο: «70 πόντοι = 2,00 €»."
+
+msgid "are worth (€)"
+msgstr "αξίζουν (€)"
+
+msgid "0 = points can't be used (customers only collect them)."
+msgstr "0 = οι πόντοι δεν χρησιμοποιούνται (οι πελάτες μόνο τους συλλέγουν)."
+
+msgid "only in full steps"
+msgstr "μόνο σε ολόκληρα βήματα"
+
+msgid ""
+"On: points are used 70, 140, 210… at a time and the rest stays. Off: any "
+"number of points, each worth its share."
+msgstr ""
+"Ενεργό: οι πόντοι χρησιμοποιούνται ανά 70, 140, 210… και τα υπόλοιπα μένουν. "
+"Ανενεργό: οποιοσδήποτε αριθμός πόντων, ο καθένας με την αξία του."
+
+msgid "minimum points to use"
+msgstr "ελάχιστοι πόντοι για χρήση"
+
+msgid "In full steps, at least one step is always needed."
+msgstr "Με ολόκληρα βήματα χρειάζεται πάντα τουλάχιστον ένα βήμα."
+
+msgid "maximum percent of an order"
+msgstr "μέγιστο ποσοστό παραγγελίας"
+
+msgid ""
+"Points can pay at most this percentage of the items. 0 = points can't be used"
+" (customers only collect them)."
+msgstr ""
+"Οι πόντοι μπορούν να πληρώσουν έως αυτό το ποσοστό των προϊόντων. 0 = οι "
+"πόντοι δεν χρησιμοποιούνται (οι πελάτες μόνο τους συλλέγουν)."
+
+msgid "expire after months without orders"
+msgstr "λήξη μετά από μήνες χωρίς παραγγελία"
+
+msgid ""
+"The whole balance expires if the customer completes no order for this long. "
+"Empty = points never expire."
+msgstr ""
+"Όλο το υπόλοιπο λήγει αν ο πελάτης δεν ολοκληρώσει παραγγελία για τόσο "
+"διάστημα. Κενό = οι πόντοι δεν λήγουν ποτέ."
+
+msgid "points program"
+msgstr "πρόγραμμα πόντων"
+
+msgid "points programs"
+msgstr "προγράμματα πόντων"
+
+msgid "program"
+msgstr "πρόγραμμα"
+
+msgid "Shown to customers, e.g. “Every coffee”."
+msgstr "Εμφανίζεται στους πελάτες, π.χ. «Κάθε καφές»."
+
+msgid "points per item"
+msgstr "πόντοι ανά τεμάχιο"
+
+msgid "customer"
+msgstr "πελάτης"
+
+msgid "member code"
+msgstr "κωδικός μέλους"
+
+msgid "Shown as a QR code; random, so it reveals nothing about the customer."
+msgstr ""
+"Εμφανίζεται ως κωδικός QR· είναι τυχαίος, άρα δεν αποκαλύπτει τίποτα για τον "
+"πελάτη."
+
+msgid "last completed order"
+msgstr "τελευταία ολοκληρωμένη παραγγελία"
+
+msgid "Used for expiry."
+msgstr "Χρησιμοποιείται για τη λήξη."
+
+msgid "loyalty account"
+msgstr "λογαριασμός πόντων"
+
+msgid "loyalty accounts"
+msgstr "λογαριασμοί πόντων"
+
+msgid "Earned"
+msgstr "Κέρδος"
+
+msgid "Welcome bonus"
+msgstr "Μπόνους καλωσορίσματος"
+
+msgid "Used"
+msgstr "Χρήση"
+
+msgid "Given back"
+msgstr "Επιστροφή"
+
+msgid "Expired"
+msgstr "Λήξη"
+
+msgid "Correction"
+msgstr "Διόρθωση"
+
+msgid "account"
+msgstr "λογαριασμός"
+
+msgid "type"
+msgstr "είδος"
+
+msgid "+ added, - taken."
+msgstr "+ προστέθηκαν, - αφαιρέθηκαν."
+
+msgid "order"
+msgstr "παραγγελία"
+
+msgid "by"
+msgstr "από"
+
+msgid "For corrections made in admin."
+msgstr "Για διορθώσεις από τη διαχείριση."
+
+msgid "note"
+msgstr "σημείωση"
+
+msgid "time"
+msgstr "ώρα"
+
+msgid "points transaction"
+msgstr "κίνηση πόντων"
+
+msgid "points history"
+msgstr "ιστορικό πόντων"
+
+msgid "Your points balance has changed. Please check your order."
+msgstr "Το υπόλοιπο των πόντων σας άλλαξε. Ελέγξτε την παραγγελία σας."
+
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
 
@@ -458,9 +654,6 @@ msgstr "Στάλθηκε"
 
 msgid "Failed"
 msgstr "Απέτυχε"
-
-msgid "order"
-msgstr "παραγγελία"
 
 msgid "recipient"
 msgstr "παραλήπτης"
@@ -803,6 +996,12 @@ msgstr "Κωδικός κουπονιού."
 msgid "amount"
 msgstr "ποσό"
 
+msgid "on the delivery fee"
+msgstr "στο κόστος παράδοσης"
+
+msgid "Free delivery, not the items."
+msgstr "Δωρεάν παράδοση, όχι τα προϊόντα."
+
 msgid "discount"
 msgstr "έκπτωση"
 
@@ -824,23 +1023,23 @@ msgstr "από"
 msgid "to"
 msgstr "σε"
 
-msgid "by"
-msgstr "από"
-
 msgid "Empty = the customer or the system."
 msgstr "Κενό = ο πελάτης ή το σύστημα."
-
-msgid "note"
-msgstr "σημείωση"
-
-msgid "time"
-msgstr "ώρα"
 
 msgid "order event"
 msgstr "συμβάν παραγγελίας"
 
 msgid "order history"
 msgstr "ιστορικό παραγγελίας"
+
+msgid "This coupon can't be combined with points. Turn off points to use it."
+msgstr ""
+"Το κουπόνι δεν συνδυάζεται με πόντους. Απενεργοποιήστε τους πόντους για να το"
+" χρησιμοποιήσετε."
+
+#, python-format
+msgid "%(points)s points"
+msgstr "%(points)s πόντοι"
 
 msgid "This field is required."
 msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
@@ -1063,9 +1262,6 @@ msgstr "Η δωρεάν παράδοση δεν μπορεί να είναι μ�
 
 msgid "Must be after “valid from”."
 msgstr "Πρέπει να είναι μετά το «ισχύει από»."
-
-msgid "customer"
-msgstr "πελάτης"
 
 msgid "void"
 msgstr "άκυρη"
@@ -1403,6 +1599,9 @@ msgstr ""
 
 msgid "If it was you, you can create an account here:"
 msgstr "Αν ήσασταν εσείς, μπορείτε να δημιουργήσετε λογαριασμό εδώ:"
+
+#~ msgid "value of one point"
+#~ msgstr "αξία ενός πόντου"
 
 #~ msgid "Where it applies"
 #~ msgstr "Πού ισχύει"

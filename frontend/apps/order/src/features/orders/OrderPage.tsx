@@ -12,6 +12,7 @@ import { formatPrice, toCents } from '@mondays/web'
 import { formatTime } from '@mondays/web'
 import { ACTIVE, useCancelOrder, useOrder } from './queries'
 import { useStartReorder } from './useReorder'
+import { discountLabel } from '../loyalty/discountLabel'
 
 export function OrderPage() {
   const { t } = useTranslation()
@@ -39,6 +40,11 @@ function OrderDetails({ order }: { order: Order }) {
         </p>
         <h1 className="mt-1 text-2xl font-bold">{t('order.thanks', { name: firstName })}</h1>
         <StatusCard order={order} />
+        {order.points_earned > 0 && (
+          <p className="mt-3 rounded-2xl bg-amber-50 p-3 font-semibold text-amber-900">
+            {t('points.earned', { count: order.points_earned })}
+          </p>
+        )}
       </section>
 
       <Timeline order={order} />
@@ -110,8 +116,8 @@ function OrderDetails({ order }: { order: Order }) {
             <span>{money(order.subtotal)}</span>
           </div>
           {order.discounts.map((discount) => (
-            <div key={discount.code} className="flex justify-between text-brand-700">
-              <span>{t('cart.coupon', { code: discount.code })}</span>
+            <div key={discount.source} className="flex justify-between text-brand-700">
+              <span>{discountLabel(t, discount)}</span>
               <span>−{money(discount.amount)}</span>
             </div>
           ))}

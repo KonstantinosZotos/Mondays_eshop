@@ -54,6 +54,7 @@ export const T = {
   total: 'Σύνολο',
   deliveryFee: 'Κόστος παράδοσης',
   coupon: (code: string) => `Κουπόνι ${code}`,
+  points: 'Πόντοι',
   acceptIn: 'Αποδοχή σε:',
   minutes: (minutes: number) => `${minutes}′`,
   reject: 'Απόρριψη',

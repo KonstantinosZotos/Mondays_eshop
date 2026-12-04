@@ -115,6 +115,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/loyalty/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_loyalty_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -584,6 +600,11 @@ export interface components {
             lines: components["schemas"]["CartLineInputRequest"][];
             /** @default  */
             coupon_code?: string;
+            /**
+             * @description Logged-in customers: pay part with points.
+             * @default false
+             */
+            use_points?: boolean;
         };
         CheckoutLineError: {
             /** @description Position of the line in the request. */
@@ -613,6 +634,8 @@ export interface components {
             amount_to_minimum: string;
             /** @description Why the coupon sent can't be used (null if it applies). */
             coupon_error: components["schemas"]["CouponError"] | null;
+            /** @description null when no program is active. */
+            points: components["schemas"]["PointsInfo"] | null;
             problems: components["schemas"]["ProblemsEnum"][];
             can_checkout: boolean;
         };
@@ -623,6 +646,11 @@ export interface components {
             lines: components["schemas"]["CartLineInputRequest"][];
             /** @default  */
             coupon_code?: string;
+            /**
+             * @description Logged-in customers: pay part with points.
+             * @default false
+             */
+            use_points?: boolean;
             /** @description Guests: lets per-customer coupon limits be checked before checkout. */
             email?: string;
         };
@@ -692,6 +720,16 @@ export interface components {
          * @enum {string}
          */
         HealthStateEnum: "ok" | "error";
+        /**
+         * @description * `earn` - Earned
+         *     * `welcome` - Welcome bonus
+         *     * `redeem` - Used
+         *     * `reverse` - Given back
+         *     * `expire` - Expired
+         *     * `adjust` - Correction
+         * @enum {string}
+         */
+        KindEnum: "earn" | "welcome" | "redeem" | "reverse" | "expire" | "adjust";
         Menu: {
             store: string;
             currency: string;
@@ -763,6 +801,22 @@ export interface components {
             modifier_id: number;
             /** @description Choices in the groups this modifier opens. */
             children?: components["schemas"]["NestedModifierChoiceInputRequest"][];
+        };
+        MyPoints: {
+            /** @description null when no program is active. */
+            program: components["schemas"]["Program"] | null;
+            balance: number;
+            /** Format: decimal */
+            balance_value: string;
+            /** @description Shown as a QR code (in-store use, later). */
+            member_code: string;
+            /**
+             * Format: date-time
+             * @description When the balance expires without a new order.
+             */
+            expires_on: string | null;
+            /** @description The latest 20 changes. */
+            history: components["schemas"]["PointsTransaction"][];
         };
         NestedModifierChoiceInputRequest: {
             modifier_id: number;
@@ -841,6 +895,8 @@ export interface components {
             readonly events: components["schemas"]["OrderEvent"][];
             /** @description The customer may cancel (only while the store hasn't accepted). */
             readonly can_cancel: boolean;
+            /** @description Points the order added (after it was completed), 0 if none. */
+            readonly points_earned: number;
         };
         OrderActionInputRequest: {
             /** @description accept, estimate */
@@ -1023,6 +1079,46 @@ export interface components {
          * @enum {string}
          */
         PaymentMethodEnum: "cash" | "card_on_delivery" | "pay_at_store";
+        PointsInfo: {
+            /** @description null for guests. */
+            balance: number | null;
+            /** Format: decimal */
+            balance_value: string | null;
+            min_points_to_redeem: number;
+            /**
+             * Format: decimal
+             * @description Points can be used on items from this amount (null: they can't be used).
+             */
+            redeem_from_amount: string | null;
+            /** @description 0 = can't use points on this order. */
+            redeemable_points: number;
+            /** Format: decimal */
+            redeemable_amount: string;
+            using: boolean;
+            /** @description Points added when the order is completed. */
+            will_earn: number;
+            welcome_bonus: number;
+        };
+        PointsRule: {
+            /** @description Shown to customers, e.g. “Every coffee”. */
+            readonly name: string;
+            readonly points_per_item: number;
+        };
+        PointsTransaction: {
+            /** Type */
+            readonly kind: components["schemas"]["KindEnum"];
+            /** @description + added, - taken. */
+            readonly points: number;
+            readonly order_number: string | null;
+            /** Format: uuid */
+            readonly order_public_id: string | null;
+            readonly note: string;
+            /**
+             * Time
+             * Format: date-time
+             */
+            readonly created_at: string;
+        };
         /**
          * @description * `accept` - accept
          *     * `reject` - reject
@@ -1163,6 +1259,53 @@ export interface components {
             marketing_opt_in: boolean;
             /** Format: date-time */
             readonly date_joined: string;
+        };
+        /** @description The active scheme, so the app can explain it ("1 point per €1, 100 points = €5"). */
+        Program: {
+            /**
+             * Format: decimal
+             * @description Points for each euro spent on items (after discounts, without the delivery fee). 0 = none.
+             */
+            readonly points_per_euro: string;
+            /** @description Fixed points for every completed order, whatever the total. 0 = none. */
+            readonly points_per_order: number;
+            /**
+             * Welcome bonus
+             * @description Extra points with a customer's first completed order. 0 = none.
+             */
+            readonly welcome_bonus_points: number;
+            /**
+             * Points
+             * @description Together with the next field: “70 points = €2.00”.
+             */
+            readonly reward_points: number;
+            /**
+             * Are worth (€)
+             * Format: decimal
+             * @description 0 = points can't be used (customers only collect them).
+             */
+            readonly reward_value: string;
+            /**
+             * Only in full steps
+             * @description On: points are used 70, 140, 210… at a time and the rest stays. Off: any number of points, each worth its share.
+             */
+            readonly redeem_in_steps: boolean;
+            /**
+             * Minimum points to use
+             * @description In full steps, at least one step is always needed.
+             */
+            readonly min_points_to_redeem: number;
+            /**
+             * Maximum percent of an order
+             * @description Points can pay at most this percentage of the items. 0 = points can't be used (customers only collect them).
+             */
+            readonly max_redeem_percent: number;
+            /**
+             * Expire after months without orders
+             * @description The whole balance expires if the customer completes no order for this long. Empty = points never expire.
+             */
+            readonly expire_after_inactive_months: number | null;
+            readonly item_rules: components["schemas"]["PointsRule"][];
         };
         QuotedLine: {
             /** @description Position of the line in the request. */
@@ -1515,6 +1658,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_loyalty_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPoints"];
+                };
             };
         };
     };

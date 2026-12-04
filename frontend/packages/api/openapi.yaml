@@ -227,6 +227,21 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/loyalty/me/:
+    get:
+      operationId: v1_loyalty_me_retrieve
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPoints'
+          description: ''
   /api/v1/orders/:
     post:
       operationId: v1_orders_create
@@ -1094,6 +1109,10 @@ components:
           type: string
           default: ''
           maxLength: 30
+        use_points:
+          type: boolean
+          default: false
+          description: 'Logged-in customers: pay part with points.'
       required:
       - customer
       - fulfilment
@@ -1159,6 +1178,11 @@ components:
           - $ref: '#/components/schemas/CouponError'
           nullable: true
           description: Why the coupon sent can't be used (null if it applies).
+        points:
+          allOf:
+          - $ref: '#/components/schemas/PointsInfo'
+          nullable: true
+          description: null when no program is active.
         problems:
           type: array
           items:
@@ -1175,6 +1199,7 @@ components:
       - discounts
       - lines
       - min_order_for_delivery
+      - points
       - problems
       - subtotal
       - total
@@ -1197,6 +1222,10 @@ components:
           type: string
           default: ''
           maxLength: 30
+        use_points:
+          type: boolean
+          default: false
+          description: 'Logged-in customers: pay part with points.'
         email:
           description: 'Guests: lets per-customer coupon limits be checked before
             checkout.'
@@ -1365,6 +1394,22 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
+    KindEnum:
+      enum:
+      - earn
+      - welcome
+      - redeem
+      - reverse
+      - expire
+      - adjust
+      type: string
+      description: |-
+        * `earn` - Earned
+        * `welcome` - Welcome bonus
+        * `redeem` - Used
+        * `reverse` - Given back
+        * `expire` - Expired
+        * `adjust` - Correction
     Menu:
       type: object
       properties:
@@ -1543,6 +1588,40 @@ components:
           description: Choices in the groups this modifier opens.
       required:
       - modifier_id
+    MyPoints:
+      type: object
+      properties:
+        program:
+          allOf:
+          - $ref: '#/components/schemas/Program'
+          nullable: true
+          description: null when no program is active.
+        balance:
+          type: integer
+        balance_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        member_code:
+          type: string
+          description: Shown as a QR code (in-store use, later).
+        expires_on:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the balance expires without a new order.
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsTransaction'
+          description: The latest 20 changes.
+      required:
+      - balance
+      - balance_value
+      - expires_on
+      - history
+      - member_code
+      - program
     NestedModifierChoiceInputRequest:
       type: object
       properties:
@@ -1701,6 +1780,10 @@ components:
           type: boolean
           readOnly: true
           description: The customer may cancel (only while the store hasn't accepted).
+        points_earned:
+          type: integer
+          readOnly: true
+          description: Points the order added (after it was completed), 0 if none.
       required:
       - accept_by
       - accepted_at
@@ -1723,6 +1806,7 @@ components:
       - number
       - payment_method
       - placed_at
+      - points_earned
       - public_id
       - rejection_reason
       - status
@@ -2110,6 +2194,100 @@ components:
         * `cash` - Cash
         * `card_on_delivery` - Card on delivery
         * `pay_at_store` - Pay at the store
+    PointsInfo:
+      type: object
+      properties:
+        balance:
+          type: integer
+          nullable: true
+          description: null for guests.
+        balance_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        min_points_to_redeem:
+          type: integer
+        redeem_from_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Points can be used on items from this amount (null: they can''t
+            be used).'
+        redeemable_points:
+          type: integer
+          description: 0 = can't use points on this order.
+        redeemable_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        using:
+          type: boolean
+        will_earn:
+          type: integer
+          description: Points added when the order is completed.
+        welcome_bonus:
+          type: integer
+      required:
+      - balance
+      - balance_value
+      - min_points_to_redeem
+      - redeem_from_amount
+      - redeemable_amount
+      - redeemable_points
+      - using
+      - welcome_bonus
+      - will_earn
+    PointsRule:
+      type: object
+      properties:
+        name:
+          type: string
+          readOnly: true
+          description: Shown to customers, e.g. “Every coffee”.
+        points_per_item:
+          type: integer
+          readOnly: true
+      required:
+      - name
+      - points_per_item
+    PointsTransaction:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          readOnly: true
+          title: Type
+        points:
+          type: integer
+          readOnly: true
+          description: + added, - taken.
+        order_number:
+          type: string
+          readOnly: true
+          nullable: true
+        order_public_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Time
+      required:
+      - created_at
+      - kind
+      - note
+      - order_number
+      - order_public_id
+      - points
     PortalActionEnum:
       enum:
       - accept
@@ -2394,6 +2572,80 @@ components:
       - marketing_opt_in
       - phone
       - preferred_language
+    Program:
+      type: object
+      description: The active scheme, so the app can explain it ("1 point per €1,
+        100 points = €5").
+      properties:
+        points_per_euro:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Points for each euro spent on items (after discounts, without
+            the delivery fee). 0 = none.
+        points_per_order:
+          type: integer
+          readOnly: true
+          description: Fixed points for every completed order, whatever the total.
+            0 = none.
+        welcome_bonus_points:
+          type: integer
+          readOnly: true
+          title: Welcome bonus
+          description: Extra points with a customer's first completed order. 0 = none.
+        reward_points:
+          type: integer
+          readOnly: true
+          title: Points
+          description: 'Together with the next field: “70 points = €2.00”.'
+        reward_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Are worth (€)
+          description: 0 = points can't be used (customers only collect them).
+        redeem_in_steps:
+          type: boolean
+          readOnly: true
+          title: Only in full steps
+          description: 'On: points are used 70, 140, 210… at a time and the rest stays.
+            Off: any number of points, each worth its share.'
+        min_points_to_redeem:
+          type: integer
+          readOnly: true
+          title: Minimum points to use
+          description: In full steps, at least one step is always needed.
+        max_redeem_percent:
+          type: integer
+          readOnly: true
+          title: Maximum percent of an order
+          description: Points can pay at most this percentage of the items. 0 = points
+            can't be used (customers only collect them).
+        expire_after_inactive_months:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Expire after months without orders
+          description: The whole balance expires if the customer completes no order
+            for this long. Empty = points never expire.
+        item_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsRule'
+          readOnly: true
+      required:
+      - expire_after_inactive_months
+      - item_rules
+      - max_redeem_percent
+      - min_points_to_redeem
+      - points_per_euro
+      - points_per_order
+      - redeem_in_steps
+      - reward_points
+      - reward_value
+      - welcome_bonus_points
     QuotedLine:
       type: object
       properties:

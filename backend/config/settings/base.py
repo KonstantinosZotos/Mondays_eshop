@@ -61,6 +61,7 @@ LOCAL_APPS = [
     "apps.catalog",
     "apps.orders",
     "apps.promotions",
+    "apps.loyalty",
     "apps.notifications",
     "apps.portal",
 ]

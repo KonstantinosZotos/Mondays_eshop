@@ -51,19 +51,21 @@ export function useCouponFromLink() {
 
 /**
  * The checkout summary (POST /orders/quote/): the cart priced by the server,
- * with the coupon's discount or the reason it can't be used.
+ * with the coupon's discount (or the reason it can't be used) and points.
  */
 export function useCheckoutQuote(
   storeSlug: string,
   fulfilment: Fulfilment,
   lines: CartLine[],
   couponCode: string,
+  usePoints = false,
 ) {
   const { i18n } = useTranslation()
   const body = {
     store: storeSlug,
     fulfilment,
     coupon_code: couponCode,
+    use_points: usePoints,
     lines: lines.map((line) => ({
       product_id: line.productId,
       quantity: line.quantity,

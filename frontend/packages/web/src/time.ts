@@ -22,3 +22,13 @@ export function formatDateTime(moment: string | Date, language: string): string 
     hourCycle: 'h23',
   }).format(new Date(moment))
 }
+
+/** A date for texts: "4 Δεκ 2027". */
+export function formatDate(moment: string | Date, language: string): string {
+  return new Intl.DateTimeFormat(language === 'el' ? 'el-GR' : 'en-GB', {
+    timeZone: STORE_TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(moment))
+}

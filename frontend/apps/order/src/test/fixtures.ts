@@ -197,6 +197,7 @@ export function checkoutQuoteFor(
     discounts: [],
     discount_total: '0.00',
     coupon_error: null,
+    points: null, // no active program unless a test says so
     ...overrides,
   }
 }
@@ -253,4 +254,5 @@ export const placedOrder: Order = {
     },
   ],
   can_cancel: true,
+  points_earned: 0,
 }

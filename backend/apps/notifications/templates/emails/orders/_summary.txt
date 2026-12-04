@@ -1,6 +1,6 @@
 {% load i18n %}{% for item in items %}{{ item.quantity }} × {{ item.product_name }} — {{ item.line_total }} €
 {% for option in item.modifiers.all %}{% if not option.parent_id %}   {{ option.modifier_name }}{% for child in item.modifiers.all %}{% if child.parent_id == option.id %} ({{ child.modifier_name }}){% endif %}{% endfor %}
-{% endif %}{% endfor %}{% endfor %}{% for discount in order.discounts.all %}{% translate "Coupon" %} {{ discount.code }}: −{{ discount.amount }} €
+{% endif %}{% endfor %}{% endfor %}{% for discount in order.discounts.all %}{% if discount.source == "coupon" %}{% translate "Coupon" %} {{ discount.code }}{% else %}{{ discount.get_source_display }}{% endif %}: −{{ discount.amount }} €
 {% endfor %}{% if order.fulfilment == "delivery" %}{% translate "Delivery fee" %}: {{ order.delivery_fee }} €
 {% endif %}{% translate "Total" %}: {{ order.total }} €
 

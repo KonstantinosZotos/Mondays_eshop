@@ -11,7 +11,7 @@
   </tr>
   {% endfor %}
   {% for discount in order.discounts.all %}
-  <tr><td style="padding:8px 0 0;color:#4f7a1a;">{% translate "Coupon" %} {{ discount.code }}</td><td align="right" style="padding:8px 0 0;color:#4f7a1a;">−{{ discount.amount }} €</td></tr>
+  <tr><td style="padding:8px 0 0;color:#4f7a1a;">{% if discount.source == "coupon" %}{% translate "Coupon" %} {{ discount.code }}{% else %}{{ discount.get_source_display }}{% endif %}</td><td align="right" style="padding:8px 0 0;color:#4f7a1a;">−{{ discount.amount }} €</td></tr>
   {% endfor %}
   {% if order.fulfilment == "delivery" %}
   <tr><td style="padding:8px 0 0;">{% translate "Delivery fee" %}</td><td align="right" style="padding:8px 0 0;">{{ order.delivery_fee }} €</td></tr>

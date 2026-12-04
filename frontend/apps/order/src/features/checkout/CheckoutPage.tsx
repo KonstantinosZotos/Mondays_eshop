@@ -29,6 +29,8 @@ import { useStore } from '../stores/queries'
 import { SetupBar } from '../stores/SetupBar'
 import { useCheckoutQuote, useCouponCode } from './coupon'
 import { CouponField } from './CouponField'
+import { discountLabel } from '../loyalty/discountLabel'
+import { PointsBox } from '../loyalty/PointsBox'
 import { PAYMENT_METHODS, type PaymentMethod } from './payment'
 
 export function CheckoutPage() {
@@ -93,7 +95,8 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   // Recognised even when typed again in the search: its floor and doorbell fill in.
   const savedAddress = matchSavedAddress(addresses.data, address)
   const coupon = useCouponCode()
-  const quote = useCheckoutQuote(storeSlug, fulfilment, cart.lines, coupon.code)
+  const [usePoints, setUsePoints] = useState(false)
+  const quote = useCheckoutQuote(storeSlug, fulfilment, cart.lines, coupon.code, usePoints)
   // Sent only once the server has accepted it, so a bad code never blocks the order.
   const couponApplied = quote.data?.discounts.some((d) => d.source === 'coupon') ?? false
 
@@ -152,6 +155,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
             notes,
             save_address: offerToSave && saveAddress,
             coupon_code: couponApplied ? coupon.code : '',
+            use_points: quote.data?.points?.using ?? false,
             lines: cart.lines.map((line) => ({
               product_id: line.productId,
               quantity: line.quantity,
@@ -363,8 +367,8 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                 <Row label={t('cart.subtotal')} value={money(quote.data.subtotal)} />
                 {quote.data.discounts.map((discount) => (
                   <Row
-                    key={discount.code}
-                    label={t('cart.coupon', { code: discount.code })}
+                    key={discount.source}
+                    label={discountLabel(t, discount)}
                     value={`−${money(discount.amount)}`}
                     highlight
                   />
@@ -389,6 +393,17 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
             <div className="mt-4">
               <CouponField quote={quote.data} money={money} />
             </div>
+            {quote.data?.points && (
+              <div className="mt-3">
+                <PointsBox
+                  points={quote.data.points}
+                  usePoints={usePoints}
+                  onUsePoints={setUsePoints}
+                  money={money}
+                  loginNext={`/${storeSlug}/checkout`}
+                />
+              </div>
+            )}
             <div className="mt-4">
               <PrimaryButton
                 pending={submitting}

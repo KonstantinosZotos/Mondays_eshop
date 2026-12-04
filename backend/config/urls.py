@@ -27,6 +27,7 @@ api_v1_patterns: list = [
     path("", include("apps.catalog.urls")),  # /api/v1/stores/<slug>/menu/
     path("orders/", include("apps.orders.urls")),
     path("portal/", include("apps.portal.urls")),  # store staff
+    path("loyalty/", include("apps.loyalty.urls")),
 ]
 
 urlpatterns = [
