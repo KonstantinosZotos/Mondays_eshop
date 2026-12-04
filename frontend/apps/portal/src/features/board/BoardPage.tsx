@@ -51,9 +51,14 @@ export function BoardPage() {
           {T.error}
         </p>
       )}
-      <div className="grid gap-4 lg:grid-cols-3">
+      {/* Lines between the columns: vertical side by side, horizontal when stacked. */}
+      <div className="grid divide-y divide-stone-300 lg:min-h-[60vh] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {columns.map((column) => (
-          <section key={column.title} aria-label={column.title}>
+          <section
+            key={column.title}
+            aria-label={column.title}
+            className="py-4 first:pt-0 last:pb-0 lg:px-4 lg:py-0 lg:first:pl-0 lg:last:pr-0"
+          >
             <h2 className="mb-2 text-lg font-bold">
               {column.title} <span className="text-stone-500">({column.orders.length})</span>
             </h2>

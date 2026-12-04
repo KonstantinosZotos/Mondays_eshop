@@ -311,6 +311,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portal/stores/{slug}/fulfilment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Open or close pickup or delivery, e.g. {"delivery": false} when there's no
+         *     courier. It stays that way until changed again.
+         */
+        post: operations["v1_portal_stores_fulfilment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/portal/stores/{slug}/pause/": {
         parameters: {
             query?: never;
@@ -480,7 +500,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Which store delivers to a location (if any). */
+        /**
+         * @description Which store delivers to a location. `store` is set but `delivers` is false
+         *     when the area's store has switched delivery off for now.
+         */
         get: operations["v1_stores_delivery_check_retrieve"];
         put?: never;
         post?: never;
@@ -497,7 +520,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Pickup stores ordered by distance from a location, closest first. */
+        /** @description Stores ordered by distance from a location, closest first (see offers_pickup). */
         get: operations["v1_stores_nearby_list"];
         put?: never;
         post?: never;
@@ -710,7 +733,9 @@ export interface components {
             notes?: string;
         };
         DeliveryCheck: {
+            /** @description False also when the store's delivery is off. */
             delivers: boolean;
+            /** @description The store of this area; null if no store covers it. */
             store: components["schemas"]["StoreWithDistance"] | null;
         };
         Discount: {
@@ -733,6 +758,12 @@ export interface components {
          * @enum {string}
          */
         FulfilmentEnum: "delivery" | "pickup";
+        FulfilmentInputRequest: {
+            /** @description Open (true) or close pickup. */
+            pickup?: boolean;
+            /** @description Open (true) or close delivery. */
+            delivery?: boolean;
+        };
         HealthCheck: {
             status: components["schemas"]["HealthStateEnum"];
             database: components["schemas"]["HealthStateEnum"];
@@ -1273,6 +1304,10 @@ export interface components {
              * @description Staff pause online orders when overloaded (for some minutes, or until closing). Empty = taking orders.
              */
             readonly paused_until: string | null;
+            /** @description Untick to stop pickup orders until it is ticked again. Store staff can also switch this from the portal. */
+            readonly offers_pickup: boolean;
+            /** @description Untick to stop delivery orders until it is ticked again. Store staff can also switch this from the portal. */
+            readonly offers_delivery: boolean;
             /**
              * Default pickup time (minutes)
              * @description Suggested estimate when staff accept a pickup order.
@@ -1444,7 +1479,9 @@ export interface components {
             readonly latitude: number;
             /** Format: double */
             readonly longitude: number;
+            /** @description Untick to stop pickup orders until it is ticked again. Store staff can also switch this from the portal. */
             readonly offers_pickup: boolean;
+            /** @description Untick to stop delivery orders until it is ticked again. Store staff can also switch this from the portal. */
             readonly offers_delivery: boolean;
             /** Format: decimal */
             readonly delivery_fee: string;
@@ -1486,7 +1523,9 @@ export interface components {
             readonly latitude: number;
             /** Format: double */
             readonly longitude: number;
+            /** @description Untick to stop pickup orders until it is ticked again. Store staff can also switch this from the portal. */
             readonly offers_pickup: boolean;
+            /** @description Untick to stop delivery orders until it is ticked again. Store staff can also switch this from the portal. */
             readonly offers_delivery: boolean;
             /** Format: decimal */
             readonly delivery_fee: string;
@@ -2012,6 +2051,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Board"];
+                };
+            };
+        };
+    };
+    v1_portal_stores_fulfilment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FulfilmentInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FulfilmentInputRequest"];
+                "multipart/form-data": components["schemas"]["FulfilmentInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStore"];
                 };
             };
         };

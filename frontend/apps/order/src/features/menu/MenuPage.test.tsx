@@ -90,6 +90,42 @@ describe('MenuPage', () => {
     expect(await screen.findByRole('button', { name: 'The store is closed' })).toBeDisabled()
   })
 
+  it.each([
+    [{ offers_delivery: false }, 'Delivery is closed for now. You can order for pickup.'],
+    [{ offers_pickup: false }, 'Pickup is closed for now. You can order for delivery.'],
+  ])('says when the store has switched an option off (%o)', async (change, message) => {
+    fakeApi({ storeData: { ...store, ...change } })
+    renderPage()
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  it('searches the menu, ignoring accents and capitals', async () => {
+    const user = userEvent.setup()
+    fakeApi()
+    renderPage()
+
+    const search = await screen.findByRole('searchbox', { name: 'Search the menu' })
+    await user.type(search, 'BROWN')
+    expect(screen.getByRole('button', { name: /Brownie/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Freddo Espresso/ })).not.toBeInTheDocument()
+    // Only the categories with results are left in the bar.
+    expect(screen.getByRole('navigation', { name: 'Categories' })).toHaveTextContent(/^Sweets$/)
+
+    await user.clear(search)
+    await user.type(search, 'sweets') // a category's name shows all of it
+    expect(screen.getByRole('button', { name: /Brownie/ })).toBeInTheDocument()
+
+    await user.type(search, ' zzz')
+    expect(screen.getByText('Nothing found for “sweets zzz”.')).toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Clear search' })[0])
+    expect(search).toHaveValue('')
+    expect(screen.getByRole('button', { name: /Freddo Espresso/ })).toBeInTheDocument()
+
+    await user.type(search, 'xyz{Escape}')
+    expect(search).toHaveValue('')
+  })
+
   it('says when a store does not exist', async () => {
     fakeApi()
     renderPage('/unknown')

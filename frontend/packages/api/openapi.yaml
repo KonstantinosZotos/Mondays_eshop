@@ -525,6 +525,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Board'
           description: ''
+  /api/v1/portal/stores/{slug}/fulfilment/:
+    post:
+      operationId: v1_portal_stores_fulfilment_create
+      description: |-
+        Open or close pickup or delivery, e.g. {"delivery": false} when there's no
+        courier. It stays that way until changed again.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FulfilmentInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FulfilmentInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FulfilmentInputRequest'
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalStore'
+          description: ''
   /api/v1/portal/stores/{slug}/pause/:
     post:
       operationId: v1_portal_stores_pause_create
@@ -782,7 +817,9 @@ paths:
   /api/v1/stores/delivery-check/:
     get:
       operationId: v1_stores_delivery_check_retrieve
-      description: Which store delivers to a location (if any).
+      description: |-
+        Which store delivers to a location. `store` is set but `delivers` is false
+        when the area's store has switched delivery off for now.
       parameters:
       - in: query
         name: lat
@@ -814,7 +851,8 @@ paths:
   /api/v1/stores/nearby/:
     get:
       operationId: v1_stores_nearby_list
-      description: Pickup stores ordered by distance from a location, closest first.
+      description: Stores ordered by distance from a location, closest first (see
+        offers_pickup).
       parameters:
       - in: query
         name: lat
@@ -1376,10 +1414,12 @@ components:
       properties:
         delivers:
           type: boolean
+          description: False also when the store's delivery is off.
         store:
           allOf:
           - $ref: '#/components/schemas/StoreWithDistance'
           nullable: true
+          description: The store of this area; null if no store covers it.
       required:
       - delivers
       - store
@@ -1419,6 +1459,15 @@ components:
       description: |-
         * `delivery` - Delivery
         * `pickup` - Pickup
+    FulfilmentInputRequest:
+      type: object
+      properties:
+        pickup:
+          type: boolean
+          description: Open (true) or close pickup.
+        delivery:
+          type: boolean
+          description: Open (true) or close delivery.
     HealthCheck:
       type: object
       properties:
@@ -2610,6 +2659,16 @@ components:
           title: Online orders paused until
           description: Staff pause online orders when overloaded (for some minutes,
             or until closing). Empty = taking orders.
+        offers_pickup:
+          type: boolean
+          readOnly: true
+          description: Untick to stop pickup orders until it is ticked again. Store
+            staff can also switch this from the portal.
+        offers_delivery:
+          type: boolean
+          readOnly: true
+          description: Untick to stop delivery orders until it is ticked again. Store
+            staff can also switch this from the portal.
         default_pickup_minutes:
           type: integer
           readOnly: true
@@ -2625,6 +2684,8 @@ components:
       - default_delivery_minutes
       - default_pickup_minutes
       - name
+      - offers_delivery
+      - offers_pickup
       - paused_until
       - phone
       - slug
@@ -2940,9 +3001,13 @@ components:
         offers_pickup:
           type: boolean
           readOnly: true
+          description: Untick to stop pickup orders until it is ticked again. Store
+            staff can also switch this from the portal.
         offers_delivery:
           type: boolean
           readOnly: true
+          description: Untick to stop delivery orders until it is ticked again. Store
+            staff can also switch this from the portal.
         delivery_fee:
           type: string
           format: decimal
@@ -3033,9 +3098,13 @@ components:
         offers_pickup:
           type: boolean
           readOnly: true
+          description: Untick to stop pickup orders until it is ticked again. Store
+            staff can also switch this from the portal.
         offers_delivery:
           type: boolean
           readOnly: true
+          description: Untick to stop delivery orders until it is ticked again. Store
+            staff can also switch this from the portal.
         delivery_fee:
           type: string
           format: decimal

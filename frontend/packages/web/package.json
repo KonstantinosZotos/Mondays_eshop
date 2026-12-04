@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Code shared by the Mondays websites: login, money, times and form errors.",
+  "description": "Code shared by the Mondays websites: login, money, times, form errors and search.",
   "exports": {
     ".": "./src/index.ts"
   },

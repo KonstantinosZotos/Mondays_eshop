@@ -55,6 +55,29 @@ def store_resume(*, store: Store) -> Store:
     return store
 
 
+# --- Switching pickup or delivery off ----------------------------------------------------
+
+
+def store_set_fulfilment(
+    *, store: Store, pickup: bool | None = None, delivery: bool | None = None
+) -> Store:
+    """
+    Open or close pickup and/or delivery (None = leave as it is). Unlike a
+    pause, a closed option stays closed until someone opens it again. Orders
+    already placed are not affected.
+    """
+    changed = []
+    if pickup is not None:
+        store.offers_pickup = pickup
+        changed.append("offers_pickup")
+    if delivery is not None:
+        store.offers_delivery = delivery
+        changed.append("offers_delivery")
+    if changed:
+        store.save(update_fields=[*changed, "updated_at"])
+    return store
+
+
 # --- Delivery zones ----------------------------------------------------------------------
 
 

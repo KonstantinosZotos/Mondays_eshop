@@ -54,30 +54,31 @@ def store_get(*, slug: str, with_hours: bool = True) -> Store:
 
 
 def stores_nearby(*, latitude: float, longitude: float) -> QuerySet[Store]:
-    """Active pickup stores, closest first. Each has a `distance` (use .m for metres)."""
+    """
+    Active stores, closest first. Each has a `distance` (use .m for metres).
+    Stores with pickup switched off are included, so customers see them as
+    closed instead of wondering where their store went.
+    """
     point = _point(latitude, longitude)
-    return (
-        store_list()
-        .filter(offers_pickup=True)
-        .annotate(distance=Distance("location", point))
-        .order_by("distance")
-    )
+    return store_list().annotate(distance=Distance("location", point)).order_by("distance")
 
 
 def store_delivering_to(*, latitude: float, longitude: float) -> Store | None:
     """
-    The store that delivers to this location, or None.
+    The store whose delivery area contains this location, or None.
 
-    Finds active zones that contain the point. Zones shouldn't overlap, but if
-    several stores match, the closest one wins.
+    The store is returned even when its delivery is switched off right now
+    (check `offers_delivery`), so the customer can be told "delivery is closed"
+    rather than "we don't deliver here". Zones shouldn't overlap, but if
+    several stores match, one with delivery on wins, then the closest.
     """
     point = _point(latitude, longitude)
     zones_containing_point = DeliveryZone.objects.filter(is_active=True, area__contains=point)
     return (
         store_list()
-        .filter(offers_delivery=True, pk__in=zones_containing_point.values("store_id"))
+        .filter(pk__in=zones_containing_point.values("store_id"))
         .annotate(distance=Distance("location", point))
-        .order_by("distance")
+        .order_by("-offers_delivery", "distance")
         .first()
     )
 
@@ -95,6 +96,8 @@ def store_delivers_to(*, store: Store, latitude: float, longitude: float) -> boo
 def store_status(store: Store, *, at: datetime | None = None) -> StoreStatus:
     """
     Whether the store is open, paused or closed at a moment (default: now).
+    Paused: online orders are off (a timed pause, or pickup and delivery both
+    switched off) though the store itself is open.
 
     Uses the store's prefetched hours (see _with_hours), so calling this for
     every store in a list causes no extra queries.
@@ -105,7 +108,8 @@ def store_status(store: Store, *, at: datetime | None = None) -> StoreStatus:
 
     if not hours.is_open_at(at, weekly, special):
         return StoreStatus(StoreState.CLOSED, hours.next_opening(at, weekly, special))
-    if store.is_paused(at):
+    if store.is_paused(at) or not (store.offers_pickup or store.offers_delivery):
+        # Pickup and delivery both switched off: open, but no online orders.
         return StoreStatus(StoreState.PAUSED, None)
     return StoreStatus(StoreState.OPEN, None)
 

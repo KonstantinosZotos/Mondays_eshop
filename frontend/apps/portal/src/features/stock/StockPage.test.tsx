@@ -55,6 +55,28 @@ describe('stock and pause', () => {
     )
   })
 
+  it('finds products and options with the search box', async () => {
+    const user = userEvent.setup()
+    fakeApi()
+    renderPortal('/stores/kallithea/stock')
+
+    const search = await screen.findByRole('searchbox', { name: 'Αναζήτηση προϊόντος ή επιλογής' })
+    await user.type(search, 'φρεντο') // no accents, lower case
+    expect(screen.getByRole('switch', { name: 'Φρέντο Εσπρέσο' })).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Cappuccino' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Επιλογές' })).not.toBeInTheDocument()
+
+    await user.clear(search)
+    await user.type(search, 'milk') // the group's name shows its options
+    expect(screen.getByRole('switch', { name: 'Γάλα βρώμης' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Προϊόντα' })).not.toBeInTheDocument()
+
+    await user.type(search, ' zzz')
+    expect(screen.getByText('Δεν βρέθηκε τίποτα για «milk zzz».')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Καθαρισμός αναζήτησης' }))
+    expect(screen.getByRole('switch', { name: 'Cappuccino' })).toBeInTheDocument()
+  })
+
   it('pauses online orders for 30 minutes', async () => {
     const user = userEvent.setup()
     const calls = fakeApi()

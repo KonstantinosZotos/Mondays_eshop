@@ -56,7 +56,6 @@ def test_overlapping_zones_choose_the_closest_store():
     [
         {"zone": {"is_active": False}},
         {"store": {"is_active": False}},
-        {"store": {"offers_delivery": False}},
     ],
 )
 def test_delivery_check_ignores_inactive_zones_and_stores(change):
@@ -66,12 +65,32 @@ def test_delivery_check_ignores_inactive_zones_and_stores(change):
     assert selectors.store_delivering_to(latitude=SYNTAGMA[0], longitude=SYNTAGMA[1]) is None
 
 
-def test_nearby_orders_pickup_stores_by_distance():
+def test_delivery_check_still_finds_the_store_when_its_delivery_is_off():
+    """So the customer hears "delivery is closed", not "we don't deliver here"."""
+    store = make_store(slug="syntagma", offers_delivery=False)
+    make_zone(store)
+
+    assert selectors.store_delivering_to(latitude=SYNTAGMA[0], longitude=SYNTAGMA[1]) == store
+
+
+def test_overlapping_zones_prefer_a_store_with_delivery_on():
+    near = make_store(slug="near", latitude=SYNTAGMA[0] + 0.005, longitude=SYNTAGMA[1])
+    far = make_store(slug="far", latitude=SYNTAGMA[0] + 0.02, longitude=SYNTAGMA[1])
+    make_zone(near, radius_m=5000)
+    make_zone(far, radius_m=5000)
+    services.store_set_fulfilment(store=near, delivery=False)
+
+    assert selectors.store_delivering_to(latitude=SYNTAGMA[0], longitude=SYNTAGMA[1]) == far
+
+
+def test_nearby_orders_stores_by_distance_including_closed_pickup():
     make_store(slug="far", latitude=SYNTAGMA[0] + 0.05, longitude=SYNTAGMA[1])
     make_store(slug="near", latitude=SYNTAGMA[0] + 0.01, longitude=SYNTAGMA[1])
     make_store(slug="no-pickup", latitude=SYNTAGMA[0], longitude=SYNTAGMA[1], offers_pickup=False)
 
     stores = list(selectors.stores_nearby(latitude=SYNTAGMA[0], longitude=SYNTAGMA[1]))
 
-    assert [store.slug for store in stores] == ["near", "far"]
+    # Shown greyed out on the site, so customers know why they can't pick it.
+    assert [store.slug for store in stores] == ["no-pickup", "near", "far"]
+    stores = stores[1:]
     assert 1050 < stores[0].distance.m < 1150  # 0.01 degrees of latitude is about 1.1 km

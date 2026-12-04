@@ -1,8 +1,11 @@
 /**
  * The new-order alarm, made with the Web Audio API (no sound file needed).
  *
- * Browsers only allow sound after the user has interacted with the page, so
- * staff press "Enable sound" once; until then unlockSound() hasn't run.
+ * Browsers only allow sound after the user has tapped or clicked the page, and
+ * forget it whenever the page loads again. They can also suspend it later
+ * (computer asleep, headphones plugged in). useSoundReady() copes with all of
+ * this: it tries to start without a tap, switches sound back on at any tap
+ * anywhere, and reports when it is off, so "Enable sound" shows again.
  *
  * To cut through a noisy café the ring is:
  * - a bright 3-note bell played twice, each note mixing a harsh square wave
@@ -13,29 +16,68 @@
  * A browser can never play louder than the computer's own volume, hence the
  * "test sound" button.
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 let context: AudioContext | null = null
 let output: AudioNode | null = null
 
+/**
+ * The sound pipeline, made once. A browser that wants a tap first keeps it
+ * "suspended" (silent) until then. Null where there's no Web Audio (tests).
+ */
+function audioContext(): AudioContext | null {
+  if (context) return context
+  if (typeof AudioContext === 'undefined') return null
+  context = new AudioContext()
+  const compressor = context.createDynamicsCompressor()
+  compressor.threshold.value = -20
+  compressor.ratio.value = 12
+  compressor.attack.value = 0.002
+  compressor.release.value = 0.2
+  const boost = context.createGain()
+  boost.gain.value = 2.5
+  compressor.connect(boost).connect(context.destination)
+  output = compressor
+  return context
+}
+
+/** Asks the browser to switch sound on: works during a tap, or if it allows sound anyway. */
 export function unlockSound(): void {
-  if (!context) {
-    context = new AudioContext()
-    const compressor = context.createDynamicsCompressor()
-    compressor.threshold.value = -20
-    compressor.ratio.value = 12
-    compressor.attack.value = 0.002
-    compressor.release.value = 0.2
-    const boost = context.createGain()
-    boost.gain.value = 2.5
-    compressor.connect(boost).connect(context.destination)
-    output = compressor
-  }
-  void context.resume()
+  const audio = audioContext()
+  if (audio && audio.state !== 'running') audio.resume().catch(() => {})
 }
 
 export function soundUnlocked(): boolean {
-  return context !== null && context.state === 'running'
+  return context?.state === 'running'
+}
+
+/**
+ * Whether the alarm can be heard right now, kept up to date:
+ * - on load it tries to start without a tap (some browsers and set-ups allow it),
+ * - any tap or key press anywhere on the page switches it on again,
+ * - it turns false when the browser suspends sound, so the warning shows again.
+ */
+export function useSoundReady(): boolean {
+  const [ready, setReady] = useState(soundUnlocked)
+
+  useEffect(() => {
+    const audio = audioContext()
+    if (!audio) return
+    const update = () => setReady(audio.state === 'running')
+    audio.addEventListener('statechange', update)
+    // Capture phase: runs for every tap, before any button handles it.
+    document.addEventListener('pointerdown', unlockSound, true)
+    document.addEventListener('keydown', unlockSound, true)
+    unlockSound()
+    update()
+    return () => {
+      audio.removeEventListener('statechange', update)
+      document.removeEventListener('pointerdown', unlockSound, true)
+      document.removeEventListener('keydown', unlockSound, true)
+    }
+  }, [])
+
+  return ready
 }
 
 const NOTES = [1046.5, 1318.5, 1568] // C6, E6, G6

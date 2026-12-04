@@ -1,3 +1,4 @@
+import type { Store } from '@mondays/api'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from 'i18next'
@@ -29,16 +30,22 @@ vi.mock('../../lib/places', () => ({
   ],
 }))
 
-function fakeApi({ delivers = true } = {}) {
+function fakeApi({
+  delivers = true,
+  deliveryOff = false,
+  stores = [store, otherStore],
+}: { delivers?: boolean; deliveryOff?: boolean; stores?: Store[] } = {}) {
   server.use(
     http.get('*/api/v1/stores/delivery-check/', () =>
       HttpResponse.json(
-        delivers
-          ? { delivers: true, store: { ...store, distance_m: 900 } }
-          : { delivers: false, store: null },
+        deliveryOff // the area's store, with delivery switched off for now
+          ? { delivers: false, store: { ...store, offers_delivery: false, distance_m: 900 } }
+          : delivers
+            ? { delivers: true, store: { ...store, distance_m: 900 } }
+            : { delivers: false, store: null },
       ),
     ),
-    http.get('*/api/v1/stores/', () => HttpResponse.json([store, otherStore])),
+    http.get('*/api/v1/stores/', () => HttpResponse.json(stores)),
     http.get('*/api/v1/stores/:slug/', () => HttpResponse.json(store)),
     http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menu)),
     http.post('*/api/v1/stores/:slug/cart/quote/', () => HttpResponse.json(quoteFor([]))),
@@ -100,6 +107,22 @@ describe('choosing delivery or pickup', () => {
     expect(screen.getByRole('tab', { name: 'Pickup' })).toHaveAttribute('aria-selected', 'true')
   })
 
+  it("says when the area's store has closed delivery, and offers pickup from it", async () => {
+    const user = userEvent.setup()
+    fakeApi({ deliveryOff: true })
+    const router = renderApp('/')
+
+    await typeAddress(user)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Monday's Syntagma isn't delivering right now.",
+    )
+    expect(screen.queryByRole('button', { name: 'See the menu' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: "Pick up from Monday's Syntagma" }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/syntagma'))
+    expect(useOrderSetup.getState()).toMatchObject({ fulfilment: 'pickup', storeSlug: 'syntagma' })
+  })
+
   it('asks for a street number', async () => {
     const user = userEvent.setup()
     pickedAddress = { ...ermou, streetNumber: '' }
@@ -121,6 +144,19 @@ describe('choosing delivery or pickup', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/piraeus'))
     expect(useOrderSetup.getState().fulfilment).toBe('pickup')
+  })
+
+  it('shows stores with pickup closed, but they cannot be chosen', async () => {
+    const user = userEvent.setup()
+    fakeApi({ stores: [store, { ...otherStore, offers_pickup: false }] })
+    renderApp('/')
+
+    await user.click(await screen.findByRole('tab', { name: 'Pickup' }))
+    const closed = await screen.findByRole('button', { name: /Monday's Piraeus/ })
+
+    expect(closed).toBeDisabled()
+    expect(closed).toHaveTextContent('Pickup closed')
+    expect(screen.getByRole('button', { name: /Monday's Syntagma/ })).toBeEnabled()
   })
 
   it('sends returning customers straight to their store', async () => {

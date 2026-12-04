@@ -53,6 +53,16 @@ def test_paused_store(api_client):
 
 
 @time_machine.travel(MONDAY_NOON)
+def test_store_with_pickup_and_delivery_both_off_is_paused(api_client):
+    make_store(slug="no-pickup", offers_pickup=False)
+    make_store(slug="nothing", offers_pickup=False, offers_delivery=False)
+
+    assert api_client.get(reverse("stores:detail", args=["no-pickup"])).json()["status"] == "open"
+    nothing = api_client.get(reverse("stores:detail", args=["nothing"])).json()
+    assert (nothing["status"], nothing["paused_until"]) == ("paused", None)
+
+
+@time_machine.travel(MONDAY_NOON)
 def test_special_closed_day_shows_closed(api_client):
     store = make_store(slug="holiday")
     SpecialHours.objects.create(store=store, date=date(2026, 12, 7), is_closed=True)
@@ -102,6 +112,17 @@ def test_delivery_check(api_client):
     assert inside["store"]["slug"] == "syntagma"
     assert inside["store"]["delivery_fee"] == "1.50"
     assert outside == {"delivers": False, "store": None}
+
+
+def test_delivery_check_when_the_store_has_delivery_off(api_client):
+    make_zone(make_store(slug="syntagma", offers_delivery=False))
+
+    body = api_client.get(
+        reverse("stores:delivery-check"), {"lat": SYNTAGMA[0], "lng": SYNTAGMA[1]}
+    ).json()
+
+    assert body["delivers"] is False
+    assert (body["store"]["slug"], body["store"]["offers_delivery"]) == ("syntagma", False)
 
 
 def test_nearby_returns_distance(api_client):

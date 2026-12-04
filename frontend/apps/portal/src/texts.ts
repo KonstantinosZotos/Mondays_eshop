@@ -31,6 +31,14 @@ export const T = {
   pauseFor: (minutes: number) => `${minutes} λεπτά`,
   pauseUntilClosing: 'Μέχρι το κλείσιμο',
   resume: 'Συνέχεια παραγγελιών',
+  fulfilmentOpen: { delivery: 'Παράδοση: ανοιχτή', pickup: 'Παραλαβή: ανοιχτή' },
+  fulfilmentClosed: { delivery: 'Παράδοση κλειστή', pickup: 'Παραλαβή κλειστή' },
+  closeQuestion: {
+    delivery: 'Κλείσιμο παράδοσης μέχρι να την ανοίξετε ξανά;',
+    pickup: 'Κλείσιμο παραλαβής μέχρι να την ανοίξετε ξανά;',
+  },
+  confirmClose: 'Ναι, κλείσιμο',
+  reopen: 'Άνοιγμα',
   enableSound: 'Ενεργοποίηση ήχου',
   soundOn: 'Ήχος ενεργός',
   testSound: 'Δοκιμή ήχου',
@@ -90,5 +98,8 @@ export const T = {
   options: 'Επιλογές',
   available: 'Διαθέσιμο',
   outOfStockUntil: (time: string) => `Εξαντλημένο έως ${time}`,
+  searchStock: 'Αναζήτηση προϊόντος ή επιλογής',
+  clearSearch: 'Καθαρισμός αναζήτησης',
+  noResults: (query: string) => `Δεν βρέθηκε τίποτα για «${query}».`,
   stockHint: 'Ό,τι σημειώνετε ως εξαντλημένο επιστρέφει αυτόματα στο κλείσιμο του καταστήματος.',
 }

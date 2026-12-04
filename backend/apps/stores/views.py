@@ -51,7 +51,7 @@ class StoreDetailView(APIView):
 
 
 class StoreNearbyView(APIView):
-    """Pickup stores ordered by distance from a location, closest first."""
+    """Stores ordered by distance from a location, closest first (see offers_pickup)."""
 
     permission_classes = [AllowAny]
 
@@ -63,7 +63,10 @@ class StoreNearbyView(APIView):
 
 
 class StoreDeliveryCheckView(APIView):
-    """Which store delivers to a location (if any)."""
+    """
+    Which store delivers to a location. `store` is set but `delivers` is false
+    when the area's store has switched delivery off for now.
+    """
 
     permission_classes = [AllowAny]
 
@@ -73,7 +76,7 @@ class StoreDeliveryCheckView(APIView):
         store = selectors.store_delivering_to(latitude=latitude, longitude=longitude)
         return Response(
             {
-                "delivers": store is not None,
+                "delivers": store is not None and store.offers_delivery,
                 "store": StoreWithDistanceSerializer(store).data if store else None,
             }
         )

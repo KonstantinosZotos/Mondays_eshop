@@ -5,10 +5,22 @@ import { formatTime } from '@mondays/web'
 
 import { describeNextOpening } from './opening'
 
-/** Shown above the menu when the store can't take orders right now. */
+/**
+ * Shown above the menu when the store can't take orders right now, or has
+ * switched delivery or pickup off. (Both off counts as paused.)
+ */
 export function StoreBanner({ store }: { store: Store }) {
   const { t, i18n } = useTranslation()
-  if (store.status === 'open') return null
+  if (store.status === 'open') {
+    if (store.offers_delivery && store.offers_pickup) return null
+    return (
+      <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
+        <p className="font-semibold text-amber-900">
+          {store.offers_delivery ? t('stores.pickupClosed') : t('stores.deliveryClosed')}
+        </p>
+      </div>
+    )
+  }
 
   const reason =
     store.status === 'paused'

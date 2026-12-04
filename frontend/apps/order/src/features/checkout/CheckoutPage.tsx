@@ -398,6 +398,13 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                 {quote.data.problems.includes('store_not_open') && (
                   <p className="pt-1 text-amber-800">{t('cart.storeNotOpen')}</p>
                 )}
+                {quote.data.problems.includes('fulfilment_unavailable') && (
+                  <p className="pt-1 text-amber-800">
+                    {fulfilment === 'delivery'
+                      ? t('cart.deliveryUnavailable')
+                      : t('cart.pickupUnavailable')}
+                  </p>
+                )}
               </div>
             )}
             <div className="mt-4">

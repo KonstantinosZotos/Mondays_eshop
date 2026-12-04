@@ -5,18 +5,15 @@ import { useTranslation } from 'react-i18next'
 import { categoryElementId } from './categoryElementId'
 
 /**
- * The bar of categories that sticks to the top while scrolling. Clicking one
- * scrolls to it; the category being read is highlighted.
+ * The row of categories (kept at the top while scrolling by MenuPage).
+ * Clicking one scrolls to it; the category being read is highlighted.
  */
 export function CategoryNav({ categories }: { categories: MenuCategory[] }) {
   const { t } = useTranslation()
   const active = useActiveSection(categories.map((c) => categoryElementId(c.slug)))
 
   return (
-    <nav
-      aria-label={t('menu.categories')}
-      className="sticky top-0 z-10 -mx-4 border-b border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur"
-    >
+    <nav aria-label={t('menu.categories')}>
       <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {categories.map((category) => {
           const id = categoryElementId(category.slug)
@@ -53,8 +50,9 @@ function useActiveSection(ids: string[]): string | undefined {
         const visible = entries.filter((entry) => entry.isIntersecting)
         if (visible.length > 0) setActive(visible[0].target.id)
       },
-      // A thin band near the top of the screen: the section crossing it is "active".
-      { rootMargin: '-80px 0px -70% 0px' },
+      // A thin band just below the search and categories bar: the section
+      // crossing it is "active".
+      { rootMargin: '-130px 0px -65% 0px' },
     )
     for (const id of key.split(',')) {
       const element = document.getElementById(id)
@@ -63,5 +61,6 @@ function useActiveSection(ids: string[]): string | undefined {
     return () => observer.disconnect()
   }, [key])
 
-  return active
+  // After a search hides the active category, highlight the first one left.
+  return active !== undefined && ids.includes(active) ? active : ids[0]
 }

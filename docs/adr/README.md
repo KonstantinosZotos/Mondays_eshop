@@ -21,5 +21,7 @@ the code looks the way it does, long after the decision was made.
 | [0013](0013-coupons.md) | Coupons | Accepted |
 | [0014](0014-loyalty-points.md) | Loyalty points | Accepted |
 | [0015](0015-stamp-cards.md) | Stamp cards | Accepted |
+| [0016](0016-menu-import.md) | Importing the real menu from the old ordering site | Accepted |
+| [0017](0017-closing-pickup-or-delivery.md) | Stores can close pickup or delivery | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

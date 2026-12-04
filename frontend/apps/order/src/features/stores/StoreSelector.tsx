@@ -122,7 +122,7 @@ function DeliveryPanel({
 
       {check.data && address && hasNumber && (
         <>
-          {check.data.store ? (
+          {check.data.delivers && check.data.store ? (
             <div className="rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-200">
               <p className="text-sm text-stone-600">{t('setup.deliveredBy')}</p>
               <div className="flex flex-wrap items-center gap-2">
@@ -144,14 +144,31 @@ function DeliveryPanel({
             </div>
           ) : (
             <div role="alert" className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
-              <p className="font-semibold text-amber-900">{t('setup.noDelivery')}</p>
-              <button
-                type="button"
-                onClick={onSwitchToPickup}
-                className="mt-3 font-semibold text-brand-700 underline"
-              >
-                {t('setup.pickupInstead')}
-              </button>
+              <p className="font-semibold text-amber-900">
+                {check.data.store
+                  ? // The area's store has switched delivery off for now.
+                    t('setup.deliveryClosedHere', { store: check.data.store.name })
+                  : t('setup.noDelivery')}
+              </p>
+              {check.data.store?.offers_pickup ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChoose({ fulfilment: 'pickup', storeSlug: check.data.store!.slug })
+                  }
+                  className="mt-3 font-semibold text-brand-700 underline"
+                >
+                  {t('setup.pickupFromStore', { store: check.data.store.name })}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onSwitchToPickup}
+                  className="mt-3 font-semibold text-brand-700 underline"
+                >
+                  {t('setup.pickupInstead')}
+                </button>
+              )}
             </div>
           )}
         </>
@@ -179,9 +196,9 @@ function PickupPanel({ onChoose }: { onChoose: (choice: Choice) => void }) {
       .finally(() => setLocating(false))
   }
 
-  const stores: (Store | StoreWithDistance)[] | undefined = location
-    ? nearby.data
-    : all.data?.filter((store) => store.offers_pickup)
+  // Stores with pickup switched off stay in the list, greyed out, so nobody
+  // wonders where their usual store went.
+  const stores: (Store | StoreWithDistance)[] | undefined = location ? nearby.data : all.data
 
   return (
     <div className="space-y-4">
@@ -214,7 +231,8 @@ function PickupPanel({ onChoose }: { onChoose: (choice: Choice) => void }) {
               <button
                 type="button"
                 onClick={() => onChoose({ fulfilment: 'pickup', storeSlug: store.slug })}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-stone-200 hover:ring-brand-500"
+                disabled={!store.offers_pickup}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-stone-200 hover:ring-brand-500 disabled:opacity-60 disabled:hover:ring-stone-200"
               >
                 <span>
                   <span className="block font-semibold">{store.name}</span>
@@ -224,7 +242,13 @@ function PickupPanel({ onChoose }: { onChoose: (choice: Choice) => void }) {
                       ` · ${formatDistance(store.distance_m, i18n.language)}`}
                   </span>
                 </span>
-                <StatusBadge status={store.status} />
+                {store.offers_pickup ? (
+                  <StatusBadge status={store.status} />
+                ) : (
+                  <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-stone-700">
+                    {t('stores.pickupClosedBadge')}
+                  </span>
+                )}
               </button>
             </li>
           ))}

@@ -7,6 +7,8 @@ export const store: PortalStore = {
   phone: '+302109519775',
   status: 'open',
   paused_until: null,
+  offers_pickup: true,
+  offers_delivery: true,
   default_pickup_minutes: 15,
   default_delivery_minutes: 35,
 }

@@ -72,3 +72,20 @@ export function usePause(slug: string) {
     }),
   }
 }
+
+export type FulfilmentKind = 'pickup' | 'delivery'
+
+/** Open or close pickup or delivery. It stays that way until changed again. */
+export function useFulfilment(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ kind, open }: { kind: FulfilmentKind; open: boolean }) =>
+      unwrap(
+        await api.POST('/api/v1/portal/stores/{slug}/fulfilment/', {
+          params: { path: { slug } },
+          body: { [kind]: open },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['board', slug] }),
+  })
+}

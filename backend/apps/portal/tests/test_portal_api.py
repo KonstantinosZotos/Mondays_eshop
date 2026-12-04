@@ -147,6 +147,44 @@ def test_pause_limits(staff_client, kallithea):
     assert staff_client.post(pause, {"minutes": 500}, format="json").status_code == 400
 
 
+# --- Closing pickup or delivery ----------------------------------------------------------
+
+
+@time_machine.travel(NOON, tick=False)
+def test_staff_close_and_reopen_delivery_and_pickup(staff_client, kallithea):
+    url = reverse("portal:fulfilment", args=["kallithea"])
+
+    no_delivery = staff_client.post(url, {"delivery": False}, format="json").json()
+    assert (no_delivery["offers_delivery"], no_delivery["offers_pickup"]) == (False, True)
+    assert no_delivery["status"] == "open"  # pickup still works
+
+    nothing = staff_client.post(url, {"pickup": False}, format="json").json()
+    assert (nothing["offers_pickup"], nothing["status"]) == (False, "paused")
+
+    # No time limit: still closed hours later, until someone opens it again.
+    with time_machine.travel(NOON + timedelta(hours=20)):
+        board = staff_client.get(reverse("portal:board", args=["kallithea"])).json()
+    assert (board["store"]["offers_pickup"], board["store"]["offers_delivery"]) == (False, False)
+
+    both = staff_client.post(url, {"pickup": True, "delivery": True}, format="json").json()
+    assert (both["offers_pickup"], both["offers_delivery"], both["status"]) == (True, True, "open")
+
+
+def test_closing_needs_a_choice_and_only_for_your_store(staff_client, kallithea, tavros):
+    assert (
+        staff_client.post(
+            reverse("portal:fulfilment", args=["kallithea"]), {}, format="json"
+        ).status_code
+        == 400
+    )
+    other = staff_client.post(
+        reverse("portal:fulfilment", args=["tavros"]), {"delivery": False}, format="json"
+    )
+    assert other.status_code == 403
+    tavros.refresh_from_db()
+    assert tavros.offers_delivery
+
+
 # --- Stock ---------------------------------------------------------------------------------
 
 

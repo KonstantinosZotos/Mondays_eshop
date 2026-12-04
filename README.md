@@ -26,7 +26,7 @@ backend/                Django + Django REST Framework API
     portal/             the store portal's API (staff of each store, HQ for all)
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
-  apps/portal/          store portal for staff: orders board, stock, pause, ticket printing
+  apps/portal/          store portal for staff: orders board, stock, pause, closing pickup/delivery, ticket printing
   packages/api/         typed API client, generated from the backend's OpenAPI schema
   packages/web/         code shared by the websites: login, money, times, form errors
 docs/architecture/      database design
@@ -78,6 +78,19 @@ docker compose exec backend python manage.py seed_demo_menu
 
 The stores' opening hours are placeholders to
 correct in admin. Each starts with a temporary 4 km delivery zone.
+
+**The real menu** comes from the old ordering site (order.mondayscafe.gr). Export
+the products in its WordPress admin (Tools → Export → Products), then:
+
+```bash
+docker compose cp export.xml backend:/tmp/export.xml
+docker compose exec backend python manage.py import_woocommerce_menu /tmp/export.xml --dry-run
+docker compose exec backend python manage.py import_woocommerce_menu /tmp/export.xml
+```
+
+It creates the products with their xqpos codes, the option groups, photos and one
+catalogue per store, and switches off the demo menu. It can be run again. See
+ADR 0016.
 
 The demo menu is for development only: made-up prices and `DEMO-` product
 codes, in a "Greece (demo)" catalogue used by every store. See a store's menu
@@ -146,7 +159,8 @@ store: new orders appear within 5 seconds with a repeating bell and a
 flashing screen edge, and staff
 accept them with one tap on the minutes, reject them with a reason, mark them
 ready / out for delivery / completed, mark items out of stock until closing,
-and pause online orders.
+pause online orders, and close pickup or delivery until they open it again
+(e.g. no courier today).
 
 **Staff accounts:** in admin, create a user (**Users → Add**), then open the
 store (**Stores**) and add the user under **Store staff**. Staff see only their

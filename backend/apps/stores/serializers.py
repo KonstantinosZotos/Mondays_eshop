@@ -97,5 +97,7 @@ class StoreWithDistanceSerializer(StoreSerializer):
 
 
 class DeliveryCheckSerializer(serializers.Serializer):
-    delivers = serializers.BooleanField()
-    store = StoreWithDistanceSerializer(allow_null=True)
+    delivers = serializers.BooleanField(help_text="False also when the store's delivery is off.")
+    store = StoreWithDistanceSerializer(
+        allow_null=True, help_text="The store of this area; null if no store covers it."
+    )

@@ -1,6 +1,7 @@
-import { ApiError, type MenuProduct } from '@mondays/api'
+import { ApiError, type MenuCategory, type MenuProduct } from '@mondays/api'
+import { matchesSearch } from '@mondays/web'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 
@@ -15,6 +16,7 @@ import { StatusBadge, StoreBanner } from '../stores/StoreBanner'
 import { categoryElementId } from './categoryElementId'
 import { CategoryNav } from './CategoryNav'
 import { ProductCard } from './ProductCard'
+import { MenuSearch } from './MenuSearch'
 import { ProductDialog } from './ProductDialog'
 import { useMenu } from './queries'
 
@@ -26,6 +28,8 @@ export function MenuPage() {
   // The id, not the product: the popup then shows the latest menu data
   // (e.g. the item going out of stock while it is open).
   const [openProductId, setOpenProductId] = useState<number | null>(null)
+  const [search, setSearch] = useState('')
+  const menuTop = useRef<HTMLDivElement>(null)
   const queryClient = useQueryClient()
   // When the menu changes, the cart checks its items again.
   useEffect(() => {
@@ -50,6 +54,14 @@ export function MenuPage() {
   if (store.isPending || menu.isPending) return <LoadingState />
 
   const categories = menu.data.categories
+  const shown = filterMenu(categories, search)
+
+  function changeSearch(value: string) {
+    setSearch(value)
+    // If the customer had scrolled down, show the results from their start.
+    const top = menuTop.current ? menuTop.current.getBoundingClientRect().top + window.scrollY : 0
+    if (window.scrollY > top) window.scrollTo({ top })
+  }
 
   return (
     <>
@@ -72,13 +84,30 @@ export function MenuPage() {
             <p className="py-16 text-center text-stone-600">{t('menu.empty')}</p>
           ) : (
             <>
-              <CategoryNav categories={categories} />
-              {categories.map((category) => (
+              <div ref={menuTop} />
+              {/* Search and categories stay at the top while scrolling. */}
+              <div className="sticky top-0 z-10 -mx-4 space-y-3 border-b border-stone-200 bg-stone-50/95 px-4 py-3 backdrop-blur">
+                <MenuSearch value={search} onChange={changeSearch} />
+                {shown.length > 0 && <CategoryNav categories={shown} />}
+              </div>
+              {shown.length === 0 && (
+                <div className="py-16 text-center">
+                  <p className="text-stone-600">{t('menu.noResults', { query: search.trim() })}</p>
+                  <button
+                    type="button"
+                    onClick={() => changeSearch('')}
+                    className="mt-2 font-semibold text-brand-700 underline"
+                  >
+                    {t('menu.clearSearch')}
+                  </button>
+                </div>
+              )}
+              {shown.map((category) => (
                 <section
                   key={category.slug}
                   id={categoryElementId(category.slug)}
                   aria-labelledby={`${categoryElementId(category.slug)}-title`}
-                  className="scroll-mt-20 pt-6"
+                  className="scroll-mt-32 pt-6"
                 >
                   <h2
                     id={`${categoryElementId(category.slug)}-title`}
@@ -121,6 +150,22 @@ export function MenuPage() {
       <CartBar storeSlug={storeSlug} />
     </>
   )
+}
+
+/**
+ * The categories and products matching the search: name, description, or the
+ * category's name ("καφές" shows every coffee). Empty categories are left out.
+ */
+function filterMenu(categories: MenuCategory[], search: string): MenuCategory[] {
+  if (!search.trim()) return categories
+  return categories
+    .map((category) => ({
+      ...category,
+      products: category.products.filter((product) =>
+        matchesSearch(search, product.name, product.description, category.name),
+      ),
+    }))
+    .filter((category) => category.products.length > 0)
 }
 
 function findProduct(

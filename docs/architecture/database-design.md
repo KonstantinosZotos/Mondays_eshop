@@ -136,13 +136,13 @@ erDiagram
         string email
         string address
         point location "used for nearest-store search"
-        bool offers_pickup
-        bool offers_delivery
+        bool offers_pickup "staff can close it from the portal"
+        bool offers_delivery "staff can close it from the portal"
         decimal delivery_fee "per store"
         decimal min_order_for_delivery "per store"
         int default_pickup_minutes "suggested estimate"
         int default_delivery_minutes "suggested estimate"
-        bool is_accepting_orders "staff can pause when overloaded"
+        datetime paused_until "staff pause, ends by itself"
         bool is_active "visible at all"
     }
     OPENING_HOURS {
@@ -223,6 +223,7 @@ erDiagram
         text description "translated"
         image image
         int vat_rate "6, 13 or 24 (needed for receipts)"
+        bool includes_environmental_tax "Περιβαλλοντικός φόρος (€0.10), in the price; xqpos adds it itself"
         int sort_order
         bool is_active
     }
@@ -294,7 +295,8 @@ erDiagram
     MODIFIER_GROUP {
         bigint id PK
         string name "translated, shown to customers: Milk"
-        string internal_name "admin only: Milk (coffees)"
+        string internal_name "admin and stock page: Γάλα · Τσάι"
+        string import_code "menu import: woofood:164"
         int min_choices "0 = optional, 1+ = required"
         int max_choices "1 = pick one, 3 = up to three"
     }

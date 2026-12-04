@@ -37,8 +37,22 @@ class Store(TimeStampedModel):
     # Point(x=longitude, y=latitude) in GPS coordinates (WGS84, SRID 4326).
     location = gis_models.PointField(_("location"), srid=4326)
 
-    offers_pickup = models.BooleanField(_("offers pickup"), default=True)
-    offers_delivery = models.BooleanField(_("offers delivery"), default=True)
+    offers_pickup = models.BooleanField(
+        _("offers pickup"),
+        default=True,
+        help_text=_(
+            "Untick to stop pickup orders until it is ticked again. Store staff can also "
+            "switch this from the portal."
+        ),
+    )
+    offers_delivery = models.BooleanField(
+        _("offers delivery"),
+        default=True,
+        help_text=_(
+            "Untick to stop delivery orders until it is ticked again. Store staff can also "
+            "switch this from the portal."
+        ),
+    )
     delivery_fee = models.DecimalField(
         _("delivery fee"),
         max_digits=6,

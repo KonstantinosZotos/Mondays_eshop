@@ -1,6 +1,6 @@
 /**
- * The frame of a store's pages: header (store, tabs, pause, sound, auto-print,
- * logout) above the orders board or the stock page. The board data and the
+ * The frame of a store's pages: header (store, tabs, pause, closing delivery
+ * or pickup, sound, auto-print, logout) above the orders board or the stock page. The board data and the
  * new-order alarm (ring + flashing screen edge) live here, so they work on
  * every tab.
  */
@@ -8,9 +8,9 @@ import { formatTime } from '@mondays/web'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useParams } from 'react-router'
 
-import { playChime, soundUnlocked, unlockSound, useAlarm } from '../features/board/alarm'
+import { playChime, unlockSound, useAlarm, useSoundReady } from '../features/board/alarm'
 import { useDeviceSetting, useNow, useWakeLock } from '../features/board/hooks'
-import { useBoard, usePause } from '../features/board/queries'
+import { type FulfilmentKind, useBoard, useFulfilment, usePause } from '../features/board/queries'
 import { logoutAndRestart } from '../features/session/queries'
 import { T } from '../texts'
 import { Spinner } from './Spinner'
@@ -19,7 +19,7 @@ export function StoreLayout() {
   const { slug = '' } = useParams()
   const board = useBoard(slug)
   const [autoPrint, setAutoPrint] = useDeviceSetting('autoPrint', true)
-  const [soundReady, setSoundReady] = useState(soundUnlocked())
+  const soundReady = useSoundReady()
   const now = useNow(board.data?.clockOffset)
   useWakeLock()
 
@@ -70,6 +70,8 @@ export function StoreLayout() {
           </nav>
           <div className="ml-auto flex flex-wrap items-center gap-3">
             <PauseControl slug={slug} pausedUntil={store.paused_until} now={now} />
+            <FulfilmentControl slug={slug} kind="delivery" open={store.offers_delivery} />
+            <FulfilmentControl slug={slug} kind="pickup" open={store.offers_pickup} />
             {soundReady ? (
               <span className="flex items-center gap-2 text-sm text-brand-700">
                 🔔 {T.soundOn}
@@ -84,10 +86,7 @@ export function StoreLayout() {
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  unlockSound()
-                  setSoundReady(true)
-                }}
+                onClick={unlockSound}
                 className="animate-pulse rounded-full bg-amber-400 px-4 py-2 font-semibold"
               >
                 🔔 {T.enableSound}
@@ -180,6 +179,73 @@ function PauseControl(props: { slug: string; pausedUntil: string | null; now: nu
       <button
         type="button"
         onClick={() => setOpen(false)}
+        className="px-2 text-stone-600 underline"
+      >
+        {T.back}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * "Παράδοση: ανοιχτή" -> asks first -> "Παράδοση κλειστή · Άνοιγμα". No time
+ * limit, unlike a pause, so the closed state is red and hard to miss.
+ */
+function FulfilmentControl(props: { slug: string; kind: FulfilmentKind; open: boolean }) {
+  const { slug, kind, open } = props
+  const fulfilment = useFulfilment(slug)
+  const [asking, setAsking] = useState(false)
+  const set = (value: boolean) => {
+    fulfilment.mutate({ kind, open: value })
+    setAsking(false)
+  }
+
+  if (!open) {
+    return (
+      <div
+        role="status"
+        className="flex items-center gap-2 rounded-full bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-800"
+      >
+        ⛔ {T.fulfilmentClosed[kind]}
+        <button
+          type="button"
+          onClick={() => set(true)}
+          disabled={fulfilment.isPending}
+          className="rounded-full bg-brand-700 px-3 py-1 text-white disabled:opacity-60"
+        >
+          {T.reopen}
+        </button>
+      </div>
+    )
+  }
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="rounded-full px-3 py-2 text-sm font-semibold ring-1 ring-stone-300 hover:bg-stone-100"
+      >
+        {T.fulfilmentOpen[kind]}
+      </button>
+    )
+  }
+  return (
+    <div
+      role="group"
+      aria-label={T.closeQuestion[kind]}
+      className="flex items-center gap-2 text-sm"
+    >
+      <span className="font-semibold">{T.closeQuestion[kind]}</span>
+      <button
+        type="button"
+        onClick={() => set(false)}
+        className="rounded-full bg-red-700 px-3 py-2 font-semibold text-white"
+      >
+        {T.confirmClose}
+      </button>
+      <button
+        type="button"
+        onClick={() => setAsking(false)}
         className="px-2 text-stone-600 underline"
       >
         {T.back}

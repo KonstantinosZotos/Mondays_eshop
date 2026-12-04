@@ -21,7 +21,10 @@
     "opensTomorrow": "Opens tomorrow at {{time}}",
     "opensOn": "Opens on {{day}} at {{time}}",
     "notFound": "Store not found.",
-    "pausedUntil": "The store isn't taking online orders until {{time}}."
+    "pausedUntil": "The store isn't taking online orders until {{time}}.",
+    "deliveryClosed": "Delivery is closed for now. You can order for pickup.",
+    "pickupClosed": "Pickup is closed for now. You can order for delivery.",
+    "pickupClosedBadge": "Pickup closed"
   },
   "menu": {
     "categories": "Categories",
@@ -43,7 +46,10 @@
     "increase": "More",
     "close": "Close",
     "soldOutNow": "Just sold out.",
-    "optionsGone": "Sold out: {{options}}. Please choose something else."
+    "optionsGone": "Sold out: {{options}}. Please choose something else.",
+    "search": "Search the menu",
+    "clearSearch": "Clear search",
+    "noResults": "Nothing found for “{{query}}”."
   },
   "cart": {
     "view": "Cart",
@@ -59,11 +65,12 @@
     "total": "Total",
     "toMinimum": "Add {{amount}} more for delivery (minimum order {{minimum}}).",
     "storeNotOpen": "The store isn't taking orders right now.",
-    "fulfilmentUnavailable": "The store doesn't offer this option.",
     "checkout": "Checkout",
     "backToMenu": "Back to the menu",
     "coupon": "Coupon {{code}}",
-    "couponAtCheckout": "The coupon {{code}} will be applied at checkout."
+    "couponAtCheckout": "The coupon {{code}} will be applied at checkout.",
+    "deliveryUnavailable": "Delivery is closed at this store for now. Choose pickup.",
+    "pickupUnavailable": "Pickup is closed at this store for now. Choose delivery."
   },
   "setup": {
     "title": "How would you like to order?",
@@ -89,7 +96,9 @@
     "deliveryFee": "Delivery fee {{fee}}",
     "freeDelivery": "Free delivery",
     "minimumOrder": "minimum order {{minimum}}",
-    "myAddresses": "My addresses"
+    "myAddresses": "My addresses",
+    "deliveryClosedHere": "{{store}} isn't delivering right now.",
+    "pickupFromStore": "Pick up from {{store}}"
   },
   "account": {
     "login": "Log in",

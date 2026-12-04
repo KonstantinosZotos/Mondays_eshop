@@ -130,7 +130,11 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
           <p className="text-amber-800">{t('cart.storeNotOpen')}</p>
         )}
         {data?.problems.includes('fulfilment_unavailable') && (
-          <p className="text-amber-800">{t('cart.fulfilmentUnavailable')}</p>
+          <p className="text-amber-800">
+            {fulfilment === 'delivery'
+              ? t('cart.deliveryUnavailable')
+              : t('cart.pickupUnavailable')}
+          </p>
         )}
         {quote.isError && <p className="text-red-700">{t('app.error')}</p>}
         {couponCode && (

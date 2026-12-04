@@ -31,6 +31,8 @@ class PortalStoreSerializer(serializers.ModelSerializer):
             "phone",
             "status",
             "paused_until",
+            "offers_pickup",
+            "offers_delivery",
             "default_pickup_minutes",
             "default_delivery_minutes",
         ]
@@ -109,6 +111,16 @@ class PauseInputSerializer(serializers.Serializer):
     minutes = serializers.IntegerField(
         min_value=1, max_value=240, allow_null=True, help_text="Empty = until closing."
     )
+
+
+class FulfilmentInputSerializer(serializers.Serializer):
+    pickup = serializers.BooleanField(required=False, help_text="Open (true) or close pickup.")
+    delivery = serializers.BooleanField(required=False, help_text="Open (true) or close delivery.")
+
+    def validate(self, data):
+        if not data:
+            raise serializers.ValidationError("Send pickup, delivery or both.")
+        return data
 
 
 class StockItemSerializer(serializers.Serializer):

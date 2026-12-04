@@ -23,6 +23,7 @@ from .serializers import (
     ACTIONS,
     AvailabilityInputSerializer,
     BoardSerializer,
+    FulfilmentInputSerializer,
     OrderActionInputSerializer,
     PauseInputSerializer,
     PortalOrderSerializer,
@@ -125,6 +126,21 @@ class ResumeView(APIView):
     @extend_schema(request=None, responses=PortalStoreSerializer)
     def post(self, request: Request, slug: str) -> Response:
         store = store_services.store_resume(store=access.store_for(request.user, slug))
+        return Response(PortalStoreSerializer(store).data)
+
+
+class FulfilmentView(APIView):
+    """
+    Open or close pickup or delivery, e.g. {"delivery": false} when there's no
+    courier. It stays that way until changed again.
+    """
+
+    @extend_schema(request=FulfilmentInputSerializer, responses=PortalStoreSerializer)
+    def post(self, request: Request, slug: str) -> Response:
+        store = access.store_for(request.user, slug)
+        data = FulfilmentInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        store = store_services.store_set_fulfilment(store=store, **data.validated_data)
         return Response(PortalStoreSerializer(store).data)
 
 
