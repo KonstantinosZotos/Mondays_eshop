@@ -108,6 +108,20 @@ export function missingGroups(groups: readonly GroupLike[], choices: Choices): G
   return missing
 }
 
+/** Chosen options that have gone out of stock since they were picked (nested ones too). */
+export function unavailableChoices(groups: readonly GroupLike[], choices: Choices): OptionLike[] {
+  const gone: OptionLike[] = []
+  for (const group of groups) {
+    for (const choice of choices[group.id] ?? []) {
+      const option = findOption(group, choice.modifierId)
+      if (!option) continue
+      if (!option.is_available) gone.push(option)
+      gone.push(...unavailableChoices(option.groups ?? [], choice.children))
+    }
+  }
+  return gone
+}
+
 /** The price of one item with its chosen options, in cents. */
 export function unitPrice(product: MenuProduct, choices: Choices): Cents {
   return toCents(product.price) + optionsPrice(product.modifier_groups, choices)

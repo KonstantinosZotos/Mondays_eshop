@@ -1,5 +1,6 @@
 import { ApiError, type MenuProduct } from '@mondays/api'
-import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 
@@ -22,7 +23,15 @@ export function MenuPage() {
   const { storeSlug = '' } = useParams()
   const store = useStore(storeSlug)
   const menu = useMenu(storeSlug)
-  const [openProduct, setOpenProduct] = useState<MenuProduct | null>(null)
+  // The id, not the product: the popup then shows the latest menu data
+  // (e.g. the item going out of stock while it is open).
+  const [openProductId, setOpenProductId] = useState<number | null>(null)
+  const queryClient = useQueryClient()
+  // When the menu changes, the cart checks its items again.
+  useEffect(() => {
+    if (menu.dataUpdatedAt)
+      void queryClient.invalidateQueries({ queryKey: ['cart-quote', storeSlug] })
+  }, [menu.dataUpdatedAt, storeSlug, queryClient])
   const reorder = useApplyReorder(storeSlug, menu.data)
 
   if (store.error instanceof ApiError && store.error.status === 404) {
@@ -83,7 +92,7 @@ export function MenuPage() {
                         <ProductCard
                           product={product}
                           currency={menu.data.currency}
-                          onOpen={() => setOpenProduct(product)}
+                          onOpen={() => setOpenProductId(product.id)}
                         />
                       </li>
                     ))}
@@ -103,13 +112,21 @@ export function MenuPage() {
       </div>
 
       <ProductDialog
-        product={openProduct}
+        product={findProduct(categories, openProductId)}
         storeSlug={storeSlug}
         currency={menu.data.currency}
         canOrder={store.data.status === 'open'}
-        onClose={() => setOpenProduct(null)}
+        onClose={() => setOpenProductId(null)}
       />
       <CartBar storeSlug={storeSlug} />
     </>
   )
+}
+
+function findProduct(
+  categories: { products: MenuProduct[] }[],
+  id: number | null,
+): MenuProduct | null {
+  if (id === null) return null
+  return categories.flatMap((category) => category.products).find((p) => p.id === id) ?? null
 }

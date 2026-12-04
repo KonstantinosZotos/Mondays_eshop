@@ -1,11 +1,12 @@
 import type { Menu, Store } from '@mondays/api'
-import { screen } from '@testing-library/react'
+import { focusManager } from '@tanstack/react-query'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from 'i18next'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { menu, quoteFor, store } from '../../test/fixtures'
+import { freddo, menu, quoteFor, store } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 import { server } from '../../test/server'
 import { useCart } from '../cart/cartStore'
@@ -15,6 +16,7 @@ function fakeApi({
   menuData = menu,
 }: { storeData?: Store; menuData?: Menu } = {}) {
   const languages: string[] = []
+  const quotes = { count: 0 }
   server.use(
     http.get('*/api/v1/stores/:slug/', ({ request, params }) => {
       languages.push(request.headers.get('Accept-Language') ?? '')
@@ -23,9 +25,12 @@ function fakeApi({
         : HttpResponse.json({ detail: 'Not found.' }, { status: 404 })
     }),
     http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menuData)),
-    http.post('*/api/v1/stores/:slug/cart/quote/', () => HttpResponse.json(quoteFor([]))),
+    http.post('*/api/v1/stores/:slug/cart/quote/', () => {
+      quotes.count += 1
+      return HttpResponse.json(quoteFor([]))
+    }),
   )
-  return { languages }
+  return { languages, quotes }
 }
 
 function renderPage(path = '/syntagma') {
@@ -90,5 +95,87 @@ describe('MenuPage', () => {
     renderPage('/unknown')
 
     expect(await screen.findByText('Store not found.')).toBeInTheDocument()
+  })
+
+  describe('while the page is open', () => {
+    /** The menu as the server sends it after the store changed stock. */
+    function menuWith(product: typeof freddo) {
+      return { ...menu, categories: [{ ...menu.categories[0]!, products: [product] }] }
+    }
+    // Leaving and coming back to the tab refreshes the menu (like the 20 s timer).
+    const refreshMenu = () =>
+      act(() => {
+        focusManager.setFocused(false)
+        focusManager.setFocused(true)
+      })
+
+    it('shows a product going out of stock in the open popup', async () => {
+      const user = userEvent.setup()
+      fakeApi()
+      renderPage()
+      await user.click(await screen.findByRole('button', { name: /Freddo Espresso/ }))
+      await screen.findByRole('dialog', { name: 'Freddo Espresso' })
+
+      server.use(
+        http.get('*/api/v1/stores/:slug/menu/', () =>
+          HttpResponse.json(menuWith({ ...freddo, is_available: false })),
+        ),
+      )
+      refreshMenu()
+
+      expect(await screen.findByText('Just sold out.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Add ·/ })).toBeDisabled()
+    })
+
+    it('shows a chosen option going out of stock', async () => {
+      const user = userEvent.setup()
+      fakeApi()
+      renderPage()
+      await user.click(await screen.findByRole('button', { name: /Freddo Espresso/ }))
+      await user.click(await screen.findByRole('radio', { name: 'Fresh milk' }))
+
+      const [sugar, milk, extras] = freddo.modifier_groups
+      const noFreshMilk = {
+        ...freddo,
+        modifier_groups: [
+          sugar!,
+          {
+            ...milk!,
+            modifiers: milk!.modifiers.map((m) =>
+              m.name === 'Fresh milk' ? { ...m, is_available: false } : m,
+            ),
+          },
+          extras!,
+        ],
+      }
+      server.use(
+        http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menuWith(noFreshMilk))),
+      )
+      refreshMenu()
+
+      expect(
+        await screen.findByText('Sold out: Fresh milk. Please choose something else.'),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Add ·/ })).toBeDisabled()
+    })
+
+    it('checks the cart again when the menu changes', async () => {
+      useCart.getState().addLine('syntagma', 'EUR', {
+        productId: 1,
+        name: 'Freddo Espresso',
+        summary: '',
+        choices: [{ modifier_id: 101, children: [] }],
+        unitPrice: 300,
+        quantity: 1,
+      })
+      const { quotes } = fakeApi()
+      renderPage()
+      await waitFor(() => expect(quotes.count).toBeGreaterThan(0))
+      const before = quotes.count
+
+      refreshMenu()
+
+      await waitFor(() => expect(quotes.count).toBeGreaterThan(before))
+    })
   })
 })

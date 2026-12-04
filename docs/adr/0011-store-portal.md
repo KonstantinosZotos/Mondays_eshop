@@ -48,6 +48,12 @@ ADR 0012) does the same for every store
 (for a schedule in production). Orders placed before the task existed showed
 the need.
 
+**Customers see stock changes within 20 seconds.** The ordering app's menu
+asks again every 20 seconds while open (it was every 2 minutes). When it
+changes, the cart checks its items again, and an open product popup shows
+"Just sold out" or names the chosen option that ran out, instead of letting
+the customer add something the store can't make.
+
 ## Alternatives considered
 
 - **WebSockets** (Django Channels + Redis): instant updates, but another

@@ -41,7 +41,9 @@
     "quantity": "Quantity",
     "decrease": "Fewer",
     "increase": "More",
-    "close": "Close"
+    "close": "Close",
+    "soldOutNow": "Just sold out.",
+    "optionsGone": "Sold out: {{options}}. Please choose something else."
   },
   "cart": {
     "view": "Cart",

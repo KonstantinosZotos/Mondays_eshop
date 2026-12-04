@@ -21,6 +21,7 @@ import {
   type GroupLike,
   initialChoices,
   missingGroups,
+  unavailableChoices,
   toApiChoices,
   toggleOption,
   unitPrice,
@@ -67,6 +68,10 @@ function ProductForm({
 
   const groups = product.modifier_groups
   const missing = missingGroups(groups, choices)
+  // The menu refreshes while the popup is open: the product or a chosen option
+  // may run out meanwhile.
+  const gone = unavailableChoices(groups, choices)
+  const soldOut = !product.is_available
   const price = unitPrice(product, choices)
   const money = (cents: number) => formatPrice(cents, currency, i18n.language)
 
@@ -115,6 +120,16 @@ function ProductForm({
       </div>
 
       <div className="space-y-2 border-t border-stone-100 p-4">
+        {canOrder && soldOut && (
+          <p role="alert" className="text-center text-sm font-semibold text-red-700">
+            {t('menu.soldOutNow')}
+          </p>
+        )}
+        {canOrder && !soldOut && gone.length > 0 && (
+          <p role="alert" className="text-center text-sm text-red-700">
+            {t('menu.optionsGone', { options: gone.map((o) => o.name).join(', ') })}
+          </p>
+        )}
         {canOrder && missing.length > 0 && (
           <p className="text-center text-sm text-amber-800">
             {t('menu.missing', { groups: missing.map((g) => g.name).join(', ') })}
@@ -125,7 +140,7 @@ function ProductForm({
           <button
             type="button"
             onClick={addToCart}
-            disabled={!canOrder || missing.length > 0}
+            disabled={!canOrder || soldOut || gone.length > 0 || missing.length > 0}
             className="flex-1 rounded-full bg-brand-700 px-5 py-3 font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
           >
             {canOrder

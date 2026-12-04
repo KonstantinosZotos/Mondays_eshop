@@ -15,6 +15,7 @@ export function useMenu(storeSlug: string) {
           signal,
         }),
       ),
-    refetchInterval: 120_000, // pick up items going out of stock
+    // Pick up items the store marks out of stock (or back) while the page is open.
+    refetchInterval: 20_000,
   })
 }

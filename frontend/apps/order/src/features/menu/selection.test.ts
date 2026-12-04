@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { freddo } from '../../test/fixtures'
 import {
+  unavailableChoices,
   describeChoices,
   initialChoices,
   missingGroups,
@@ -87,5 +88,18 @@ describe('converting', () => {
     expect(describeChoices(freddo.modifier_groups, choices)).toBe(
       'No sugar, Extra shot, Syrup (Vanilla)',
     )
+  })
+})
+
+describe('unavailableChoices', () => {
+  it('finds chosen options that ran out', () => {
+    const groups = freddo.modifier_groups
+    const choices = {
+      10: [{ modifierId: 102, children: {} }],
+      20: [{ modifierId: 202, children: {} }], // oat milk: out of stock in the fixture
+      30: [],
+    }
+
+    expect(unavailableChoices(groups, choices).map((o) => o.name)).toEqual(['Oat milk'])
   })
 })
