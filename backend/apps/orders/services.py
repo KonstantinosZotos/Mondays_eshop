@@ -20,7 +20,9 @@ from apps.accounts.models import User
 from apps.accounts.services import address_create
 from apps.catalog.cart import CartLine, Fulfilment
 from apps.catalog.pricing import PricedModifier
+from apps.loyalty.models import StampCardProgram
 from apps.loyalty.services import PointsError, points_redeem
+from apps.loyalty.stamp_services import StampsError, stamps_redeem
 from apps.promotions.services import CouponError, coupon_redeem
 from apps.stores.models import Store
 from apps.stores.selectors import store_delivers_to
@@ -78,6 +80,7 @@ class Checkout:
     save_address: bool = False  # logged-in customers: add the delivery address to their account
     coupon_code: str = ""
     use_points: bool = False  # logged-in customers: pay part with points
+    save_stamp_cards: tuple[int, ...] = ()  # full cards the customer keeps for later
 
 
 class CheckoutError(Exception):
@@ -118,6 +121,7 @@ def order_place(*, checkout: Checkout, now: datetime | None = None) -> tuple[Ord
                 _redeem_coupon(checkout, quote, order)
             if quote.points_used:
                 _redeem_points(checkout, quote, order)
+            _redeem_stamp_cards(checkout, quote, order)
     except IntegrityError:
         # The same checkout arrived twice at the same moment; the other request won.
         return Order.objects.get(idempotency_key=checkout.idempotency_key), False
@@ -140,6 +144,7 @@ def _quote_or_error(checkout: Checkout, now: datetime) -> CheckoutQuote:
         lines=checkout.lines,
         coupon_code=checkout.coupon_code,
         use_points=checkout.use_points and checkout.user is not None,
+        save_stamp_cards=checkout.save_stamp_cards,
         user=checkout.user,
         email=_customer_email(checkout),
         at=now,
@@ -175,6 +180,17 @@ def _redeem_points(checkout: Checkout, quote: CheckoutQuote, order: Order) -> No
         points_redeem(user=checkout.user, order=order, points=quote.points_used)
     except PointsError as error:
         raise CheckoutError("points_changed", str(error)) from error
+
+
+def _redeem_stamp_cards(checkout: Checkout, quote: CheckoutQuote, order: Order) -> None:
+    for discount in quote.discounts:
+        if discount.stamp_program_id is None:
+            continue
+        program = StampCardProgram.objects.get(pk=discount.stamp_program_id)
+        try:
+            stamps_redeem(user=checkout.user, program=program, order=order)
+        except StampsError as error:
+            raise CheckoutError("stamps_changed", str(error)) from error
 
 
 def _customer_email(checkout: Checkout) -> str:
@@ -253,6 +269,7 @@ def _create_order(checkout: Checkout, quote: CheckoutQuote, now: datetime) -> Or
             description=discount.description,
             amount=discount.amount,
             applies_to_delivery=discount.on_delivery,
+            product_id=discount.product_id,
         )
     OrderEvent.objects.create(
         order=order, event_type=OrderEvent.Type.PLACED, to_status=OrderStatus.PENDING

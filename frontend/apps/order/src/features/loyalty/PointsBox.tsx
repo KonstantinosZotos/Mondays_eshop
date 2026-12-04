@@ -43,8 +43,8 @@ export function PointsBox({
       </p>
       <p>
         {t('points.balance', { count: points.balance })}
-        {points.redeem_from_amount !== null &&
-          points.balance_value &&
+        {points.balance_value &&
+          Number(points.balance_value) > 0 &&
           ` (${money(points.balance_value)})`}
       </p>
       {points.redeemable_points > 0 ? (

@@ -20,7 +20,7 @@ from apps.accounts.models import User
 from apps.catalog.models import Product
 from apps.stores.models import Store
 
-from .discounts import ZERO, CartItem, CouponRules, discount_amount
+from .discounts import ZERO, CartItem, CouponRules, discount_amount, free_unit
 from .models import Coupon, CouponRedemption, DiscountType
 
 # Statuses of orders that never happened: their coupon uses don't count, and
@@ -42,6 +42,7 @@ class AppliedCoupon:
     coupon: Coupon
     amount: Decimal
     on_delivery: bool  # True for free delivery: it lowers the fee, not the items
+    free_product_id: int | None = None  # free-product coupons: the item made free
 
     @property
     def code(self) -> str:
@@ -88,11 +89,18 @@ def coupon_apply(
             % {"amount": _euros(coupon.min_order_total)},
         )
 
-    amount = discount_amount(_rules(coupon), _cart_items(coupon, items), delivery_fee)
+    rules, cart_items = _rules(coupon), _cart_items(coupon, items)
+    amount = discount_amount(rules, cart_items, delivery_fee)
     if amount <= ZERO:
         raise CouponError(*_nothing_qualifies(coupon))
+    unit = (
+        free_unit(rules, cart_items) if coupon.discount_type == DiscountType.FREE_PRODUCT else None
+    )
     return AppliedCoupon(
-        coupon=coupon, amount=amount, on_delivery=coupon.discount_type == DiscountType.FREE_DELIVERY
+        coupon=coupon,
+        amount=amount,
+        on_delivery=coupon.discount_type == DiscountType.FREE_DELIVERY,
+        free_product_id=unit.product_id if unit else None,
     )
 
 

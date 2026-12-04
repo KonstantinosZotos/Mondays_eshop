@@ -5,7 +5,15 @@ from decimal import Decimal as D
 import pytest
 
 from apps.loyalty.models import PointsProgram
-from apps.loyalty.rules import EarnItem, ItemRule, points_to_earn, redeem_from_amount, redeemable
+from apps.loyalty.rules import (
+    EarnItem,
+    ItemRule,
+    points_to_earn,
+    points_to_next_reward,
+    redeem_from_amount,
+    redeemable,
+    usable_value,
+)
 
 SEVENTY = {
     "reward_points": 70,
@@ -98,3 +106,20 @@ def test_zero_means_points_are_only_collected(fields):
     assert redeemable(scheme, 500, D("50.00")).points == 0
     assert redeem_from_amount(scheme) is None
     assert points_to_earn(scheme, D("12.80")) == 12  # still earned
+
+
+@pytest.mark.parametrize(
+    ("fields", "balance", "value", "to_next"),
+    [
+        (SEVENTY, 40, D("0.00"), 30),  # the screenshot: not a full step yet
+        (SEVENTY, 70, D("2.00"), 70),
+        (SEVENTY, 150, D("4.00"), 60),
+        ({**SEVENTY, "redeem_in_steps": False}, 40, D("0.00"), None),  # below the minimum 70
+        ({**SEVENTY, "redeem_in_steps": False, "min_points_to_redeem": 1}, 40, D("1.14"), None),
+        ({**SEVENTY, "reward_value": D("0")}, 500, D("0.00"), None),  # collect only
+    ],
+)
+def test_usable_value_and_next_reward(fields, balance, value, to_next):
+    scheme = program(**fields)
+    assert usable_value(scheme, balance) == value
+    assert points_to_next_reward(scheme, balance) == to_next

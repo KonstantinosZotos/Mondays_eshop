@@ -125,11 +125,18 @@ per order and/or per item ("10 points for every coffee"), welcome bonus, the
 reward ("70 points = €2.00", optionally in full steps), minimum to use,
 maximum share of an order, expiry. Customers then earn points on completed orders,
 use them at checkout, and see their balance, history and member QR code under
-**My account**. Corrections: **Loyalty → Points history → Add**. Expire
-inactive balances once a day with:
+**My account**. Corrections: **Loyalty → Points history → Add**.
+
+**Stamp cards** (**Loyalty → Stamp cards**) run next to points, as many as
+you like: which products/categories earn stamps, how many are needed ("9
+coffees, the 10th free"), which can be the free reward (optionally capped),
+dates and expiry. A full card's reward is applied at checkout automatically
+(customers can keep it for later); the free item earns no stamp.
+
+Expire inactive points and stamps once a day with:
 
 ```bash
-docker compose exec backend python manage.py expire_points
+docker compose exec backend python manage.py expire_loyalty
 ```
 
 ## The store portal

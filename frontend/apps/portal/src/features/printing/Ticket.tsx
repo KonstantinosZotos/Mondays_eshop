@@ -92,8 +92,17 @@ export function Ticket({ order, storeName }: { order: PortalOrder; storeName: st
       )}
       <hr style={{ border: 0, borderTop: '1px dashed #000' }} />
       {order.discounts.map((discount) => (
-        <div key={discount.source} style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>{discount.source === 'coupon' ? T.coupon(discount.code) : T.points}</span>
+        <div
+          key={`${discount.source}-${discount.description}`}
+          style={{ display: 'flex', justifyContent: 'space-between' }}
+        >
+          <span>
+            {discount.source === 'coupon'
+              ? T.coupon(discount.code)
+              : discount.source === 'points'
+                ? T.points
+                : discount.description}
+          </span>
           <span>−{money(discount.amount)}</span>
         </div>
       ))}

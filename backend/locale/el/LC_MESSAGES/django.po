@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:58+0200\n"
+"POT-Creation-Date: 2026-12-04 23:15+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -474,6 +474,35 @@ msgstr "ανταμοιβή"
 msgid "New balance: %(points)s points."
 msgstr "Νέο υπόλοιπο: %(points)s πόντοι."
 
+msgid "Choose the products or categories that earn stamps."
+msgstr "Επιλέξτε τα προϊόντα ή τις κατηγορίες που κερδίζουν σφραγίδες."
+
+msgid "Choose the products or categories that can be the reward."
+msgstr "Επιλέξτε τα προϊόντα ή τις κατηγορίες που μπορούν να είναι το δώρο."
+
+msgid "Collecting stamps"
+msgstr "Συλλογή σφραγίδων"
+
+msgid "The reward"
+msgstr "Το δώρο"
+
+msgid ""
+"When the card is full, the cheapest of these in the cart becomes free (with "
+"its options). The free item earns no stamp."
+msgstr ""
+"Όταν η κάρτα γεμίσει, το φθηνότερο από αυτά στο καλάθι γίνεται δωρεάν (με τις"
+" επιλογές του). Το δωρεάν προϊόν δεν παίρνει σφραγίδα."
+
+msgid "Dates and expiry"
+msgstr "Ημερομηνίες και λήξη"
+
+msgid "customers"
+msgstr "πελάτες"
+
+#, python-format
+msgid "New balance: %(stamps)s stamps."
+msgstr "Νέο υπόλοιπο: %(stamps)s σφραγίδες."
+
 msgid "Loyalty"
 msgstr "Επιβράβευση"
 
@@ -640,8 +669,89 @@ msgstr "κίνηση πόντων"
 msgid "points history"
 msgstr "ιστορικό πόντων"
 
+msgid "Shown to customers, e.g. “Coffee card”."
+msgstr "Εμφανίζεται στους πελάτες, π.χ. «Κάρτα καφέ»."
+
+msgid "stamps for the reward"
+msgstr "σφραγίδες για το δώρο"
+
+msgid "9 = nine coffees, the tenth free."
+msgstr "9 = εννέα καφέδες, ο δέκατος δωρεάν."
+
+msgid "stamps per item"
+msgstr "σφραγίδες ανά τεμάχιο"
+
+msgid "products that earn stamps"
+msgstr "προϊόντα που παίρνουν σφραγίδα"
+
+msgid "categories that earn stamps"
+msgstr "κατηγορίες που παίρνουν σφραγίδα"
+
+msgid "products that can be the reward"
+msgstr "προϊόντα που μπορούν να είναι το δώρο"
+
+msgid "categories that can be the reward"
+msgstr "κατηγορίες που μπορούν να είναι το δώρο"
+
+msgid "The cheapest of these in the cart becomes free, with its options."
+msgstr "Το φθηνότερο από αυτά στο καλάθι γίνεται δωρεάν, με τις επιλογές του."
+
+msgid "maximum reward"
+msgstr "μέγιστη αξία δώρου"
+
+msgid "Optional cap in euros, e.g. a free coffee up to €4.50."
+msgstr "Προαιρετικό ανώτατο όριο σε ευρώ, π.χ. δωρεάν καφές έως 4,50 €."
+
+msgid "valid from"
+msgstr "ισχύει από"
+
+msgid "valid until"
+msgstr "ισχύει έως"
+
+msgid "expire after months without stamps"
+msgstr "λήξη μετά από μήνες χωρίς σφραγίδα"
+
+msgid ""
+"A card's stamps expire if it gets no stamp for this long. Empty = never."
+msgstr ""
+"Οι σφραγίδες μιας κάρτας λήγουν αν δεν πάρει σφραγίδα για τόσο διάστημα. Κενό"
+" = ποτέ."
+
+msgid "stamp card"
+msgstr "κάρτα σφραγίδων"
+
+msgid "stamp cards"
+msgstr "κάρτες σφραγίδων"
+
+msgid "card"
+msgstr "κάρτα"
+
+msgid "stamps"
+msgstr "σφραγίδες"
+
+msgid "last stamp"
+msgstr "τελευταία σφραγίδα"
+
+msgid "customer's stamp card"
+msgstr "κάρτα σφραγίδων πελάτη"
+
+msgid "customers' stamp cards"
+msgstr "κάρτες σφραγίδων πελατών"
+
+msgid "Reward"
+msgstr "Δώρο"
+
+msgid "stamp transaction"
+msgstr "κίνηση σφραγίδων"
+
+msgid "stamp history"
+msgstr "ιστορικό σφραγίδων"
+
 msgid "Your points balance has changed. Please check your order."
 msgstr "Το υπόλοιπο των πόντων σας άλλαξε. Ελέγξτε την παραγγελία σας."
+
+msgid "Your stamp card has changed. Please check your order."
+msgstr "Η κάρτα σφραγίδων σας άλλαξε. Ελέγξτε την παραγγελία σας."
 
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
@@ -1002,6 +1112,14 @@ msgstr "στο κόστος παράδοσης"
 msgid "Free delivery, not the items."
 msgstr "Δωρεάν παράδοση, όχι τα προϊόντα."
 
+msgid "free item"
+msgstr "δωρεάν προϊόν"
+
+msgid "The product made free (free-product coupons, stamp card rewards)."
+msgstr ""
+"Το προϊόν που έγινε δωρεάν (κουπόνια δωρεάν προϊόντος, δώρα κάρτας "
+"σφραγίδων)."
+
 msgid "discount"
 msgstr "έκπτωση"
 
@@ -1214,12 +1332,6 @@ msgid ""
 msgstr ""
 "Η έκπτωση ισχύει σε αυτά τα προϊόντα και τις κατηγορίες. Κενό = όλο το "
 "καλάθι."
-
-msgid "valid from"
-msgstr "ισχύει από"
-
-msgid "valid until"
-msgstr "ισχύει έως"
 
 msgid "total uses"
 msgstr "συνολικές χρήσεις"

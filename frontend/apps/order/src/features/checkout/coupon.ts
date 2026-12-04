@@ -59,6 +59,7 @@ export function useCheckoutQuote(
   lines: CartLine[],
   couponCode: string,
   usePoints = false,
+  saveStampCards: number[] = [],
 ) {
   const { i18n } = useTranslation()
   const body = {
@@ -66,6 +67,7 @@ export function useCheckoutQuote(
     fulfilment,
     coupon_code: couponCode,
     use_points: usePoints,
+    save_stamp_cards: saveStampCards,
     lines: lines.map((line) => ({
       product_id: line.productId,
       quantity: line.quantity,

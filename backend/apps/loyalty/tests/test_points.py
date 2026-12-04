@@ -273,7 +273,7 @@ def test_the_quote_shows_points_to_earn_and_to_use(auth_client, user, freddo):
 
     assert points == {
         "balance": 240,
-        "balance_value": "12.00",
+        "balance_value": "10.00",  # what can be spent now: 2 full steps of 100
         "min_points_to_redeem": 100,
         "redeem_from_amount": "10.00",
         "redeemable_points": 200,  # 50% of 20.40 = 10.20: 2 full steps of 100 (€5.00)
@@ -401,13 +401,29 @@ def test_admin_pages_open(admin_client, user):
         assert admin_client.get(reverse(f"admin:loyalty_{name}_changelist")).status_code == 200
 
 
+def test_my_points_history_comes_10_per_page(auth_client, user, program):
+    account = give(user, 0)
+    for number in range(12):
+        points_adjust(account=account, points=1, note=f"#{number}", by=user)
+
+    body = auth_client.get(reverse("loyalty:me")).json()
+    first = auth_client.get(reverse("loyalty:history")).json()
+    second = auth_client.get(reverse("loyalty:history"), {"page": 2}).json()
+
+    assert [row["note"] for row in body["history"]] == ["#11", "#10", "#9"]  # latest 3
+    assert (body["history_count"], first["count"]) == (13, 13)
+    assert (len(first["results"]), len(second["results"])) == (10, 3)
+
+
 def test_my_points(auth_client, user, program):
     give(user, 240)
     points_adjust(account=account_for(user), points=10, note="Bonus", by=user)
 
     body = auth_client.get(reverse("loyalty:me")).json()
 
-    assert (body["balance"], body["balance_value"]) == (250, "12.50")
+    assert (body["balance"], body["balance_value"]) == (250, "10.00")  # 2 full steps
+    assert body["points_to_next_reward"] == 50
+    assert body["history_count"] == 2
     assert body["program"]["min_points_to_redeem"] == 100
     assert len(body["member_code"]) == 14  # "K7QM-3XPA-9TRD"
     assert [row["kind"] for row in body["history"]] == ["adjust", "adjust"]

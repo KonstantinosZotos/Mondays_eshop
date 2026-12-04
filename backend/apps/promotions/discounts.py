@@ -47,9 +47,8 @@ def discount_amount(
         case DiscountType.FREE_DELIVERY:
             return delivery_fee
         case DiscountType.FREE_PRODUCT:
-            # The cheapest matching unit ("any coffee"), options included.
-            prices = [item.unit_price for item in items if _matches(rules, item)]
-            return _capped(rules, min(prices, default=ZERO))
+            unit = free_unit(rules, items)
+            return _capped(rules, unit.unit_price) if unit else ZERO
         case DiscountType.PERCENTAGE:
             total = sum((item.total for item in items if _matches(rules, item)), ZERO)
             return _capped(
@@ -59,6 +58,13 @@ def discount_amount(
             total = sum((item.total for item in items if _matches(rules, item)), ZERO)
             return min(rules.value, total)
     raise ValueError(f"Unknown discount type: {rules.discount_type}")
+
+
+def free_unit(rules: CouponRules, items: Sequence[CartItem]) -> CartItem | None:
+    """For free-product coupons: the cheapest matching item ("any coffee"), options included."""
+    return min(
+        (item for item in items if _matches(rules, item)), key=lambda i: i.unit_price, default=None
+    )
 
 
 def _matches(rules: CouponRules, item: CartItem) -> bool:

@@ -450,6 +450,7 @@ erDiagram
         string source "coupon, points, stamp_reward"
         string code "the coupon code"
         bool applies_to_delivery "free delivery: earns no points"
+        bigint product_id FK "the item made free (coupon, stamp card)"
         string description "snapshot: SUMMER10 -10%"
         decimal amount
     }
@@ -584,8 +585,8 @@ erDiagram
     STAMP_CARD_PROGRAM ||--o{ STAMP_CARD : "issued as"
     USER ||--o{ STAMP_CARD : "collects"
     STAMP_CARD ||--o{ STAMP_TRANSACTION : "ledger"
-    STAMP_CARD_PROGRAM }o--o{ PRODUCT : "qualifying products"
-    STAMP_CARD_PROGRAM }o--o{ CATEGORY : "qualifying categories"
+    STAMP_CARD_PROGRAM }o--o{ PRODUCT : "earn stamps / can be the reward"
+    STAMP_CARD_PROGRAM }o--o{ CATEGORY : "earn stamps / can be the reward"
 
     POINTS_PROGRAM {
         bigint id PK
@@ -628,10 +629,10 @@ erDiagram
         string name "translated: Coffee card"
         int stamps_required "e.g. 9 stamps, 10th free"
         int stamps_per_item "usually 1"
-        bigint reward_product_id FK "or any qualifying item"
         decimal reward_max_value "cap, e.g. free coffee up to EUR 4.50"
         datetime valid_from
         datetime valid_until
+        int expire_after_inactive_months "default 12, empty = never"
         bool is_active
     }
     STAMP_CARD {
@@ -639,11 +640,12 @@ erDiagram
         bigint program_id FK
         bigint user_id FK
         int stamps_balance "cached sum of the ledger"
+        datetime last_activity_at "last stamp (expiry)"
     }
     STAMP_TRANSACTION {
         bigint id PK
         bigint card_id FK
-        string kind "earn, redeem, reverse, adjust"
+        string kind "earn, redeem, reverse, expire, adjust"
         int stamps
         bigint order_id FK
     }

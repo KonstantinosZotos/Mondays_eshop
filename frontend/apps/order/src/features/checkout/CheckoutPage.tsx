@@ -31,6 +31,7 @@ import { useCheckoutQuote, useCouponCode } from './coupon'
 import { CouponField } from './CouponField'
 import { discountLabel } from '../loyalty/discountLabel'
 import { PointsBox } from '../loyalty/PointsBox'
+import { StampCardsBox } from '../loyalty/StampCardsBox'
 import { PAYMENT_METHODS, type PaymentMethod } from './payment'
 
 export function CheckoutPage() {
@@ -96,7 +97,15 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const savedAddress = matchSavedAddress(addresses.data, address)
   const coupon = useCouponCode()
   const [usePoints, setUsePoints] = useState(false)
-  const quote = useCheckoutQuote(storeSlug, fulfilment, cart.lines, coupon.code, usePoints)
+  const [savedCards, setSavedCards] = useState<number[]>([]) // full cards kept for later
+  const quote = useCheckoutQuote(
+    storeSlug,
+    fulfilment,
+    cart.lines,
+    coupon.code,
+    usePoints,
+    savedCards,
+  )
   // Sent only once the server has accepted it, so a bad code never blocks the order.
   const couponApplied = quote.data?.discounts.some((d) => d.source === 'coupon') ?? false
 
@@ -156,6 +165,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
             save_address: offerToSave && saveAddress,
             coupon_code: couponApplied ? coupon.code : '',
             use_points: quote.data?.points?.using ?? false,
+            save_stamp_cards: savedCards,
             lines: cart.lines.map((line) => ({
               product_id: line.productId,
               quantity: line.quantity,
@@ -367,7 +377,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                 <Row label={t('cart.subtotal')} value={money(quote.data.subtotal)} />
                 {quote.data.discounts.map((discount) => (
                   <Row
-                    key={discount.source}
+                    key={`${discount.source}-${discount.description}`}
                     label={discountLabel(t, discount)}
                     value={`−${money(discount.amount)}`}
                     highlight
@@ -393,6 +403,16 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
             <div className="mt-4">
               <CouponField quote={quote.data} money={money} />
             </div>
+            {quote.data && quote.data.stamp_cards.length > 0 && (
+              <div className="mt-3">
+                <StampCardsBox
+                  cards={quote.data.stamp_cards}
+                  saved={savedCards}
+                  onSave={setSavedCards}
+                  money={money}
+                />
+              </div>
+            )}
             {quote.data?.points && (
               <div className="mt-3">
                 <PointsBox

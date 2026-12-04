@@ -246,6 +246,15 @@ class OrderDiscount(models.Model):
     applies_to_delivery = models.BooleanField(
         _("on the delivery fee"), default=False, help_text=_("Free delivery, not the items.")
     )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("free item"),
+        help_text=_("The product made free (free-product coupons, stamp card rewards)."),
+    )
 
     class Meta:
         verbose_name = _("discount")

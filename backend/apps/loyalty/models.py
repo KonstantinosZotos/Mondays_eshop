@@ -243,3 +243,150 @@ class PointsTransaction(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} {self.points:+d}"
+
+
+# --- Stamp cards ------------------------------------------------------------------------
+
+
+class StampCardProgram(TimeStampedModel):
+    """A stamp card: "9 coffees, the 10th free". Several can run at the same time."""
+
+    name = models.CharField(
+        _("name"), max_length=100, help_text=_("Shown to customers, e.g. “Coffee card”.")
+    )
+    is_active = models.BooleanField(_("active"), default=False)
+    stamps_required = models.PositiveSmallIntegerField(
+        _("stamps for the reward"),
+        default=9,
+        validators=[MinValueValidator(1)],
+        help_text=_("9 = nine coffees, the tenth free."),
+    )
+    stamps_per_item = models.PositiveSmallIntegerField(
+        _("stamps per item"), default=1, validators=[MinValueValidator(1)]
+    )
+    earn_products = models.ManyToManyField(
+        Product,
+        blank=True,
+        related_name="+",
+        verbose_name=_("products that earn stamps"),
+    )
+    earn_categories = models.ManyToManyField(
+        Category,
+        blank=True,
+        related_name="+",
+        verbose_name=_("categories that earn stamps"),
+    )
+    reward_products = models.ManyToManyField(
+        Product,
+        blank=True,
+        related_name="+",
+        verbose_name=_("products that can be the reward"),
+    )
+    reward_categories = models.ManyToManyField(
+        Category,
+        blank=True,
+        related_name="+",
+        verbose_name=_("categories that can be the reward"),
+        help_text=_("The cheapest of these in the cart becomes free, with its options."),
+    )
+    reward_max_value = models.DecimalField(
+        _("maximum reward"),
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text=_("Optional cap in euros, e.g. a free coffee up to €4.50."),
+    )
+    valid_from = models.DateTimeField(_("valid from"), null=True, blank=True)
+    valid_until = models.DateTimeField(_("valid until"), null=True, blank=True)
+    expire_after_inactive_months = models.PositiveSmallIntegerField(
+        _("expire after months without stamps"),
+        null=True,
+        blank=True,
+        default=12,
+        help_text=_("A card's stamps expire if it gets no stamp for this long. Empty = never."),
+    )
+
+    class Meta:
+        verbose_name = _("stamp card")
+        verbose_name_plural = _("stamp cards")
+        ordering = ["id"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class StampCard(TimeStampedModel):
+    """One customer's card of one program."""
+
+    program = models.ForeignKey(
+        StampCardProgram, on_delete=models.CASCADE, related_name="cards", verbose_name=_("card")
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="stamp_cards",
+        verbose_name=_("customer"),
+    )
+    stamps_balance = models.IntegerField(_("stamps"), default=0)
+    last_activity_at = models.DateTimeField(
+        _("last stamp"), null=True, blank=True, help_text=_("Used for expiry.")
+    )
+
+    class Meta:
+        verbose_name = _("customer's stamp card")
+        verbose_name_plural = _("customers' stamp cards")
+        constraints = [
+            models.UniqueConstraint(fields=["program", "user"], name="loyalty_one_card_per_program")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} · {self.program} · {self.stamps_balance}"
+
+
+class StampTransaction(models.Model):
+    class Kind(models.TextChoices):
+        EARN = "earn", _("Earned")
+        REDEEM = "redeem", _("Reward")
+        REVERSE = "reverse", _("Given back")
+        EXPIRE = "expire", _("Expired")
+        ADJUST = "adjust", _("Correction")
+
+    card = models.ForeignKey(
+        StampCard, on_delete=models.CASCADE, related_name="transactions", verbose_name=_("card")
+    )
+    kind = models.CharField(_("type"), max_length=10, choices=Kind.choices)
+    stamps = models.IntegerField(_("stamps"), help_text=_("+ added, - taken."))
+    order = models.ForeignKey(
+        "orders.Order",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="stamp_transactions",
+        verbose_name=_("order"),
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("by"),
+    )
+    note = models.CharField(_("note"), max_length=255, blank=True)
+    created_at = models.DateTimeField(_("time"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("stamp transaction")
+        verbose_name_plural = _("stamp history")
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["card", "order", "kind"],
+                condition=Q(kind__in=["earn", "redeem", "reverse"]),
+                name="loyalty_stamps_once_per_order",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} {self.stamps:+d}"

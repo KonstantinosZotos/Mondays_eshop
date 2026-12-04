@@ -64,6 +64,28 @@ def points_value(program: PointsProgram, points: int) -> Decimal:
     )
 
 
+def usable_value(program: PointsProgram, balance: int) -> Decimal:
+    """
+    What the balance is worth when spent: in full steps only whole steps count
+    (40 points at "70 = €2.00" are worth €0 until they reach 70). €0 while
+    points are only collected.
+    """
+    if not program.can_redeem or balance < program.effective_min_points:
+        return Decimal("0.00")
+    if program.redeem_in_steps:
+        balance -= balance % program.reward_points
+    return points_value(program, balance)
+
+
+def points_to_next_reward(program: PointsProgram, balance: int) -> int | None:
+    """How many more points until the next reward ("30 more for €2.00"); None if not in steps."""
+    if not program.can_redeem or not program.redeem_in_steps:
+        return None
+    if balance < program.effective_min_points:
+        return program.effective_min_points - balance
+    return program.reward_points - balance % program.reward_points
+
+
 def redeem_from_amount(program: PointsProgram) -> Decimal | None:
     """
     The smallest items total points can be used on: the minimum must fit within

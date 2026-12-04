@@ -242,6 +242,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyPoints'
           description: ''
+  /api/v1/loyalty/me/history/:
+    get:
+      operationId: v1_loyalty_me_history_list
+      description: The customer's whole points history, newest first, 10 per page.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPointsTransactionList'
+          description: ''
   /api/v1/orders/:
     post:
       operationId: v1_orders_create
@@ -1113,6 +1136,13 @@ components:
           type: boolean
           default: false
           description: 'Logged-in customers: pay part with points.'
+        save_stamp_cards:
+          type: array
+          items:
+            type: integer
+          description: Full stamp cards (program ids) to keep for later instead of
+            using now.
+          maxItems: 20
       required:
       - customer
       - fulfilment
@@ -1183,6 +1213,11 @@ components:
           - $ref: '#/components/schemas/PointsInfo'
           nullable: true
           description: null when no program is active.
+        stamp_cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/StampCardInfo'
+          description: Running stamp cards.
         problems:
           type: array
           items:
@@ -1201,6 +1236,7 @@ components:
       - min_order_for_delivery
       - points
       - problems
+      - stamp_cards
       - subtotal
       - total
     CheckoutQuoteInputRequest:
@@ -1226,6 +1262,13 @@ components:
           type: boolean
           default: false
           description: 'Logged-in customers: pay part with points.'
+        save_stamp_cards:
+          type: array
+          items:
+            type: integer
+          description: Full stamp cards (program ids) to keep for later instead of
+            using now.
+          maxItems: 20
         email:
           description: 'Guests: lets per-customer coupon limits be checked before
             checkout.'
@@ -1602,6 +1645,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: What the balance can be spent as now.
         member_code:
           type: string
           description: Shown as a QR code (in-store use, later).
@@ -1610,18 +1654,66 @@ components:
           format: date-time
           nullable: true
           description: When the balance expires without a new order.
+        points_to_next_reward:
+          type: integer
+          nullable: true
+          description: '"30 more for €2.00" (null when points aren''t used in steps).'
         history:
           type: array
           items:
             $ref: '#/components/schemas/PointsTransaction'
-          description: The latest 20 changes.
+          description: The latest 3 changes.
+        history_count:
+          type: integer
+          description: All changes (see me/history/).
+        stamp_cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyStampCard'
+          description: Running stamp cards.
       required:
       - balance
       - balance_value
       - expires_on
       - history
+      - history_count
       - member_code
+      - points_to_next_reward
       - program
+      - stamp_cards
+    MyStampCard:
+      type: object
+      properties:
+        program_id:
+          type: integer
+        name:
+          type: string
+        stamps:
+          type: integer
+        stamps_required:
+          type: integer
+        rewards:
+          type: array
+          items:
+            type: string
+          description: What can be free, e.g. ["Καφέδες"].
+        valid_until:
+          type: string
+          format: date-time
+          nullable: true
+        expires_on:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the stamps expire without a new one.
+      required:
+      - expires_on
+      - name
+      - program_id
+      - rewards
+      - stamps
+      - stamps_required
+      - valid_until
     NestedModifierChoiceInputRequest:
       type: object
       properties:
@@ -1784,6 +1876,10 @@ components:
           type: integer
           readOnly: true
           description: Points the order added (after it was completed), 0 if none.
+        stamps_earned:
+          type: integer
+          readOnly: true
+          description: Stamps the order added (after it was completed), 0 if none.
       required:
       - accept_by
       - accepted_at
@@ -1809,6 +1905,7 @@ components:
       - points_earned
       - public_id
       - rejection_reason
+      - stamps_earned
       - status
       - store
       - subtotal
@@ -2102,6 +2199,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderSummary'
+    PaginatedPointsTransactionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsTransaction'
     PatchedAddressInputRequest:
       type: object
       properties:
@@ -2688,6 +2808,20 @@ components:
       - quantity
       - total
       - unit_price
+    RewardEnum:
+      enum:
+      - none
+      - applied
+      - saved
+      - no_item
+      - blocked
+      type: string
+      description: |-
+        * `none` - none
+        * `applied` - applied
+        * `saved` - saved
+        * `no_item` - no_item
+        * `blocked` - blocked
     SourceEnum:
       enum:
       - coupon
@@ -2698,6 +2832,41 @@ components:
         * `coupon` - Coupon
         * `points` - Points
         * `stamp_reward` - Stamp card reward
+    StampCardInfo:
+      type: object
+      properties:
+        program_id:
+          type: integer
+        name:
+          type: string
+        stamps:
+          type: integer
+          nullable: true
+          description: null for guests.
+        stamps_required:
+          type: integer
+        will_earn:
+          type: integer
+          description: Stamps added when the order is completed.
+        reward:
+          $ref: '#/components/schemas/RewardEnum'
+        reward_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        reward_product:
+          type: string
+          description: The item a full card makes free.
+      required:
+      - name
+      - program_id
+      - reward
+      - reward_amount
+      - reward_product
+      - stamps
+      - stamps_required
+      - will_earn
     Stock:
       type: object
       properties:

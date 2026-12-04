@@ -75,6 +75,7 @@ class OrderCreateView(APIView):
                     save_address=values["save_address"],
                     coupon_code=values["coupon_code"],
                     use_points=values["use_points"],
+                    save_stamp_cards=tuple(values["save_stamp_cards"]),
                     language=get_language() or "el",  # emails in the customer's language
                     user=user,
                 )
@@ -116,6 +117,7 @@ class CheckoutQuoteView(APIView):
             lines=to_cart_lines(values["lines"]),
             coupon_code=values["coupon_code"],
             use_points=values["use_points"],
+            save_stamp_cards=values["save_stamp_cards"],
             user=request.user if request.user.is_authenticated else None,
             email=values["email"],
         )

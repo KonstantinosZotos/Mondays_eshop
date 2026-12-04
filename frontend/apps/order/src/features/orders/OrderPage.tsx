@@ -45,6 +45,11 @@ function OrderDetails({ order }: { order: Order }) {
             {t('points.earned', { count: order.points_earned })}
           </p>
         )}
+        {order.stamps_earned > 0 && (
+          <p className="mt-3 rounded-2xl bg-brand-50 p-3 font-semibold text-brand-800">
+            {t('stamps.earned', { count: order.stamps_earned })}
+          </p>
+        )}
       </section>
 
       <Timeline order={order} />
@@ -116,7 +121,10 @@ function OrderDetails({ order }: { order: Order }) {
             <span>{money(order.subtotal)}</span>
           </div>
           {order.discounts.map((discount) => (
-            <div key={discount.source} className="flex justify-between text-brand-700">
+            <div
+              key={`${discount.source}-${discount.description}`}
+              className="flex justify-between text-brand-700"
+            >
               <span>{discountLabel(t, discount)}</span>
               <span>−{money(discount.amount)}</span>
             </div>

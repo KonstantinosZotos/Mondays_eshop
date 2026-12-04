@@ -281,6 +281,31 @@
     },
     "fromAmount": "Points can be used on orders from {{amount}}.",
     "perItem_one": "{{name}}: {{count}} point each",
-    "perItem_other": "{{name}}: {{count}} points each"
+    "perItem_other": "{{name}}: {{count}} points each",
+    "toNext_one": "{{count}} more point for {{amount}}",
+    "toNext_other": "{{count}} more points for {{amount}}",
+    "showAll": "All history ({{count}})",
+    "showLatest": "Only the latest"
+  },
+  "stamps": {
+    "title": "My stamp cards",
+    "progress": "{{stamps}} of {{required}} stamps",
+    "left_one": "{{count}} more for free: {{rewards}}",
+    "left_other": "{{count}} more for free: {{rewards}}",
+    "full": "Your card is full! Free with your next order: {{rewards}}",
+    "expiresOn": "Stamps expire if you get no new one by {{date}}.",
+    "applied": "Free {{product}} from your card",
+    "notNow": "Not now, keep it",
+    "saved": "Your reward is waiting: a free {{product}}",
+    "useNow": "Use it now",
+    "noItem": "Your card is full! Add an item from the card to your cart to get it free.",
+    "blocked": "The card's reward can't be combined with this coupon. We'll keep it for next time.",
+    "willEarn_one": "+{{count}} stamp with this order",
+    "willEarn_other": "+{{count}} stamps with this order",
+    "loginToCollect_one": "Log in to get {{count}} stamp on the “{{name}}”.",
+    "loginToCollect_other": "Log in to get {{count}} stamps on the “{{name}}”.",
+    "earned_one": "+{{count}} stamp on your card!",
+    "earned_other": "+{{count}} stamps on your card!",
+    "progressWithUpcoming": "{{stamps}} of {{required}} stamps, +{{upcoming}} with this order"
   }
 }

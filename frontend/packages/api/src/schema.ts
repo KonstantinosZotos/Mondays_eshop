@@ -131,6 +131,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/loyalty/me/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer's whole points history, newest first, 10 per page. */
+        get: operations["v1_loyalty_me_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -605,6 +622,8 @@ export interface components {
              * @default false
              */
             use_points?: boolean;
+            /** @description Full stamp cards (program ids) to keep for later instead of using now. */
+            save_stamp_cards?: number[];
         };
         CheckoutLineError: {
             /** @description Position of the line in the request. */
@@ -636,6 +655,8 @@ export interface components {
             coupon_error: components["schemas"]["CouponError"] | null;
             /** @description null when no program is active. */
             points: components["schemas"]["PointsInfo"] | null;
+            /** @description Running stamp cards. */
+            stamp_cards: components["schemas"]["StampCardInfo"][];
             problems: components["schemas"]["ProblemsEnum"][];
             can_checkout: boolean;
         };
@@ -651,6 +672,8 @@ export interface components {
              * @default false
              */
             use_points?: boolean;
+            /** @description Full stamp cards (program ids) to keep for later instead of using now. */
+            save_stamp_cards?: number[];
             /** @description Guests: lets per-customer coupon limits be checked before checkout. */
             email?: string;
         };
@@ -806,7 +829,10 @@ export interface components {
             /** @description null when no program is active. */
             program: components["schemas"]["Program"] | null;
             balance: number;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description What the balance can be spent as now.
+             */
             balance_value: string;
             /** @description Shown as a QR code (in-store use, later). */
             member_code: string;
@@ -815,8 +841,29 @@ export interface components {
              * @description When the balance expires without a new order.
              */
             expires_on: string | null;
-            /** @description The latest 20 changes. */
+            /** @description "30 more for €2.00" (null when points aren't used in steps). */
+            points_to_next_reward: number | null;
+            /** @description The latest 3 changes. */
             history: components["schemas"]["PointsTransaction"][];
+            /** @description All changes (see me/history/). */
+            history_count: number;
+            /** @description Running stamp cards. */
+            stamp_cards: components["schemas"]["MyStampCard"][];
+        };
+        MyStampCard: {
+            program_id: number;
+            name: string;
+            stamps: number;
+            stamps_required: number;
+            /** @description What can be free, e.g. ["Καφέδες"]. */
+            rewards: string[];
+            /** Format: date-time */
+            valid_until: string | null;
+            /**
+             * Format: date-time
+             * @description When the stamps expire without a new one.
+             */
+            expires_on: string | null;
         };
         NestedModifierChoiceInputRequest: {
             modifier_id: number;
@@ -897,6 +944,8 @@ export interface components {
             readonly can_cancel: boolean;
             /** @description Points the order added (after it was completed), 0 if none. */
             readonly points_earned: number;
+            /** @description Stamps the order added (after it was completed), 0 if none. */
+            readonly stamps_earned: number;
         };
         OrderActionInputRequest: {
             /** @description accept, estimate */
@@ -1033,6 +1082,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["OrderSummary"][];
+        };
+        PaginatedPointsTransactionList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PointsTransaction"][];
         };
         PatchedAddressInputRequest: {
             label?: string;
@@ -1322,12 +1386,35 @@ export interface components {
             error_message: string | null;
         };
         /**
+         * @description * `none` - none
+         *     * `applied` - applied
+         *     * `saved` - saved
+         *     * `no_item` - no_item
+         *     * `blocked` - blocked
+         * @enum {string}
+         */
+        RewardEnum: "none" | "applied" | "saved" | "no_item" | "blocked";
+        /**
          * @description * `coupon` - Coupon
          *     * `points` - Points
          *     * `stamp_reward` - Stamp card reward
          * @enum {string}
          */
         SourceEnum: "coupon" | "points" | "stamp_reward";
+        StampCardInfo: {
+            program_id: number;
+            name: string;
+            /** @description null for guests. */
+            stamps: number | null;
+            stamps_required: number;
+            /** @description Stamps added when the order is completed. */
+            will_earn: number;
+            reward: components["schemas"]["RewardEnum"];
+            /** Format: decimal */
+            reward_amount: string | null;
+            /** @description The item a full card makes free. */
+            reward_product: string;
+        };
         Stock: {
             products: components["schemas"]["StockSection"][];
             modifiers: components["schemas"]["StockSection"][];
@@ -1676,6 +1763,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyPoints"];
+                };
+            };
+        };
+    };
+    v1_loyalty_me_history_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPointsTransactionList"];
                 };
             };
         };

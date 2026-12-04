@@ -17,7 +17,11 @@ def _with_details():
     """Orders with their store, items and options, in a fixed number of queries."""
     items = OrderItem.objects.prefetch_related("modifiers")
     return Order.objects.select_related("store").prefetch_related(
-        Prefetch("items", queryset=items), "events", "discounts", "points_transactions"
+        Prefetch("items", queryset=items),
+        "events",
+        "discounts",
+        "points_transactions",
+        "stamp_transactions",
     )
 
 

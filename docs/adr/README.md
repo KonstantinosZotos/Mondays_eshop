@@ -20,5 +20,6 @@ the code looks the way it does, long after the decision was made.
 | [0012](0012-order-follow-up.md) | Auto-complete, order history, order again, louder alarm | Accepted |
 | [0013](0013-coupons.md) | Coupons | Accepted |
 | [0014](0014-loyalty-points.md) | Loyalty points | Accepted |
+| [0015](0015-stamp-cards.md) | Stamp cards | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

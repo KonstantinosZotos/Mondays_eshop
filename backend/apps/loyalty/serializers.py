@@ -44,12 +44,33 @@ class PointsTransactionSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class MyStampCardSerializer(serializers.Serializer):
+    program_id = serializers.IntegerField()
+    name = serializers.CharField()
+    stamps = serializers.IntegerField()
+    stamps_required = serializers.IntegerField()
+    rewards = serializers.ListField(
+        child=serializers.CharField(), help_text='What can be free, e.g. ["Καφέδες"].'
+    )
+    valid_until = serializers.DateTimeField(allow_null=True)
+    expires_on = serializers.DateTimeField(
+        allow_null=True, help_text="When the stamps expire without a new one."
+    )
+
+
 class MyPointsSerializer(serializers.Serializer):
     program = ProgramSerializer(allow_null=True, help_text="null when no program is active.")
     balance = serializers.IntegerField()
-    balance_value = serializers.DecimalField(max_digits=8, decimal_places=2)
+    balance_value = serializers.DecimalField(
+        max_digits=8, decimal_places=2, help_text="What the balance can be spent as now."
+    )
     member_code = serializers.CharField(help_text="Shown as a QR code (in-store use, later).")
     expires_on = serializers.DateTimeField(
         allow_null=True, help_text="When the balance expires without a new order."
     )
-    history = PointsTransactionSerializer(many=True, help_text="The latest 20 changes.")
+    points_to_next_reward = serializers.IntegerField(
+        allow_null=True, help_text='"30 more for €2.00" (null when points aren\'t used in steps).'
+    )
+    history = PointsTransactionSerializer(many=True, help_text="The latest 3 changes.")
+    history_count = serializers.IntegerField(help_text="All changes (see me/history/).")
+    stamp_cards = MyStampCardSerializer(many=True, help_text="Running stamp cards.")

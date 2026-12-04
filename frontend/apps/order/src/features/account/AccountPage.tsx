@@ -9,6 +9,7 @@ import { api } from '../../lib/api'
 import type { FieldError } from '../../lib/auth'
 import { errorFor, fieldErrors } from '@mondays/web'
 import { PointsSection } from '../loyalty/PointsSection'
+import { StampCardsSection } from '../loyalty/StampCardsSection'
 import { MyOrders } from '../orders/MyOrders'
 import { AddressForm } from './AddressForm'
 import { RequireLogin } from './RequireLogin'
@@ -45,6 +46,7 @@ function AccountSections() {
         </button>
       </div>
       <PointsSection Section={Section} />
+      <StampCardsSection Section={Section} />
       <Section title={t('myOrders.title')}>
         <MyOrders />
       </Section>

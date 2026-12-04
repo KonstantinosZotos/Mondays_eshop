@@ -2,10 +2,16 @@
 
 from modeltranslation.translator import TranslationOptions, register
 
-from .models import PointsRule
+from .models import PointsRule, StampCardProgram
 
 
 @register(PointsRule)
 class PointsRuleTranslationOptions(TranslationOptions):
+    fields = ["name"]
+    required_languages = ["el"]
+
+
+@register(StampCardProgram)
+class StampCardProgramTranslationOptions(TranslationOptions):
     fields = ["name"]
     required_languages = ["el"]

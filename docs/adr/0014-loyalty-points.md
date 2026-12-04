@@ -73,7 +73,13 @@ account, adds the ledger row and updates the cached balance in the same
 transaction. A unique constraint on (order, kind) means an order earns, uses
 and gives back at most once, even if a signal runs twice.
 
-**Expiry** is a daily job (`manage.py expire_points`). It expires the whole
+**What the balance is worth** is shown as what it can be spent as now: in
+full steps, 40 points at "70 = €2.00" are worth €0, with "30 more for
+€2.00" instead of a misleading €1.14. The account page shows the latest 3
+history lines, and the full history comes 10 per page
+(`GET /api/v1/loyalty/me/history/`).
+
+**Expiry** is a daily job (`manage.py expire_points`, now `expire_loyalty`, ADR 0015). It expires the whole
 balance of customers with no completed order for N calendar months, so the
 rule is easy to explain: "order at least once a year".
 
@@ -91,6 +97,6 @@ rule is easy to explain: "order at least once a year".
 ## Consequences
 
 - Nothing is visible to customers until HQ switches the program on in admin.
-- `expire_points` must be scheduled daily in production (step 12).
+- `expire_loyalty` (ADR 0015) must be scheduled daily in production (step 12).
 - A wallet card (9d) and in-store earning through xqpos (step 10) can reuse
   the member code and the ledger as they are.

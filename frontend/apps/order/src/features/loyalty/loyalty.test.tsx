@@ -37,6 +37,7 @@ const myPoints: MyPoints = {
   balance: 240,
   balance_value: '12.00',
   member_code: 'K7QM-3XPA-9TRD',
+  points_to_next_reward: 60,
   expires_on: '2027-12-01T10:00:00Z',
   history: [
     {
@@ -56,6 +57,8 @@ const myPoints: MyPoints = {
       created_at: '2026-11-30T10:00:00Z',
     },
   ],
+  history_count: 2,
+  stamp_cards: [],
 }
 
 const pointsInfo: PointsInfo = {
@@ -177,6 +180,39 @@ describe('points', () => {
     expect(section).not.toHaveTextContent('100 points =')
   })
 
+  it('shows the latest 3 changes, and all of them on request', async () => {
+    const user = userEvent.setup()
+    const row = (note: string) => ({
+      kind: 'adjust' as const,
+      points: 1,
+      order_number: null,
+      order_public_id: null,
+      note,
+      created_at: '2026-12-01T10:00:00Z',
+    })
+    fakeApi({
+      points: { ...myPoints, history: [row('C'), row('B'), row('A')], history_count: 12 },
+    })
+    server.use(
+      http.get('*/api/v1/loyalty/me/history/', ({ request }) => {
+        const page = new URL(request.url).searchParams.get('page')
+        const notes =
+          page === '2' ? ['2-1', '2-2'] : ['C', 'B', 'A', 'x', 'x', 'x', 'x', 'x', 'x', 'x']
+        return HttpResponse.json({ count: 12, next: null, previous: null, results: notes.map(row) })
+      }),
+    )
+    renderApp('/account')
+
+    const section = await screen.findByRole('region', { name: 'My points' })
+    expect(within(section).getAllByRole('listitem')).toHaveLength(3)
+    expect(section).toHaveTextContent('60 more points for €5.00')
+
+    await user.click(within(section).getByRole('button', { name: 'All history (12)' }))
+    await waitFor(() => expect(within(section).getAllByRole('listitem')).toHaveLength(10))
+    await user.click(within(section).getByRole('button', { name: /Older/ }))
+    await waitFor(() => expect(section).toHaveTextContent('2-2'))
+  })
+
   it('hides points when no program is active', async () => {
     fakeApi({ points: { ...myPoints, program: null } })
     renderApp('/account')
@@ -242,5 +278,136 @@ describe('points', () => {
     renderApp(`/order/${placedOrder.public_id}`)
 
     expect(await screen.findByText('You earned 60 points with this order!')).toBeInTheDocument()
+  })
+})
+
+describe('stamp cards', () => {
+  const card = {
+    program_id: 1,
+    name: 'Coffee card',
+    stamps: 3,
+    stamps_required: 3,
+    will_earn: 5,
+    reward: 'applied' as const,
+    reward_amount: '3.40',
+    reward_product: 'Freddo Espresso',
+  }
+
+  function fakeQuote() {
+    const saved: number[][] = []
+    server.use(
+      http.post('*/api/v1/orders/quote/', async ({ request }) => {
+        const { save_stamp_cards } = (await request.json()) as { save_stamp_cards: number[] }
+        saved.push(save_stamp_cards)
+        const keep = save_stamp_cards.includes(1)
+        return HttpResponse.json(
+          checkoutQuoteFor([{ total: '20.40' }], {
+            subtotal: '20.40',
+            total: keep ? '20.40' : '17.00',
+            discount_total: keep ? '0.00' : '3.40',
+            discounts: keep
+              ? []
+              : [
+                  {
+                    source: 'stamp_reward',
+                    code: '',
+                    description: 'Coffee card: Freddo Espresso',
+                    amount: '3.40',
+                  },
+                ],
+            stamp_cards: [keep ? { ...card, reward: 'saved', will_earn: 6 } : card],
+          }),
+        )
+      }),
+    )
+    return saved
+  }
+
+  it('applies a full card automatically, and keeps it for later on request', async () => {
+    const user = userEvent.setup()
+    const { orders } = fakeApi()
+    const saved = fakeQuote()
+    renderApp('/syntagma/checkout')
+
+    const box = await screen.findByRole('region', { name: 'Coffee card' })
+    expect(box).toHaveTextContent('🎁 Free Freddo Espresso from your card (−€3.40)')
+    expect(box).toHaveTextContent('+5 stamps with this order')
+    // The reward resets the card: 0 left over, and this order adds 3 of its 5 to the next card
+    expect(
+      within(box).getByRole('img', { name: '0 of 3 stamps, +3 with this order' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+      'Coffee card: Freddo Espresso−€3.40',
+    )
+
+    await user.click(within(box).getByRole('button', { name: 'Not now, keep it' }))
+    expect(
+      await within(box).findByText('Your reward is waiting: a free Freddo Espresso'),
+    ).toBeVisible()
+    expect(saved.at(-1)).toEqual([1])
+
+    await user.click(screen.getByRole('button', { name: 'Place order · €20.40' }))
+    await waitFor(() => expect(orders).toHaveLength(1))
+    expect(orders[0]).toMatchObject({ save_stamp_cards: [1] })
+  })
+
+  it('colours the stamps this order adds', async () => {
+    fakeApi()
+    server.use(
+      http.post('*/api/v1/orders/quote/', () =>
+        HttpResponse.json(
+          checkoutQuoteFor([{ total: '3.40' }], {
+            stamp_cards: [{ ...card, stamps: 1, stamps_required: 6, will_earn: 1, reward: 'none' }],
+          }),
+        ),
+      ),
+    )
+    renderApp('/syntagma/checkout')
+
+    const dots = await screen.findByRole('img', { name: '1 of 6 stamps, +1 with this order' })
+    const circles = Array.from(dots.children)
+    expect(circles.map((c) => c.className.match(/bg-(cocoa-500|brand-500|white)/)?.[1])).toEqual([
+      'cocoa-500',
+      'brand-500',
+      'white',
+      'white',
+      'white',
+      'white',
+    ])
+  })
+
+  it('shows my stamp cards on the account page', async () => {
+    fakeApi({
+      points: {
+        ...myPoints,
+        stamp_cards: [
+          {
+            program_id: 1,
+            name: 'Coffee card',
+            stamps: 2,
+            stamps_required: 3,
+            rewards: ['Coffee'],
+            valid_until: null,
+            expires_on: '2027-12-01T10:00:00Z',
+          },
+        ],
+      },
+    })
+    renderApp('/account')
+
+    const section = await screen.findByRole('region', { name: 'My stamp cards' })
+    expect(within(section).getByRole('img', { name: '2 of 3 stamps' })).toBeInTheDocument()
+    expect(section).toHaveTextContent('1 more for free: Coffee')
+  })
+
+  it("shows the stamps an order added on the order's page", async () => {
+    server.use(
+      http.get('*/api/v1/orders/:id/', () =>
+        HttpResponse.json({ ...placedOrder, status: 'completed', stamps_earned: 3 }),
+      ),
+    )
+    renderApp(`/order/${placedOrder.public_id}`)
+
+    expect(await screen.findByText('+3 stamps on your card!')).toBeInTheDocument()
   })
 })

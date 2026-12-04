@@ -1,10 +1,11 @@
-"""Points follow the order: earned when completed, given back when it fails."""
+"""Points and stamps follow the order: earned when completed, given back when it fails."""
 
 from django.dispatch import receiver
 
 from apps.orders.signals import order_status_changed
 
 from .services import points_earn_for_order, points_reverse_for_order
+from .stamp_services import stamps_earn_for_order, stamps_reverse_for_order
 
 FAILED = ("rejected", "not_responded", "cancelled")
 
@@ -13,5 +14,7 @@ FAILED = ("rejected", "not_responded", "cancelled")
 def follow_order(sender, order, to_status: str, **kwargs) -> None:
     if to_status == "completed":
         points_earn_for_order(order=order)
+        stamps_earn_for_order(order=order)
     elif to_status in FAILED:
         points_reverse_for_order(order=order)
+        stamps_reverse_for_order(order=order)

@@ -98,9 +98,16 @@ export function OrderCard({ order, now, defaultMinutes, busy, onAction, onPrint 
           {T.payment[order.payment_method]} ·{' '}
           <span className="font-semibold">{money(order.total)}</span>
           {order.discounts.map((discount) => (
-            <span key={discount.source} className="block text-brand-700">
-              {discount.source === 'coupon' ? T.coupon(discount.code) : T.points} −
-              {money(discount.amount)}
+            <span
+              key={`${discount.source}-${discount.description}`}
+              className="block text-brand-700"
+            >
+              {discount.source === 'coupon'
+                ? T.coupon(discount.code)
+                : discount.source === 'points'
+                  ? T.points
+                  : discount.description}{' '}
+              −{money(discount.amount)}
             </span>
           ))}
         </p>
