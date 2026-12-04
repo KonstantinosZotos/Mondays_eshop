@@ -149,6 +149,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stores/{slug}/cart/quote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description The server's price for a cart: each line priced from the store's menu (or
+         *     flagged if it can't be ordered), plus the delivery fee and minimum-order
+         *     check. The ordering app shows these totals; prices sent by clients are
+         *     never used.
+         */
+        post: operations["v1_stores_cart_quote_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stores/{slug}/menu/": {
         parameters: {
             query?: never;
@@ -244,6 +266,34 @@ export interface components {
             /** Default address */
             readonly is_default: boolean;
         };
+        CartLineInputRequest: {
+            product_id: number;
+            quantity: number;
+            choices?: components["schemas"]["ModifierChoiceInputRequest"][];
+        };
+        CartQuote: {
+            currency: string;
+            lines: components["schemas"]["QuotedLine"][];
+            /** Format: decimal */
+            subtotal: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            min_order_for_delivery: string;
+            /**
+             * Format: decimal
+             * @description How much more to add for delivery.
+             */
+            amount_to_minimum: string;
+            problems: components["schemas"]["ProblemsEnum"][];
+            can_checkout: boolean;
+        };
+        CartQuoteInputRequest: {
+            fulfilment: components["schemas"]["FulfilmentEnum"];
+            lines: components["schemas"]["CartLineInputRequest"][];
+        };
         DeleteAccountInputRequest: {
             /** @description Current password, to confirm. */
             password: string;
@@ -252,6 +302,12 @@ export interface components {
             delivers: boolean;
             store: components["schemas"]["StoreWithDistance"] | null;
         };
+        /**
+         * @description * `delivery` - Delivery
+         *     * `pickup` - Pickup
+         * @enum {string}
+         */
+        FulfilmentEnum: "delivery" | "pickup";
         HealthCheck: {
             status: components["schemas"]["HealthStateEnum"];
             database: components["schemas"]["HealthStateEnum"];
@@ -329,6 +385,18 @@ export interface components {
             is_available: boolean;
             modifier_groups: components["schemas"]["MenuGroup"][];
         };
+        ModifierChoiceInputRequest: {
+            modifier_id: number;
+            /** @description Choices in the groups this modifier opens. */
+            children?: components["schemas"]["NestedModifierChoiceInputRequest"][];
+        };
+        NestedModifierChoiceInputRequest: {
+            modifier_id: number;
+            /** @description Always empty: nesting is one level deep. */
+            children?: {
+                [key: string]: unknown;
+            }[];
+        };
         OpeningHours: {
             readonly weekday: components["schemas"]["WeekdayEnum"];
             /** Format: time */
@@ -375,6 +443,15 @@ export interface components {
          * @enum {string}
          */
         PreferredLanguageEnum: "el" | "en";
+        /**
+         * @description * `empty` - The cart is empty.
+         *     * `unavailable_items` - Some items can't be ordered.
+         *     * `store_not_open` - The store isn't taking orders right now.
+         *     * `fulfilment_unavailable` - The store doesn't offer this option.
+         *     * `below_minimum` - The minimum order for delivery isn't reached.
+         * @enum {string}
+         */
+        ProblemsEnum: "empty" | "unavailable_items" | "store_not_open" | "fulfilment_unavailable" | "below_minimum";
         Profile: {
             /**
              * Email address
@@ -398,6 +475,20 @@ export interface components {
             marketing_opt_in?: boolean;
             /** Format: date-time */
             readonly date_joined: string;
+        };
+        QuotedLine: {
+            /** @description Position of the line in the request. */
+            index: number;
+            product_id: number;
+            quantity: number;
+            readonly name: string | null;
+            /** Format: decimal */
+            readonly unit_price: string | null;
+            /** Format: decimal */
+            readonly total: string | null;
+            /** @description Set when the line can't be ordered, e.g. product_unavailable. */
+            error_code: string | null;
+            error_message: string | null;
         };
         /**
          * @description A store as the ordering app sees it, including whether it can take orders
@@ -742,6 +833,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Store"];
+                };
+            };
+        };
+    };
+    v1_stores_cart_quote_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartQuoteInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CartQuoteInputRequest"];
+                "multipart/form-data": components["schemas"]["CartQuoteInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartQuote"];
                 };
             };
         };

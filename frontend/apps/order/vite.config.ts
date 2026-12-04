@@ -14,6 +14,15 @@ export default defineConfig({
       '/media': 'http://localhost:8000',
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries go in their own file: it rarely changes, so returning
+        // visitors keep it cached when only our code is updated.
+        advancedChunks: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+      },
+    },
+  },
   test: {
     environment: 'jsdom', // a simulated browser, so components can render in tests
     setupFiles: ['./src/test/setup.ts'],

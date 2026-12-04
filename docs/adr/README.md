@@ -12,5 +12,6 @@ the code looks the way it does, long after the decision was made.
 | [0004](0004-geography-and-store-selection.md) | Geography and store selection | Accepted |
 | [0005](0005-catalogue-pricing.md) | Catalogue-based pricing, calculated on the server | Accepted |
 | [0006](0006-ordering-app-frontend.md) | Ordering app frontend architecture | Accepted |
+| [0007](0007-store-selection-and-cart.md) | Store selection, address search and the cart | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

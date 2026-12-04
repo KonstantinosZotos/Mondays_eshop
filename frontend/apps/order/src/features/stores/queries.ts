@@ -25,3 +25,40 @@ export function useStore(slug: string) {
     refetchInterval: 60_000, // keep "open/closed" current while the page is open
   })
 }
+
+interface Location {
+  latitude: number
+  longitude: number
+}
+
+/** Which store delivers to this location, if any. */
+export function useDeliveryCheck(location: Location | null) {
+  const { i18n } = useTranslation()
+  return useQuery({
+    queryKey: ['delivery-check', location, i18n.language],
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET('/api/v1/stores/delivery-check/', {
+          params: { query: { lat: location!.latitude, lng: location!.longitude } },
+          signal,
+        }),
+      ),
+    enabled: location !== null,
+  })
+}
+
+/** Pickup stores, closest to the location first. */
+export function useNearbyStores(location: Location | null) {
+  const { i18n } = useTranslation()
+  return useQuery({
+    queryKey: ['stores-nearby', location, i18n.language],
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET('/api/v1/stores/nearby/', {
+          params: { query: { lat: location!.latitude, lng: location!.longitude } },
+          signal,
+        }),
+      ),
+    enabled: location !== null,
+  })
+}

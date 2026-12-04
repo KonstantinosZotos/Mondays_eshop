@@ -8,6 +8,9 @@ tree is at most two levels deep.
 
 from rest_framework import serializers
 
+from .cart import MAX_LINES, CartLine, CartProblem, Fulfilment
+from .pricing import MAX_QUANTITY, ModifierChoice
+
 
 class MenuOptionSerializer(serializers.Serializer):
     id = serializers.IntegerField()
@@ -60,3 +63,94 @@ class MenuSerializer(serializers.Serializer):
     store = serializers.SlugField(source="store_slug")
     currency = serializers.CharField()
     categories = MenuCategorySerializer(many=True)
+
+
+# --- Cart quote ------------------------------------------------------------------------
+
+
+class NestedModifierChoiceInputSerializer(serializers.Serializer):
+    modifier_id = serializers.IntegerField()
+    children = serializers.ListField(
+        child=serializers.DictField(),
+        default=list,
+        max_length=0,
+        help_text="Always empty: nesting is one level deep.",
+    )
+
+
+class ModifierChoiceInputSerializer(serializers.Serializer):
+    modifier_id = serializers.IntegerField()
+    children = NestedModifierChoiceInputSerializer(
+        many=True, default=list, help_text="Choices in the groups this modifier opens."
+    )
+
+
+class CartLineInputSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField()
+    quantity = serializers.IntegerField(min_value=1, max_value=MAX_QUANTITY)
+    choices = ModifierChoiceInputSerializer(many=True, default=list)
+
+
+class CartQuoteInputSerializer(serializers.Serializer):
+    fulfilment = serializers.ChoiceField(choices=Fulfilment.choices)
+    lines = serializers.ListField(child=CartLineInputSerializer(), max_length=MAX_LINES)
+
+    def to_cart_lines(self) -> list[CartLine]:
+        def choice(data: dict) -> ModifierChoice:
+            return ModifierChoice(
+                modifier_id=data["modifier_id"],
+                children=tuple(choice(child) for child in data.get("children", [])),
+            )
+
+        return [
+            CartLine(
+                product_id=line["product_id"],
+                quantity=line["quantity"],
+                choices=tuple(choice(c) for c in line["choices"]),
+            )
+            for line in self.validated_data["lines"]
+        ]
+
+
+class QuotedLineSerializer(serializers.Serializer):
+    index = serializers.IntegerField(help_text="Position of the line in the request.")
+    product_id = serializers.IntegerField()
+    quantity = serializers.IntegerField()
+    # None when the line can't be ordered. read_only marks them always present in the schema.
+    name = serializers.CharField(
+        source="priced.name", allow_null=True, default=None, read_only=True
+    )
+    unit_price = serializers.DecimalField(
+        source="priced.unit_price",
+        max_digits=8,
+        decimal_places=2,
+        allow_null=True,
+        default=None,
+        read_only=True,
+    )
+    total = serializers.DecimalField(
+        source="priced.total",
+        max_digits=8,
+        decimal_places=2,
+        allow_null=True,
+        default=None,
+        read_only=True,
+    )
+    error_code = serializers.CharField(
+        allow_null=True, help_text="Set when the line can't be ordered, e.g. product_unavailable."
+    )
+    error_message = serializers.CharField(allow_null=True)
+
+
+class CartQuoteSerializer(serializers.Serializer):
+    currency = serializers.CharField()
+    lines = QuotedLineSerializer(many=True)
+    subtotal = serializers.DecimalField(max_digits=8, decimal_places=2)
+    delivery_fee = serializers.DecimalField(max_digits=8, decimal_places=2)
+    total = serializers.DecimalField(max_digits=8, decimal_places=2)
+    min_order_for_delivery = serializers.DecimalField(max_digits=8, decimal_places=2)
+    amount_to_minimum = serializers.DecimalField(
+        max_digits=8, decimal_places=2, help_text="How much more to add for delivery."
+    )
+    problems = serializers.ListField(child=serializers.ChoiceField(choices=CartProblem.choices))
+    can_checkout = serializers.BooleanField()

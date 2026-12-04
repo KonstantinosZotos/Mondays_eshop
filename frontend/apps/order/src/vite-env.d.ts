@@ -1,0 +1,6 @@
+/// <reference types="vite/client" />
+
+// Settings read from .env.local (see .env.example).
+interface ImportMetaEnv {
+  readonly VITE_GOOGLE_MAPS_API_KEY?: string
+}

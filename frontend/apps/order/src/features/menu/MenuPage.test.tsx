@@ -1,14 +1,12 @@
 import type { Menu, Store } from '@mondays/api'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from 'i18next'
 import { http, HttpResponse } from 'msw'
-import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { routes } from '../../app/router'
-import { menu, store } from '../../test/fixtures'
+import { menu, quoteFor, store } from '../../test/fixtures'
+import { renderApp } from '../../test/render'
 import { server } from '../../test/server'
 import { useCart } from '../cart/cartStore'
 
@@ -25,18 +23,13 @@ function fakeApi({
         : HttpResponse.json({ detail: 'Not found.' }, { status: 404 })
     }),
     http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menuData)),
+    http.post('*/api/v1/stores/:slug/cart/quote/', () => HttpResponse.json(quoteFor([]))),
   )
   return { languages }
 }
 
 function renderPage(path = '/syntagma') {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+  return renderApp(path)
 }
 
 describe('MenuPage', () => {

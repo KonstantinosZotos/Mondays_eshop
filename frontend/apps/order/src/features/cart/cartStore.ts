@@ -29,6 +29,9 @@ interface CartState {
   currency: string
   lines: CartLine[]
   addLine: (storeSlug: string, currency: string, line: NewCartLine) => void
+  setQuantity: (key: string, quantity: number) => void
+  removeLine: (key: string) => void
+  moveToStore: (storeSlug: string) => void
   clear: () => void
 }
 
@@ -47,7 +50,7 @@ export const useCart = create<CartState>()(
 
       addLine: (storeSlug, currency, line) =>
         set((state) => {
-          // A cart belongs to one store. (Step 6b warns before switching stores.)
+          // A cart belongs to one store; switching stores goes through moveToStore.
           const lines = state.storeSlug === storeSlug ? state.lines : []
           const key = lineKey(line.productId, line.choices)
           const existing = lines.find((l) => l.key === key)
@@ -60,6 +63,20 @@ export const useCart = create<CartState>()(
             : [...lines, { ...line, key }]
           return { storeSlug, currency, lines: updated }
         }),
+
+      setQuantity: (key, quantity) =>
+        set((state) => ({
+          lines:
+            quantity <= 0
+              ? state.lines.filter((l) => l.key !== key)
+              : state.lines.map((l) =>
+                  l.key === key ? { ...l, quantity: Math.min(quantity, MAX_QUANTITY) } : l,
+                ),
+        })),
+
+      removeLine: (key) => set((state) => ({ lines: state.lines.filter((l) => l.key !== key) })),
+
+      moveToStore: (storeSlug) => set({ storeSlug }),
 
       clear: () => set({ storeSlug: null, lines: [] }),
     }),

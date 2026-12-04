@@ -1,5 +1,5 @@
 /** Test data shaped exactly like the API's answers (checked by TypeScript). */
-import type { Menu, MenuProduct, Store } from '@mondays/api'
+import type { components, Menu, MenuProduct, Store, StoreWithDistance } from '@mondays/api'
 
 export const freddo: MenuProduct = {
   id: 1,
@@ -136,4 +136,44 @@ export const store: Store = {
   status: 'open',
   next_opening_at: null,
   opening_hours: [],
+}
+
+export const otherStore: StoreWithDistance = {
+  ...store,
+  slug: 'piraeus',
+  name: "Monday's Piraeus",
+  address: 'Akti 5',
+  distance_m: 2300,
+}
+
+type CartQuote = components['schemas']['CartQuote']
+type QuotedLine = components['schemas']['QuotedLine']
+
+/** A quote as the server would send it, for lines given as [total or error message]. */
+export function quoteFor(
+  lines: Array<{ total: string } | { error: string }>,
+  overrides: Partial<CartQuote> = {},
+): CartQuote {
+  const quoted: QuotedLine[] = lines.map((line, index) => ({
+    index,
+    product_id: freddo.id,
+    quantity: 1,
+    name: 'error' in line ? null : freddo.name,
+    unit_price: 'error' in line ? null : line.total,
+    total: 'error' in line ? null : line.total,
+    error_code: 'error' in line ? 'product_unavailable' : null,
+    error_message: 'error' in line ? line.error : null,
+  }))
+  return {
+    currency: 'EUR',
+    lines: quoted,
+    subtotal: '3.00',
+    delivery_fee: '0.00',
+    total: '3.00',
+    min_order_for_delivery: '0.00',
+    amount_to_minimum: '0.00',
+    problems: [],
+    can_checkout: true,
+    ...overrides,
+  }
 }

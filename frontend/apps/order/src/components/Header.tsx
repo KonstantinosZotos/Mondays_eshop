@@ -8,7 +8,7 @@ export function Header() {
   const { t } = useTranslation()
   return (
     <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
         <Link to="/" aria-label={t('app.home')}>
           <img src={logo} alt="Monday's" className="h-12 w-auto" width={92} height={48} />
         </Link>

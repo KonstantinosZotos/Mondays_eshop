@@ -31,11 +31,22 @@ describe('cart', () => {
     expect(useCart.getState().lines).toHaveLength(2)
   })
 
-  it('starts a new cart for another store', () => {
+  it('keeps the lines when moving to another store', () => {
     useCart.getState().addLine('syntagma', 'EUR', freddoMedium)
-    useCart.getState().addLine('piraeus', 'EUR', freddoMedium)
+    useCart.getState().moveToStore('piraeus')
 
     expect(useCart.getState().storeSlug).toBe('piraeus')
     expect(useCart.getState().lines).toHaveLength(1)
+  })
+
+  it('changes quantities, and removes a line at zero', () => {
+    useCart.getState().addLine('syntagma', 'EUR', freddoMedium)
+    const { key } = useCart.getState().lines[0]
+
+    useCart.getState().setQuantity(key, 5)
+    expect(useCart.getState().lines[0].quantity).toBe(5)
+
+    useCart.getState().setQuantity(key, 0)
+    expect(useCart.getState().lines).toEqual([])
   })
 })

@@ -269,6 +269,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/Store'
           description: ''
+  /api/v1/stores/{slug}/cart/quote/:
+    post:
+      operationId: v1_stores_cart_quote_create
+      description: |-
+        The server's price for a cart: each line priced from the store's menu (or
+        flagged if it can't be ordered), plus the delivery fee and minimum-order
+        check. The ordering app shows these totals; prices sent by clients are
+        never used.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartQuoteInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CartQuoteInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartQuoteInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartQuote'
+          description: ''
   /api/v1/stores/{slug}/menu/:
     get:
       operationId: v1_stores_menu_retrieve
@@ -472,6 +509,81 @@ components:
       - postal_code
       - street
       - street_number
+    CartLineInputRequest:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+          maximum: 99
+          minimum: 1
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModifierChoiceInputRequest'
+      required:
+      - product_id
+      - quantity
+    CartQuote:
+      type: object
+      properties:
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotedLine'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        min_order_for_delivery:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        amount_to_minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: How much more to add for delivery.
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProblemsEnum'
+        can_checkout:
+          type: boolean
+      required:
+      - amount_to_minimum
+      - can_checkout
+      - currency
+      - delivery_fee
+      - lines
+      - min_order_for_delivery
+      - problems
+      - subtotal
+      - total
+    CartQuoteInputRequest:
+      type: object
+      properties:
+        fulfilment:
+          $ref: '#/components/schemas/FulfilmentEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLineInputRequest'
+          maxItems: 50
+      required:
+      - fulfilment
+      - lines
     DeleteAccountInputRequest:
       type: object
       properties:
@@ -494,6 +606,14 @@ components:
       required:
       - delivers
       - store
+    FulfilmentEnum:
+      enum:
+      - delivery
+      - pickup
+      type: string
+      description: |-
+        * `delivery` - Delivery
+        * `pickup` - Pickup
     HealthCheck:
       type: object
       properties:
@@ -678,6 +798,32 @@ components:
       - modifier_groups
       - name
       - price
+    ModifierChoiceInputRequest:
+      type: object
+      properties:
+        modifier_id:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedModifierChoiceInputRequest'
+          description: Choices in the groups this modifier opens.
+      required:
+      - modifier_id
+    NestedModifierChoiceInputRequest:
+      type: object
+      properties:
+        modifier_id:
+          type: integer
+        children:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: 'Always empty: nesting is one level deep.'
+          maxItems: 0
+      required:
+      - modifier_id
     OpeningHours:
       type: object
       properties:
@@ -773,6 +919,20 @@ components:
       description: |-
         * `el` - Ελληνικά
         * `en` - English
+    ProblemsEnum:
+      enum:
+      - empty
+      - unavailable_items
+      - store_not_open
+      - fulfilment_unavailable
+      - below_minimum
+      type: string
+      description: |-
+        * `empty` - The cart is empty.
+        * `unavailable_items` - Some items can't be ordered.
+        * `store_not_open` - The store isn't taking orders right now.
+        * `fulfilment_unavailable` - The store doesn't offer this option.
+        * `below_minimum` - The minimum order for delivery isn't reached.
     Profile:
       type: object
       properties:
@@ -808,6 +968,48 @@ components:
       required:
       - date_joined
       - email
+    QuotedLine:
+      type: object
+      properties:
+        index:
+          type: integer
+          description: Position of the line in the request.
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+          nullable: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        error_code:
+          type: string
+          nullable: true
+          description: Set when the line can't be ordered, e.g. product_unavailable.
+        error_message:
+          type: string
+          nullable: true
+      required:
+      - error_code
+      - error_message
+      - index
+      - name
+      - product_id
+      - quantity
+      - total
+      - unit_price
     Store:
       type: object
       description: |-

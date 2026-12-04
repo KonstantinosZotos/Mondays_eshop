@@ -1,11 +1,13 @@
 import { ApiError, type MenuProduct } from '@mondays/api'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
 import { ErrorState, LoadingState, NotFoundState } from '../../components/states'
 import { CartBar } from '../cart/CartBar'
+import { CartPanel } from '../cart/CartPanel'
 import { useStore } from '../stores/queries'
+import { SetupBar } from '../stores/SetupBar'
 import { StatusBadge, StoreBanner } from '../stores/StoreBanner'
 import { categoryElementId } from './categoryElementId'
 import { CategoryNav } from './CategoryNav'
@@ -39,57 +41,62 @@ export function MenuPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-5xl px-4 pb-28">
-        <section className="py-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold">{store.data.name}</h1>
-            <StatusBadge status={store.data.status} />
-          </div>
-          <p className="mt-1 text-sm text-stone-600">
-            {store.data.address} ·{' '}
-            <Link to="/" className="font-semibold text-brand-700 underline">
-              {t('stores.change')}
-            </Link>
-          </p>
-          <div className="mt-4 empty:hidden">
-            <StoreBanner store={store.data} />
-          </div>
-        </section>
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[1fr_22rem]">
+        <main className="min-w-0 pb-28">
+          <section className="space-y-4 py-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-bold">{store.data.name}</h1>
+              <StatusBadge status={store.data.status} />
+            </div>
+            <p className="-mt-3 text-sm text-stone-600">{store.data.address}</p>
+            <SetupBar store={store.data} />
+            <div className="empty:hidden">
+              <StoreBanner store={store.data} />
+            </div>
+          </section>
 
-        {categories.length === 0 ? (
-          <p className="py-16 text-center text-stone-600">{t('menu.empty')}</p>
-        ) : (
-          <>
-            <CategoryNav categories={categories} />
-            {categories.map((category) => (
-              <section
-                key={category.slug}
-                id={categoryElementId(category.slug)}
-                aria-labelledby={`${categoryElementId(category.slug)}-title`}
-                className="scroll-mt-20 pt-6"
-              >
-                <h2
-                  id={`${categoryElementId(category.slug)}-title`}
-                  className="mb-3 text-xl font-bold text-cocoa-600"
+          {categories.length === 0 ? (
+            <p className="py-16 text-center text-stone-600">{t('menu.empty')}</p>
+          ) : (
+            <>
+              <CategoryNav categories={categories} />
+              {categories.map((category) => (
+                <section
+                  key={category.slug}
+                  id={categoryElementId(category.slug)}
+                  aria-labelledby={`${categoryElementId(category.slug)}-title`}
+                  className="scroll-mt-20 pt-6"
                 >
-                  {category.name}
-                </h2>
-                <ul className="grid gap-3 md:grid-cols-2">
-                  {category.products.map((product) => (
-                    <li key={product.id}>
-                      <ProductCard
-                        product={product}
-                        currency={menu.data.currency}
-                        onOpen={() => setOpenProduct(product)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </>
-        )}
-      </main>
+                  <h2
+                    id={`${categoryElementId(category.slug)}-title`}
+                    className="mb-3 text-xl font-bold text-cocoa-600"
+                  >
+                    {category.name}
+                  </h2>
+                  <ul className="grid gap-3 md:grid-cols-2">
+                    {category.products.map((product) => (
+                      <li key={product.id}>
+                        <ProductCard
+                          product={product}
+                          currency={menu.data.currency}
+                          onOpen={() => setOpenProduct(product)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </>
+          )}
+        </main>
+
+        {/* Large screens: the cart stays beside the menu while scrolling. */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-4 mt-5 max-h-[calc(100dvh-2rem)] overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-200">
+            <CartPanel storeSlug={storeSlug} />
+          </div>
+        </aside>
+      </div>
 
       <ProductDialog
         product={openProduct}
