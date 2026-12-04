@@ -1,4 +1,4 @@
-"""What happens after an order is placed: the store's answers, cancelling, the 10 minutes."""
+"""What happens after an order is placed: the store's answers, cancelling, the deadlines."""
 
 from datetime import timedelta
 
@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.orders import workflow
 from apps.orders.models import OrderEvent, OrderStatus
 from apps.orders.signals import order_status_changed
-from apps.orders.tasks import expire_order_if_pending
+from apps.orders.tasks import complete_order_if_overdue, expire_order_if_pending
 from apps.orders.tests.factories import make_order
 from apps.orders.workflow import OrderStatusError
 
@@ -146,13 +146,21 @@ def test_answered_order_is_left_alone(staff):
     assert order.status == OrderStatus.ACCEPTED
 
 
-def test_safety_net_expires_every_overdue_pending_order(staff):
+def test_safety_net_closes_every_overdue_order(staff):
     past = timezone.now() - timedelta(minutes=1)
     overdue, answered, fresh = make_order(accept_by=past), make_order(accept_by=past), make_order()
     workflow.order_accept(order=answered, actor=staff, minutes=10)
+    forgotten = in_progress(estimated_minutes_ago=61)
+    on_time = in_progress(estimated_minutes_ago=59)
 
-    assert workflow.orders_expire_overdue() == 1
-    for order, status in [(overdue, "not_responded"), (answered, "accepted"), (fresh, "pending")]:
+    assert workflow.orders_close_overdue() == 2
+    for order, status in [
+        (overdue, "not_responded"),
+        (answered, "accepted"),
+        (fresh, "pending"),
+        (forgotten, "completed"),
+        (on_time, "accepted"),
+    ]:
         order.refresh_from_db()
         assert order.status == status
 
@@ -161,6 +169,81 @@ def test_order_is_not_expired_before_its_deadline():
     order = make_order()  # accept_by is 10 minutes away
 
     assert workflow.order_expire_if_pending(order_id=order.id) is None
+
+
+# --- Auto-complete an hour after the promised time ---------------------------------------
+
+
+def auto_complete_tasks():
+    return [r for r in default_task_backend.results if r.task.name == "complete_order_if_overdue"]
+
+
+def in_progress(*, estimated_minutes_ago: int, status: str = "accepted", **fields):
+    """An accepted order whose promised time was `estimated_minutes_ago` minutes ago."""
+    now = timezone.now()
+    return make_order(
+        status=status,
+        accepted_at=now - timedelta(minutes=estimated_minutes_ago + 15),
+        estimated_at=now - timedelta(minutes=estimated_minutes_ago),
+        **fields,
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "fulfilment"),
+    [("accepted", "delivery"), ("ready", "pickup"), ("out_for_delivery", "delivery")],
+)
+def test_forgotten_order_is_completed_an_hour_after_its_time(status, fulfilment):
+    order = in_progress(estimated_minutes_ago=61, status=status, fulfilment=fulfilment)
+
+    complete_order_if_overdue.call(order.id)
+
+    order.refresh_from_db()
+    assert order.status == OrderStatus.COMPLETED
+    assert order.completed_at is not None
+    event = order.events.last()
+    assert (event.from_status, event.actor) == (status, None)  # done by the system
+    assert event.note == "Ολοκληρώθηκε αυτόματα."  # in Greek, for the store
+
+
+def test_order_is_not_completed_before_the_hour():
+    order = in_progress(estimated_minutes_ago=59)
+
+    assert workflow.order_complete_if_overdue(order_id=order.id) is None
+    order.refresh_from_db()
+    assert order.status == OrderStatus.ACCEPTED
+
+
+def test_a_later_estimate_moves_the_auto_complete(staff, django_capture_on_commit_callbacks):
+    order = workflow.order_accept(order=make_order(), actor=staff, minutes=10)
+    default_task_backend.clear()
+
+    with django_capture_on_commit_callbacks(execute=True):
+        workflow.order_change_estimate(order=order, actor=staff, minutes=30)
+
+    # The task queued at accept still runs at its old time, but finds the order not due.
+    old_deadline = timezone.now() + timedelta(minutes=10 + 60)
+    assert workflow.order_complete_if_overdue(order_id=order.id, now=old_deadline) is None
+    # A new task waits for the new time.
+    (queued,) = auto_complete_tasks()
+    assert queued.task.run_after - timezone.now() > timedelta(minutes=89)
+
+
+def test_accepting_queues_the_auto_complete(staff, django_capture_on_commit_callbacks):
+    default_task_backend.clear()
+
+    with django_capture_on_commit_callbacks(execute=True):
+        order = workflow.order_accept(order=make_order(), actor=staff, minutes=20)
+
+    (queued,) = auto_complete_tasks()
+    assert queued.task.run_after == order.estimated_at + timedelta(minutes=60)
+
+
+@pytest.mark.parametrize("status", ["completed", "cancelled", "rejected"])
+def test_finished_orders_are_not_auto_completed(status):
+    order = in_progress(estimated_minutes_ago=120, status=status)
+
+    assert workflow.order_complete_if_overdue(order_id=order.id) is None
 
 
 # --- Admin buttons ---------------------------------------------------------------------

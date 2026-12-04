@@ -223,6 +223,8 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mondays <no-reply@monday
 
 # Minutes a store has to accept a new order before it is cancelled automatically.
 ORDER_ACCEPT_MINUTES = 10
+# Orders staff never mark as completed are completed this long after their promised time.
+ORDER_AUTO_COMPLETE_MINUTES = 60
 
 # ---------------------------------------------------------------------------
 # Background tasks (Django's Tasks framework)

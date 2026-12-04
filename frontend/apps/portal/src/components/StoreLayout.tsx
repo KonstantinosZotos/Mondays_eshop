@@ -1,13 +1,14 @@
 /**
  * The frame of a store's pages: header (store, tabs, pause, sound, auto-print,
  * logout) above the orders board or the stock page. The board data and the
- * new-order chime live here, so the chime rings on every tab.
+ * new-order alarm (ring + flashing screen edge) live here, so they work on
+ * every tab.
  */
 import { formatTime } from '@mondays/web'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useParams } from 'react-router'
 
-import { soundUnlocked, unlockSound, useAlarm } from '../features/board/alarm'
+import { playChime, soundUnlocked, unlockSound, useAlarm } from '../features/board/alarm'
 import { useDeviceSetting, useNow, useWakeLock } from '../features/board/hooks'
 import { useBoard, usePause } from '../features/board/queries'
 import { logoutAndRestart } from '../features/session/queries'
@@ -70,7 +71,16 @@ export function StoreLayout() {
           <div className="ml-auto flex flex-wrap items-center gap-3">
             <PauseControl slug={slug} pausedUntil={store.paused_until} now={now} />
             {soundReady ? (
-              <span className="text-sm text-brand-700">🔔 {T.soundOn}</span>
+              <span className="flex items-center gap-2 text-sm text-brand-700">
+                🔔 {T.soundOn}
+                <button
+                  type="button"
+                  onClick={playChime}
+                  className="rounded-full px-3 py-1.5 font-semibold ring-1 ring-brand-500 hover:bg-brand-50"
+                >
+                  {T.testSound}
+                </button>
+              </span>
             ) : (
               <button
                 type="button"
@@ -103,6 +113,8 @@ export function StoreLayout() {
         </div>
       </header>
       <Outlet context={{ autoPrint }} />
+      {/* Seen from across the room, even when nobody hears the ring. */}
+      {pendingCount > 0 && <div aria-hidden className="alarm-flash" />}
     </div>
   )
 }

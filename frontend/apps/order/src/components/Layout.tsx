@@ -1,13 +1,15 @@
 import { Outlet } from 'react-router'
 
+import { OrderBubble } from '../features/orders/OrderBubble'
 import { Header } from './Header'
 
-/** The frame around every page: header on top, the page below. */
+/** The frame around every page: header on top, the page below, the order bubble. */
 export function Layout() {
   return (
     <div className="min-h-dvh">
       <Header />
       <Outlet />
+      <OrderBubble />
     </div>
   )
 }

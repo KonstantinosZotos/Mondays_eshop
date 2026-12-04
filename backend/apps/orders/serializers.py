@@ -83,18 +83,21 @@ class OrderStoreSerializer(serializers.Serializer):
 class OrderNestedModifierSerializer(serializers.ModelSerializer):
     """An option chosen inside another one (Caramel under Syrup)."""
 
+    modifier_id = serializers.IntegerField(read_only=True, help_text="For ordering again.")
+
     class Meta:
         model = OrderItemModifier
-        fields = ["group_name", "modifier_name", "price"]
+        fields = ["modifier_id", "group_name", "modifier_name", "price"]
         read_only_fields = fields
 
 
 class OrderModifierSerializer(serializers.ModelSerializer):
+    modifier_id = serializers.IntegerField(read_only=True, help_text="For ordering again.")
     children = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItemModifier
-        fields = ["group_name", "modifier_name", "price", "children"]
+        fields = ["modifier_id", "group_name", "modifier_name", "price", "children"]
         read_only_fields = fields
 
     @extend_schema_field(OrderNestedModifierSerializer(many=True))
@@ -105,11 +108,12 @@ class OrderModifierSerializer(serializers.ModelSerializer):
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    product_id = serializers.IntegerField(read_only=True, help_text="For ordering again.")
     modifiers = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
-        fields = ["product_name", "quantity", "unit_price", "line_total", "modifiers"]
+        fields = ["product_id", "product_name", "quantity", "unit_price", "line_total", "modifiers"]
         read_only_fields = fields
 
     @extend_schema_field(OrderModifierSerializer(many=True))
@@ -175,6 +179,38 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def get_can_cancel(self, order: Order) -> bool:
         return order.status == OrderStatus.PENDING
+
+
+class OrderSummarySerializer(serializers.ModelSerializer):
+    """A short version of an order, for lists ("My orders", the "your order" bubble)."""
+
+    store_name = serializers.CharField(source="store.name", read_only=True)
+    status = serializers.ChoiceField(choices=OrderStatus.choices, read_only=True)
+    item_names = serializers.SerializerMethodField(help_text='e.g. ["2 × Φρέντο Εσπρέσο"]')
+
+    class Meta:
+        model = Order
+        fields = [
+            "public_id",
+            "number",
+            "status",
+            "fulfilment",
+            "store_name",
+            "placed_at",
+            "estimated_at",
+            "updated_at",
+            "currency",
+            "total",
+            "item_names",
+        ]
+        read_only_fields = fields
+
+    def get_item_names(self, order: Order) -> list[str]:
+        return [f"{item.quantity} × {item.product_name}" for item in order.items.all()]
+
+
+class RecentOrdersQuerySerializer(serializers.Serializer):
+    ids = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=10)
 
 
 class CheckoutLineErrorSerializer(serializers.Serializer):

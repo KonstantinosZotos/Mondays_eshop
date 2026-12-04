@@ -321,6 +321,60 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckoutError'
           description: ''
+  /api/v1/orders/mine/:
+    get:
+      operationId: v1_orders_mine_list
+      description: The logged-in customer's orders, newest first, 10 per page ("My
+        orders").
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderSummaryList'
+          description: ''
+  /api/v1/orders/recent/:
+    get:
+      operationId: v1_orders_recent_list
+      description: |-
+        Orders of the last 24 hours for the app's "your order" bubble: the ones
+        whose tracking IDs the device sends (guests), plus the logged-in
+        customer's own. Finished ones are included, so the app can show the end.
+      parameters:
+      - in: query
+        name: ids
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummary'
+          description: ''
   /api/v1/portal/orders/{public_id}/actions/{action}/:
     post:
       operationId: v1_portal_orders_actions_create
@@ -1556,6 +1610,10 @@ components:
     OrderItem:
       type: object
       properties:
+        product_id:
+          type: integer
+          readOnly: true
+          description: For ordering again.
         product_name:
           type: string
           readOnly: true
@@ -1582,12 +1640,17 @@ components:
       required:
       - line_total
       - modifiers
+      - product_id
       - product_name
       - quantity
       - unit_price
     OrderModifier:
       type: object
       properties:
+        modifier_id:
+          type: integer
+          readOnly: true
+          description: For ordering again.
         group_name:
           type: string
           readOnly: true
@@ -1609,12 +1672,17 @@ components:
       required:
       - children
       - group_name
+      - modifier_id
       - modifier_name
       - price
     OrderNestedModifier:
       type: object
       description: An option chosen inside another one (Caramel under Syrup).
       properties:
+        modifier_id:
+          type: integer
+          readOnly: true
+          description: For ordering again.
         group_name:
           type: string
           readOnly: true
@@ -1630,6 +1698,7 @@ components:
           readOnly: true
       required:
       - group_name
+      - modifier_id
       - modifier_name
       - price
     OrderStatusEnum:
@@ -1669,6 +1738,97 @@ components:
       - name
       - phone
       - slug
+    OrderSummary:
+      type: object
+      description: A short version of an order, for lists ("My orders", the "your
+        order" bubble).
+      properties:
+        public_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Tracking ID
+          description: 'In tracking links: long and random, so links can''t be guessed.'
+        number:
+          type: string
+          readOnly: true
+          title: Order number
+          description: 'Short number for people: 100245. From a database sequence.'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        fulfilment:
+          allOf:
+          - $ref: '#/components/schemas/FulfilmentEnum'
+          readOnly: true
+        store_name:
+          type: string
+          readOnly: true
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        estimated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Estimated time
+          description: Ready (pickup) or arrival time.
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        item_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: e.g. ["2 × Φρέντο Εσπρέσο"]
+      required:
+      - currency
+      - estimated_at
+      - fulfilment
+      - item_names
+      - number
+      - placed_at
+      - public_id
+      - status
+      - store_name
+      - total
+      - updated_at
+    PaginatedOrderSummaryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
     PatchedAddressInputRequest:
       type: object
       properties:

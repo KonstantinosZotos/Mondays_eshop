@@ -85,6 +85,8 @@ function fakeApi(orderResponse: () => Response) {
       orders.push((await request.json()) as Record<string, unknown>)
       return orderResponse()
     }),
+    // Before ":id", which would match "recent" too. Feeds the "your order" bubble.
+    http.get('*/api/v1/orders/recent/', () => HttpResponse.json([])),
     http.get('*/api/v1/orders/:id/', () => HttpResponse.json(placedOrder)),
   )
   return orders

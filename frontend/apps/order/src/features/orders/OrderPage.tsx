@@ -10,7 +10,8 @@ import { Link, useParams } from 'react-router'
 import { ErrorState, LoadingState, NotFoundState } from '../../components/states'
 import { formatPrice, toCents } from '@mondays/web'
 import { formatTime } from '@mondays/web'
-import { useCancelOrder, useOrder } from './queries'
+import { ACTIVE, useCancelOrder, useOrder } from './queries'
+import { useStartReorder } from './useReorder'
 
 export function OrderPage() {
   const { t } = useTranslation()
@@ -122,6 +123,7 @@ function OrderDetails({ order }: { order: Order }) {
       </section>
 
       {order.can_cancel && <CancelButton order={order} />}
+      {!ACTIVE.includes(order.status) && <ReorderButton order={order} />}
 
       <p className="text-center">
         <Link to={`/${order.store.slug}`} className="font-semibold text-brand-700 underline">
@@ -190,6 +192,22 @@ function Timeline({ order }: { order: Order }) {
         ))}
       </ol>
     </section>
+  )
+}
+
+function ReorderButton({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const startReorder = useStartReorder()
+  return (
+    <div className="text-center">
+      <button
+        type="button"
+        onClick={() => startReorder(order)}
+        className="rounded-full bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800"
+      >
+        {t('reorder.button')}
+      </button>
+    </div>
   )
 }
 

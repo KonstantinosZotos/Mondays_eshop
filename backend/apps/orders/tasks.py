@@ -9,3 +9,9 @@ from . import workflow
 def expire_order_if_pending(order_id: int) -> None:
     """Scheduled for each new order at its accept_by time (see services.order_place)."""
     workflow.order_expire_if_pending(order_id=order_id)
+
+
+@task
+def complete_order_if_overdue(order_id: int) -> None:
+    """Scheduled an hour after the promised time, at accept and at each estimate change."""
+    workflow.order_complete_if_overdue(order_id=order_id)

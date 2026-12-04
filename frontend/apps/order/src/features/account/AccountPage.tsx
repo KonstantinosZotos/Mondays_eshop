@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../../components/states'
 import { api } from '../../lib/api'
 import type { FieldError } from '../../lib/auth'
 import { errorFor, fieldErrors } from '@mondays/web'
+import { MyOrders } from '../orders/MyOrders'
 import { AddressForm } from './AddressForm'
 import { RequireLogin } from './RequireLogin'
 import {
@@ -42,6 +43,9 @@ function AccountSections() {
           {t('account.logout')}
         </button>
       </div>
+      <Section title={t('myOrders.title')}>
+        <MyOrders />
+      </Section>
       <ProfileSection />
       <AddressesSection />
       <DeleteAccountSection />

@@ -43,7 +43,8 @@ pause never carries over to the next day.
 
 **Safety net for the 10 minutes.** Besides the per-order task (ADR 0010), the
 board marks overdue pending orders of its store as "not responded" before
-answering, and `manage.py expire_overdue_orders` does the same for every store
+answering, and `manage.py expire_overdue_orders` (now `close_overdue_orders`,
+ADR 0012) does the same for every store
 (for a schedule in production). Orders placed before the task existed showed
 the need.
 
@@ -65,5 +66,5 @@ the need.
 - Staff must open the portal and enable sound at the start of the shift.
 - A device that loses connection shows the last board; it updates within 5
   seconds of reconnecting.
-- In production, `expire_overdue_orders` should also run on a schedule
+- In production, `close_overdue_orders` (ADR 0012) should also run on a schedule
   (step 12).

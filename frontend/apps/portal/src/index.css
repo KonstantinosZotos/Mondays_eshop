@@ -21,6 +21,29 @@
   }
 }
 
+/* New orders waiting: the screen's edge flashes red (see StoreLayout). */
+.alarm-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 14px var(--color-red-600);
+  animation: alarm-flash 1s steps(2, jump-none) infinite;
+}
+
+@keyframes alarm-flash {
+  to {
+    box-shadow: inset 0 0 0 14px transparent;
+  }
+}
+
+/* People sensitive to flashing get a steady red edge instead. */
+@media (prefers-reduced-motion: reduce) {
+  .alarm-flash {
+    animation: none;
+  }
+}
+
 /*
  * Printing the kitchen ticket on the stores' 80 mm thermal printers: only the
  * ticket (#print-root) is printed, on paper 80 mm wide (72 mm printable).

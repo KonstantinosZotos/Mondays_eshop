@@ -205,11 +205,20 @@ export const placedOrder: Order = {
   payment_method: 'cash',
   items: [
     {
+      product_id: freddo.id,
       product_name: 'Freddo Espresso',
       quantity: 3,
       unit_price: '3.00',
       line_total: '9.00',
-      modifiers: [{ group_name: 'Sugar', modifier_name: 'Medium', price: '0.00', children: [] }],
+      modifiers: [
+        {
+          modifier_id: 102,
+          group_name: 'Sugar',
+          modifier_name: 'Medium',
+          price: '0.00',
+          children: [],
+        },
+      ],
     },
   ],
   events: [

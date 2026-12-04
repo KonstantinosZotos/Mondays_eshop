@@ -166,6 +166,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The logged-in customer's orders, newest first, 10 per page ("My orders"). */
+        get: operations["v1_orders_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/recent/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Orders of the last 24 hours for the app's "your order" bubble: the ones
+         *     whose tracking IDs the device sends (guests), plus the logged-in
+         *     customer's own. Finished ones are included, so the app can show the end.
+         */
+        get: operations["v1_orders_recent_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/portal/orders/{public_id}/actions/{action}/": {
         parameters: {
             query?: never;
@@ -761,6 +799,8 @@ export interface components {
             readonly created_at: string;
         };
         OrderItem: {
+            /** @description For ordering again. */
+            readonly product_id: number;
             /** Product */
             readonly product_name: string;
             readonly quantity: number;
@@ -774,6 +814,8 @@ export interface components {
             readonly modifiers: components["schemas"]["OrderModifier"][];
         };
         OrderModifier: {
+            /** @description For ordering again. */
+            readonly modifier_id: number;
             /** Group */
             readonly group_name: string;
             /** Option */
@@ -784,6 +826,8 @@ export interface components {
         };
         /** @description An option chosen inside another one (Caramel under Syrup). */
         OrderNestedModifier: {
+            /** @description For ordering again. */
+            readonly modifier_id: number;
             /** Group */
             readonly group_name: string;
             /** Option */
@@ -808,6 +852,53 @@ export interface components {
             name: string;
             address: string;
             phone: string;
+        };
+        /** @description A short version of an order, for lists ("My orders", the "your order" bubble). */
+        OrderSummary: {
+            /**
+             * Tracking ID
+             * Format: uuid
+             * @description In tracking links: long and random, so links can't be guessed.
+             */
+            readonly public_id: string;
+            /**
+             * Order number
+             * @description Short number for people: 100245. From a database sequence.
+             */
+            readonly number: string;
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            readonly fulfilment: components["schemas"]["FulfilmentEnum"];
+            readonly store_name: string;
+            /** Format: date-time */
+            readonly placed_at: string;
+            /**
+             * Estimated time
+             * Format: date-time
+             * @description Ready (pickup) or arrival time.
+             */
+            readonly estimated_at: string | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly currency: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** @description e.g. ["2 × Φρέντο Εσπρέσο"] */
+            readonly item_names: string[];
+        };
+        PaginatedOrderSummaryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["OrderSummary"][];
         };
         PatchedAddressInputRequest: {
             label?: string;
@@ -1423,6 +1514,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckoutError"];
+                };
+            };
+        };
+    };
+    v1_orders_mine_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrderSummaryList"];
+                };
+            };
+        };
+    };
+    v1_orders_recent_list: {
+        parameters: {
+            query?: {
+                ids?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummary"][];
                 };
             };
         };

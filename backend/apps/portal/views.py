@@ -52,7 +52,7 @@ class BoardView(APIView):
         store = access.store_for(request.user, slug)
         # Safety net: staff must never see (or accept) an order whose 10 minutes
         # have passed, even if its background task was lost.
-        workflow.orders_expire_overdue(store=store)
+        workflow.orders_close_overdue(store=store)
         board = {
             "server_time": timezone.now(),
             "store": store,

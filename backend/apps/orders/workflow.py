@@ -1,7 +1,8 @@
 """
 What happens to an order after it is placed: the store accepts or rejects it,
 marks it ready / out for delivery / completed, the customer may cancel while
-it is pending, and orders nobody answers are cancelled after 10 minutes.
+it is pending, orders nobody answers are cancelled after 10 minutes, and
+orders staff forget to finish are completed an hour after their promised time.
 
 Every change goes through _change_status(), which:
 - locks the order row while changing it (select_for_update), so two changes
@@ -12,8 +13,10 @@ Every change goes through _change_status(), which:
 - announces the change after the transaction is committed (order_status_changed).
 """
 
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -34,6 +37,8 @@ ALLOWED = {
     S.OUT_FOR_DELIVERY: {S.COMPLETED},
 }
 ACTIVE = {S.PENDING, S.ACCEPTED, S.READY, S.OUT_FOR_DELIVERY}
+# Accepted but not finished yet: these have a promised time (estimated_at).
+IN_PROGRESS = {S.ACCEPTED, S.READY, S.OUT_FOR_DELIVERY}
 
 
 class OrderStatusError(Exception):
@@ -56,13 +61,15 @@ def order_accept(*, order: Order, actor: User, minutes: int) -> Order:
     if not 1 <= minutes <= 240:
         raise OrderStatusError(_("The estimate must be between 1 and 240 minutes."))
     now = timezone.now()
-    return _change_status(
+    order = _change_status(
         order,
         S.ACCEPTED,
         actor=actor,
         accepted_at=now,
         estimated_at=now + timedelta(minutes=minutes),
     )
+    _schedule_auto_complete(order)
+    return order
 
 
 def order_reject(*, order: Order, actor: User, reason: str) -> Order:
@@ -92,7 +99,7 @@ def order_change_estimate(*, order: Order, actor: User, minutes: int) -> Order:
         raise OrderStatusError(_("The estimate must be between 1 and 240 minutes."))
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
-        if order.status not in {S.ACCEPTED, S.READY, S.OUT_FOR_DELIVERY}:
+        if order.status not in IN_PROGRESS:
             raise OrderStatusError(_("The time can only change after the order is accepted."))
         order.estimated_at = timezone.now() + timedelta(minutes=minutes)
         order.save(update_fields=["estimated_at", "updated_at"])
@@ -102,6 +109,7 @@ def order_change_estimate(*, order: Order, actor: User, minutes: int) -> Order:
             estimated_at=order.estimated_at,
             actor=actor,
         )
+    _schedule_auto_complete(order)
     return order
 
 
@@ -131,20 +139,73 @@ def order_expire_if_pending(*, order_id: int, now: datetime | None = None) -> Or
         return None  # answered at the very last moment
 
 
-def orders_expire_overdue(*, store=None, now: datetime | None = None) -> int:
+def auto_complete_at(order: Order) -> datetime | None:
+    """When an accepted order nobody finished becomes completed by itself."""
+    if order.estimated_at is None:
+        return None
+    return order.estimated_at + timedelta(minutes=settings.ORDER_AUTO_COMPLETE_MINUTES)
+
+
+def order_complete_if_overdue(*, order_id: int, now: datetime | None = None) -> Order | None:
     """
-    Safety net for the per-order task: mark every pending order past its
-    deadline as "not responded" (e.g. if a task was lost). Safe to run any
-    time; returns how many orders changed.
+    Run by a background task an hour after the promised time: if staff never
+    pressed "Completed", the order is completed now, so it leaves the board and
+    the customer's page stops saying "on the way". Does nothing if the order
+    was finished meanwhile, or its time moved later (a new task is waiting).
     """
     now = now or timezone.now()
-    overdue = Order.objects.filter(status=S.PENDING, accept_by__lte=now)
-    if store is not None:
-        overdue = overdue.filter(store=store)
-    return sum(
-        1
-        for order_id in overdue.values_list("id", flat=True)
-        if order_expire_if_pending(order_id=order_id, now=now)
+
+    def still_overdue(order: Order) -> bool:
+        deadline = auto_complete_at(order)
+        return order.status in IN_PROGRESS and deadline is not None and deadline <= now
+
+    order = Order.objects.filter(pk=order_id).first()
+    if order is None or not still_overdue(order):
+        return None
+    try:
+        return _change_status(
+            order,
+            S.COMPLETED,
+            note=_("Completed automatically."),
+            allowed=still_overdue,
+            completed_at=now,
+        )
+    except OrderStatusError:
+        return None  # changed at the very last moment
+
+
+def orders_close_overdue(*, store=None, now: datetime | None = None) -> int:
+    """
+    Safety net for the per-order tasks (e.g. if a task was lost):
+    - pending orders past their 10 minutes become "not responded",
+    - orders in progress an hour past their promised time become "completed".
+    Safe to run any time; returns how many orders changed.
+    """
+    now = now or timezone.now()
+    orders = Order.objects.all() if store is None else Order.objects.filter(store=store)
+    to_expire = orders.filter(status=S.PENDING, accept_by__lte=now)
+    to_complete = orders.filter(
+        status__in=IN_PROGRESS,
+        estimated_at__lte=now - timedelta(minutes=settings.ORDER_AUTO_COMPLETE_MINUTES),
+    )
+    expired = [
+        order_expire_if_pending(order_id=pk, now=now)
+        for pk in to_expire.values_list("id", flat=True)
+    ]
+    completed = [
+        order_complete_if_overdue(order_id=pk, now=now)
+        for pk in to_complete.values_list("id", flat=True)
+    ]
+    return sum(1 for order in [*expired, *completed] if order is not None)
+
+
+def _schedule_auto_complete(order: Order) -> None:
+    """After the transaction commits, queue the auto-complete check (see tasks.py)."""
+    from .tasks import complete_order_if_overdue  # tasks.py imports this module
+
+    run_after = auto_complete_at(order)
+    transaction.on_commit(
+        lambda: complete_order_if_overdue.using(run_after=run_after).enqueue(order.id)
     )
 
 
@@ -152,11 +213,21 @@ def orders_expire_overdue(*, store=None, now: datetime | None = None) -> int:
 
 
 def _change_status(
-    order: Order, to_status: str, *, actor: User | None = None, note: str = "", **fields
+    order: Order,
+    to_status: str,
+    *,
+    actor: User | None = None,
+    note: str = "",
+    allowed: Callable[[Order], bool] | None = None,
+    **fields,
 ) -> Order:
+    """
+    `allowed` replaces the usual status-flow check, for system changes with
+    their own rule (auto-complete). It sees the order after locking it.
+    """
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
-        if not can_change(order, to_status):
+        if not (allowed(order) if allowed else can_change(order, to_status)):
             raise OrderStatusError(
                 _("This order can't go from “%(from)s” to “%(to)s”.")
                 % {"from": order.get_status_display(), "to": S(to_status).label}

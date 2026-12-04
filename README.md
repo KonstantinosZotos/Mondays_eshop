@@ -95,13 +95,23 @@ at http://localhost:8000/api/v1/stores/mondays-kallithea/menu/ (add the header
    the "accepted" email arrives.
 
 Orders a store doesn't answer within 10 minutes are cancelled automatically
-("store did not respond"). See the worker's activity with
-`docker compose logs -f worker`.
+("store did not respond"), and accepted orders staff never mark as completed
+are completed 60 minutes after their promised time. See the worker's activity
+with `docker compose logs -f worker`. If the worker was stopped, catch up with:
+
+```bash
+docker compose exec backend python manage.py close_overdue_orders
+```
+
+Logged-in customers find their orders under **My account → My orders**, with
+**Order this again**. After ordering, a "your order" bar follows the customer
+on every page until the order is finished.
 
 ## The store portal
 
 Store staff use the portal (http://localhost:5174) on a tablet or PC in the
-store: new orders appear within 5 seconds with a repeating chime, and staff
+store: new orders appear within 5 seconds with a repeating bell and a
+flashing screen edge, and staff
 accept them with one tap on the minutes, reject them with a reason, mark them
 ready / out for delivery / completed, mark items out of stock until closing,
 and pause online orders.
@@ -112,8 +122,10 @@ store; HQ users ("staff status" in admin) see every store. On the first login
 allauth emails a code to confirm the email address (in development: Mailpit).
 
 **On the store's device:** press **Enable sound** once after opening the
-portal (browsers block sound until the page is touched). The screen stays on
-while the portal is open.
+portal (browsers block sound until the page is touched), then **Test sound**
+to set the computer's volume: the browser can't play louder than that. The
+bell rings faster after a minute unanswered. The screen stays on while the
+portal is open.
 
 **Ticket printing (80 mm thermal printer):** tickets print automatically when
 an order is accepted (switch **Automatic printing** off per device) and from

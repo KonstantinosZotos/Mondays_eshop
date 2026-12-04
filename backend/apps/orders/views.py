@@ -6,10 +6,14 @@ so nobody can guess other people's orders.
 
 from uuid import UUID
 
+from django.db.models import QuerySet
 from django.utils.translation import get_language
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.generics import ListAPIView
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,7 +22,14 @@ from apps.catalog.serializers import to_cart_lines
 from apps.stores.selectors import store_get
 
 from . import selectors, workflow
-from .serializers import CheckoutErrorSerializer, CheckoutInputSerializer, OrderSerializer
+from .models import Order
+from .serializers import (
+    CheckoutErrorSerializer,
+    CheckoutInputSerializer,
+    OrderSerializer,
+    OrderSummarySerializer,
+    RecentOrdersQuerySerializer,
+)
 from .services import Checkout, CheckoutError, Customer, DeliveryAddress, order_place
 
 
@@ -110,3 +121,40 @@ class OrderCancelView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(OrderSerializer(selectors.order_get(public_id=public_id)).data)
+
+
+class MyOrdersPagination(PageNumberPagination):
+    page_size = 10
+
+
+class MyOrdersView(ListAPIView):
+    """The logged-in customer's orders, newest first, 10 per page ("My orders")."""
+
+    permission_classes = [IsAuthenticated]
+    serializer_class = OrderSummarySerializer
+    pagination_class = MyOrdersPagination
+
+    def get_queryset(self) -> QuerySet[Order]:
+        return selectors.orders_of_customer(user=self.request.user)
+
+
+class RecentOrdersView(APIView):
+    """
+    Orders of the last 24 hours for the app's "your order" bubble: the ones
+    whose tracking IDs the device sends (guests), plus the logged-in
+    customer's own. Finished ones are included, so the app can show the end.
+    """
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("ids", OpenApiTypes.UUID, many=True)],
+        responses=OrderSummarySerializer(many=True),
+    )
+    def get(self, request: Request) -> Response:
+        query = RecentOrdersQuerySerializer(data={"ids": request.query_params.getlist("ids")})
+        query.is_valid(raise_exception=True)
+        orders = selectors.orders_recent(
+            public_ids=query.validated_data.get("ids", []), user=request.user
+        )[:5]
+        return Response(OrderSummarySerializer(orders, many=True).data)

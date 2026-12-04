@@ -16,6 +16,11 @@ const defaults = [
   http.get('*/_allauth/browser/v1/auth/session', () =>
     HttpResponse.json(anonymousSession, { status: 401 }),
   ),
+  // No recent orders and no order history, unless a test says otherwise.
+  http.get('*/api/v1/orders/recent/', () => HttpResponse.json([])),
+  http.get('*/api/v1/orders/mine/', () =>
+    HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
+  ),
 ]
 
 export const server = setupServer(...defaults)

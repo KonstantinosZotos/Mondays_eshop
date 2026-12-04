@@ -29,6 +29,8 @@ interface CartState {
   currency: string
   lines: CartLine[]
   addLine: (storeSlug: string, currency: string, line: NewCartLine) => void
+  /** Empty the cart and fill it with these lines (ordering again). */
+  replaceLines: (storeSlug: string, currency: string, lines: NewCartLine[]) => void
   setQuantity: (key: string, quantity: number) => void
   removeLine: (key: string) => void
   moveToStore: (storeSlug: string) => void
@@ -63,6 +65,11 @@ export const useCart = create<CartState>()(
             : [...lines, { ...line, key }]
           return { storeSlug, currency, lines: updated }
         }),
+
+      replaceLines: (storeSlug, currency, lines) => {
+        set({ storeSlug, currency, lines: [] })
+        for (const line of lines) useCart.getState().addLine(storeSlug, currency, line)
+      },
 
       setQuantity: (key, quantity) =>
         set((state) => ({

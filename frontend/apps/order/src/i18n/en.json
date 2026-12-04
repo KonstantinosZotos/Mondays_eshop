@@ -196,5 +196,47 @@
       "cancelled": "Cancelled",
       "estimate_changed": "New time: {{time}}"
     }
+  },
+  "reorder": {
+    "button": "Order this again",
+    "replaceCart": "Your cart will be replaced with the items of this order. Continue?",
+    "added_one": "We added {{count}} item to your cart, at today's prices.",
+    "added_other": "We added {{count}} items to your cart, at today's prices.",
+    "skipped_one": "{{count}} item is no longer available and wasn't added.",
+    "skipped_other": "{{count}} items are no longer available and weren't added.",
+    "none": "None of the items of this order are available right now.",
+    "close": "Close"
+  },
+  "myOrders": {
+    "title": "My orders",
+    "empty": "You haven't ordered yet.",
+    "newer": "Newer",
+    "older": "Older",
+    "status": {
+      "pending": "Waiting",
+      "accepted": "Being prepared",
+      "ready": "Ready",
+      "out_for_delivery": "On the way",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "not_responded": "No answer",
+      "cancelled": "Cancelled"
+    },
+    "showAll": "All orders ({{count}})",
+    "showLatest": "Only the latest"
+  },
+  "bubble": {
+    "label": "Order #{{number}}",
+    "pending": "Waiting for the store to confirm",
+    "accepted": "Being prepared",
+    "accepted_delivery": "Being prepared · arrives at {{time}}",
+    "accepted_pickup": "Being prepared · ready at {{time}}",
+    "ready": "Ready for pickup!",
+    "out_for_delivery": "On the way · arrives at {{time}}",
+    "completed": "Completed. Enjoy!",
+    "rejected": "Not accepted · see why",
+    "not_responded": "Cancelled · the store didn't answer",
+    "cancelled": "Cancelled",
+    "hide": "Hide"
   }
 }

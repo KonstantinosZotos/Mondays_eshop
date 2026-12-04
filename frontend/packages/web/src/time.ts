@@ -9,3 +9,16 @@ export function formatTime(moment: string | Date, language: string): string {
     hourCycle: 'h23', // Greek formatting would otherwise use "03:58 μ.μ."
   }).format(new Date(moment))
 }
+
+/** Date and time for lists: "7 Δεκ 2026, 15:58". */
+export function formatDateTime(moment: string | Date, language: string): string {
+  return new Intl.DateTimeFormat(language === 'el' ? 'el-GR' : 'en-GB', {
+    timeZone: STORE_TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(moment))
+}

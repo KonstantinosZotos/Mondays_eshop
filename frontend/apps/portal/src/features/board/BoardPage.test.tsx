@@ -44,6 +44,7 @@ describe('orders board', () => {
     // (7:29 if a second passes before the check)
     expect(card).toHaveTextContent(/Αυτόματη ακύρωση σε 7:(30|29)/)
     expect(screen.getByRole('link', { name: /Παραγγελίες/ })).toHaveTextContent('1') // pending badge
+    expect(document.querySelector('.alarm-flash')).toBeInTheDocument() // flashing screen edge
   })
 
   it('accepts with one tap on the minutes and prints the ticket', async () => {
@@ -88,6 +89,7 @@ describe('orders board', () => {
     const card = within(column).getByRole('article', { name: '#100245' })
     expect(card).toHaveTextContent('Παράδοση στις 12:37')
     expect(within(card).getByRole('button', { name: 'Στον δρόμο' })).toBeInTheDocument()
+    expect(document.querySelector('.alarm-flash')).not.toBeInTheDocument() // nothing waiting
   })
 
   it('does not auto-print when the device setting is off', async () => {

@@ -24,6 +24,7 @@ import {
 } from '../account/session'
 import { useCart } from '../cart/cartStore'
 import { useCartQuote } from '../cart/quote'
+import { useRecentOrderIds } from '../orders/recentOrders'
 import { useOrderSetup } from '../stores/orderSetup'
 import { useStore } from '../stores/queries'
 import { SetupBar } from '../stores/SetupBar'
@@ -82,6 +83,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const loggedIn = useIsLoggedIn()
   const setup = useOrderSetup()
   const cart = useCart()
+  const rememberOrder = useRecentOrderIds((state) => state.remember)
   const addresses = useAddresses()
 
   const chosenHere = setup.storeSlug === storeSlug && setup.fulfilment !== null
@@ -154,6 +156,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
         }),
       )
       onPlaced()
+      rememberOrder(order.public_id) // for the "your order" bubble
       cart.clear()
       void navigate(`/order/${order.public_id}`, { replace: true })
     } catch (error) {

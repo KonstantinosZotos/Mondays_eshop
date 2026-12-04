@@ -33,6 +33,7 @@ export const T = {
   resume: 'Συνέχεια παραγγελιών',
   enableSound: 'Ενεργοποίηση ήχου',
   soundOn: 'Ήχος ενεργός',
+  testSound: 'Δοκιμή ήχου',
   autoPrint: 'Αυτόματη εκτύπωση',
 
   // Board

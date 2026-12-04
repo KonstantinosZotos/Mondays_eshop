@@ -6,6 +6,8 @@ import { useParams } from 'react-router'
 import { ErrorState, LoadingState, NotFoundState } from '../../components/states'
 import { CartBar } from '../cart/CartBar'
 import { CartPanel } from '../cart/CartPanel'
+import { ReorderNotice } from '../orders/ReorderNotice'
+import { useApplyReorder } from '../orders/useReorder'
 import { useStore } from '../stores/queries'
 import { SetupBar } from '../stores/SetupBar'
 import { StatusBadge, StoreBanner } from '../stores/StoreBanner'
@@ -21,6 +23,7 @@ export function MenuPage() {
   const store = useStore(storeSlug)
   const menu = useMenu(storeSlug)
   const [openProduct, setOpenProduct] = useState<MenuProduct | null>(null)
+  const reorder = useApplyReorder(storeSlug, menu.data)
 
   if (store.error instanceof ApiError && store.error.status === 404) {
     return <NotFoundState message={t('stores.notFound')} />
@@ -53,6 +56,7 @@ export function MenuPage() {
             <div className="empty:hidden">
               <StoreBanner store={store.data} />
             </div>
+            {reorder.result && <ReorderNotice result={reorder.result} onClose={reorder.dismiss} />}
           </section>
 
           {categories.length === 0 ? (

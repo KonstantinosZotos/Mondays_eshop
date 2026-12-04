@@ -37,17 +37,27 @@ export const pendingOrder: PortalOrder = {
   payment_method: 'cash',
   items: [
     {
+      product_id: 1,
       product_name: 'Φρέντο Εσπρέσο',
       quantity: 1,
       unit_price: '3.40',
       line_total: '3.40',
       modifiers: [
-        { group_name: 'Γάλα', modifier_name: 'Γάλα βρώμης', price: '0.40', children: [] },
         {
+          modifier_id: 202,
+          group_name: 'Γάλα',
+          modifier_name: 'Γάλα βρώμης',
+          price: '0.40',
+          children: [],
+        },
+        {
+          modifier_id: 302,
           group_name: 'Έξτρα',
           modifier_name: 'Σιρόπι',
           price: '0.00',
-          children: [{ group_name: 'Γεύση', modifier_name: 'Καραμέλα', price: '0.00' }],
+          children: [
+            { modifier_id: 401, group_name: 'Γεύση', modifier_name: 'Καραμέλα', price: '0.00' },
+          ],
         },
       ],
     },
