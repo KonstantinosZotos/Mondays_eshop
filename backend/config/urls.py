@@ -5,6 +5,7 @@ Top-level URL routes.
 - /api/health/    is the API up and can it reach the database?
 - /api/schema/    machine-readable OpenAPI description of the API
 - /api/docs/      interactive API documentation (Swagger UI)
+- /media/...      uploaded images (development only)
 - /api/v1/...     feature endpoints, versioned so the mobile app can't break
                   when the API changes later
 - /_allauth/...   signup, login, email verification, password reset (allauth)
@@ -13,6 +14,8 @@ Top-level URL routes.
                   /_allauth/openapi.html    documentation of these endpoints
 """
 
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
@@ -21,6 +24,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 api_v1_patterns: list = [
     path("accounts/", include("apps.accounts.urls")),
     path("stores/", include("apps.stores.urls")),
+    path("", include("apps.catalog.urls")),  # /api/v1/stores/<slug>/menu/
 ]
 
 urlpatterns = [
@@ -31,3 +35,8 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
     path("_allauth/", include("allauth.headless.urls")),
 ]
+
+if settings.DEBUG:
+    # Serve uploaded images (product photos) in development. In production the
+    # web server or a storage service serves them instead.
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -3,11 +3,11 @@ Opening-hours rules. These use unsaved model objects, so they need no
 database and run in milliseconds.
 """
 
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 import pytest
 
-from apps.stores.hours import STORE_TIMEZONE, is_open_at, next_opening
+from apps.stores.hours import STORE_TIMEZONE, end_of_business_day, is_open_at, next_opening
 from apps.stores.models import OpeningHours, SpecialHours, Weekday
 
 # A known week: Monday 7 December 2026 to Sunday 13 December 2026.
@@ -103,3 +103,26 @@ def test_next_opening_skips_special_closed_day():
 
 def test_next_opening_is_none_without_any_hours():
     assert next_opening(at(MONDAY, 12), [], []) is None
+
+
+# --- End of the business day (default "out of stock until") ------------------------
+
+SPLIT_SHIFT = [hours(Weekday.MONDAY, "07:00", "15:00"), hours(Weekday.MONDAY, "17:00", "23:00")]
+
+
+@pytest.mark.parametrize(
+    ("moment", "expected"),
+    [
+        (at(MONDAY, 10), at(MONDAY, 23)),  # in the first shift: end of the last one
+        (at(MONDAY, 16), at(MONDAY, 23)),  # between shifts: same
+        (at(MONDAY, 23, 30), at(MONDAY + timedelta(days=1), 0)),  # after closing: midnight
+    ],
+)
+def test_end_of_business_day(moment, expected):
+    assert end_of_business_day(moment, SPLIT_SHIFT, []) == expected
+
+
+def test_end_of_business_day_after_midnight_is_the_night_shift_end():
+    friday_night = [hours(Weekday.FRIDAY, "18:00", "02:00")]
+
+    assert end_of_business_day(at(SATURDAY, 1), friday_night, []) == at(SATURDAY, 2)

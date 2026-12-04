@@ -56,15 +56,21 @@ pnpm dev:order
 | Login/signup API docs (allauth) | http://localhost:8000/_allauth/openapi.html |
 | Email inbox (Mailpit) | http://localhost:8025 |
 
-Create an admin login, and load the initial stores (first time only):
+Create an admin login, load the initial stores and a demo menu (first time only):
 
 ```bash
 docker compose exec backend python manage.py createsuperuser
 docker compose exec backend python manage.py load_initial_stores
+docker compose exec backend python manage.py seed_demo_menu
 ```
 
 The stores' opening hours are placeholders to
 correct in admin. Each starts with a temporary 4 km delivery zone.
+
+The demo menu is for development only: made-up prices and `DEMO-` product
+codes, in a "Greece (demo)" catalogue used by every store. See a store's menu
+at http://localhost:8000/api/v1/stores/mondays-kallithea/menu/ (add the header
+`Accept-Language: en` for English).
 
 ## Trying the login flow
 

@@ -47,8 +47,10 @@ def store_list() -> QuerySet[Store]:
     return _with_hours(Store.objects.filter(is_active=True))
 
 
-def store_get(*, slug: str) -> Store:
-    return get_object_or_404(store_list(), slug=slug)
+def store_get(*, slug: str, with_hours: bool = True) -> Store:
+    """An active store (404 if missing). Skip the hours when the status isn't needed."""
+    stores = store_list() if with_hours else Store.objects.filter(is_active=True)
+    return get_object_or_404(stores, slug=slug)
 
 
 def stores_nearby(*, latitude: float, longitude: float) -> QuerySet[Store]:

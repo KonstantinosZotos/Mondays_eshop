@@ -82,6 +82,31 @@ def next_opening(
     return None
 
 
+def end_of_business_day(
+    moment: datetime,
+    weekly: Iterable[OpeningHours],
+    special: Iterable[SpecialHours],
+) -> datetime:
+    """
+    When the store's current working day ends: the closing time of its last
+    period today. Used as the default "out of stock until".
+
+    - Inside a period that started yesterday (01:00 in an 18:00-02:00 shift),
+      it is that period's end.
+    - After the last period of the day (or on a closed day), it is midnight.
+    """
+    local = moment.astimezone(STORE_TIMEZONE)
+    weekly, special = list(weekly), list(special)
+    yesterday = local.date() - timedelta(days=1)
+    for period in periods_on(yesterday, weekly, special):
+        if period.contains(local):
+            return period.end
+    later_today = [p.end for p in periods_on(local.date(), weekly, special) if p.end > local]
+    if later_today:
+        return max(later_today)
+    return datetime.combine(local.date() + timedelta(days=1), time(0), tzinfo=STORE_TIMEZONE)
+
+
 def _period(day: date, opens: time, closes: time) -> Period:
     start = datetime.combine(day, opens, tzinfo=STORE_TIMEZONE)
     end_day = day if closes > opens else day + timedelta(days=1)

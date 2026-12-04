@@ -49,6 +49,7 @@ THIRD_PARTY_APPS = [
     "allauth",
     "allauth.account",
     "allauth.headless",
+    "adminsortable2",  # drag-and-drop ordering in admin
 ]
 
 # Our own modules. Each business area is one Django app inside apps/.
@@ -56,6 +57,7 @@ LOCAL_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.stores",
+    "apps.catalog",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

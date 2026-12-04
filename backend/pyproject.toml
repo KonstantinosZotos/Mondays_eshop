@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "django>=6.1.4",
+    "django-admin-sortable2>=2.4",
     "django-allauth[headless-spec]>=65.23.0",
     "django-environ>=0.14.0",
     "django-modeltranslation>=0.20.6",
@@ -11,6 +12,7 @@ dependencies = [
     "djangorestframework>=3.18.3",
     "drf-spectacular>=0.30.0",
     "gunicorn>=27.0.1",
+    "pillow>=13.0.0",
     "psycopg[binary]>=3.3.9",
 ]
 
@@ -40,3 +42,8 @@ select = ["E", "W", "F", "I", "B", "UP", "DJ"]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
 addopts = "--strict-markers"
+filterwarnings = [
+    # django-admin-sortable2 2.4 still uses the old get_actions() signature.
+    # Harmless for now; remove this line once the library is updated.
+    "ignore:Overriding get_actions:django.utils.deprecation.RemovedInDjango2028Warning",
+]

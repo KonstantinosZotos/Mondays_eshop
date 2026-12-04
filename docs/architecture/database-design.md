@@ -360,9 +360,16 @@ Freddo Espresso                          €3.00  (from the catalogue)
 catalogue overrides it (e.g. +€0.60 abroad). Product prices always come from
 the catalogue.
 
-**Validation** (in the catalog services, checked again at checkout): the number
-of choices is within min/max, nesting is limited to 2 levels, and chosen
-modifiers belong to the product.
+**Validation** (`apps/catalog/pricing.py`, used again at checkout): the number
+of choices is within min/max, nesting is limited to 2 levels (a modifier can
+open a group, whose options open nothing), and chosen modifiers belong to the
+product. Admin also refuses deeper nesting when HQ links groups, and the
+database refuses a group whose maximum is 0 or below its minimum.
+
+**Out of stock on the menu:** out-of-stock products and modifiers are shown
+greyed out, not hidden. A product (or modifier) whose *required* group has
+fewer options in stock than its minimum is greyed out too, since it can't be
+ordered.
 
 ---
 
