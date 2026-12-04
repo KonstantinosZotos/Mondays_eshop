@@ -115,6 +115,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Place an order. The server prices it again; prices from the app are never used. */
+        post: operations["v1_orders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{public_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An order by its tracking ID (confirmation and tracking page). */
+        get: operations["v1_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stores/": {
         parameters: {
             query?: never;
@@ -294,9 +328,61 @@ export interface components {
             fulfilment: components["schemas"]["FulfilmentEnum"];
             lines: components["schemas"]["CartLineInputRequest"][];
         };
+        /** @description Why an order couldn't be placed. */
+        CheckoutError: {
+            /** @description e.g. cart_not_orderable, outside_delivery_zone */
+            code: string;
+            /** @description A message to show the customer. */
+            detail: string;
+            problems: string[];
+            lines: components["schemas"]["CheckoutLineError"][];
+        };
+        CheckoutInputRequest: {
+            /** @description A random ID the app creates once per checkout (e.g. a UUID). Sending the same one again returns the same order instead of creating a second one. */
+            idempotency_key: string;
+            /** @description The store's slug. */
+            store: string;
+            fulfilment: components["schemas"]["FulfilmentEnum"];
+            payment_method: components["schemas"]["PaymentMethodEnum"];
+            customer: components["schemas"]["CustomerInputRequest"];
+            /** @description Required for delivery. */
+            delivery_address?: components["schemas"]["DeliveryAddressInputRequest"] | null;
+            /** @default  */
+            notes?: string;
+            lines: components["schemas"]["CartLineInputRequest"][];
+        };
+        CheckoutLineError: {
+            /** @description Position of the line in the request. */
+            index: number;
+            code: string;
+            message: string;
+        };
+        CustomerInputRequest: {
+            name: string;
+            /**
+             * Format: email
+             * @description Required for guests; logged-in customers use their account's.
+             */
+            email?: string;
+            phone: string;
+        };
         DeleteAccountInputRequest: {
             /** @description Current password, to confirm. */
             password: string;
+        };
+        DeliveryAddressInputRequest: {
+            street: string;
+            street_number: string;
+            floor: string;
+            doorbell_name: string;
+            city: string;
+            postal_code: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** @default  */
+            notes?: string;
         };
         DeliveryCheck: {
             delivers: boolean;
@@ -404,6 +490,115 @@ export interface components {
             /** Format: time */
             readonly closes_at: string;
         };
+        /** @description An order as the customer sees it (confirmation and tracking page). */
+        Order: {
+            /**
+             * Tracking ID
+             * Format: uuid
+             * @description In tracking links: long and random, so links can't be guessed.
+             */
+            readonly public_id: string;
+            /**
+             * Order number
+             * @description Short number for people: 100245. From a database sequence.
+             */
+            readonly number: string;
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            readonly fulfilment: components["schemas"]["FulfilmentEnum"];
+            readonly store: components["schemas"]["OrderStore"];
+            readonly customer_name: string;
+            /** Street */
+            readonly delivery_street: string;
+            /** Street number */
+            readonly delivery_street_number: string;
+            /** Floor */
+            readonly delivery_floor: string;
+            /** Name on doorbell */
+            readonly delivery_doorbell_name: string;
+            /** City */
+            readonly delivery_city: string;
+            /** Order notes */
+            readonly customer_notes: string;
+            /** Format: date-time */
+            readonly placed_at: string;
+            /**
+             * Format: date-time
+             * @description The store must answer by then, or the order is cancelled.
+             */
+            readonly accept_by: string;
+            /** Format: date-time */
+            readonly accepted_at: string | null;
+            /**
+             * Estimated time
+             * Format: date-time
+             * @description Ready (pickup) or arrival time.
+             */
+            readonly estimated_at: string | null;
+            readonly rejection_reason: string;
+            readonly currency: string;
+            /** Format: decimal */
+            readonly subtotal: string;
+            /**
+             * Discounts
+             * Format: decimal
+             */
+            readonly discount_total: string;
+            /** Format: decimal */
+            readonly delivery_fee: string;
+            /** Format: decimal */
+            readonly total: string;
+            readonly payment_method: components["schemas"]["PaymentMethodEnum"];
+            readonly items: components["schemas"]["OrderItem"][];
+        };
+        OrderItem: {
+            /** Product */
+            readonly product_name: string;
+            readonly quantity: number;
+            /**
+             * Format: decimal
+             * @description Including options.
+             */
+            readonly unit_price: string;
+            /** Format: decimal */
+            readonly line_total: string;
+            readonly modifiers: components["schemas"]["OrderModifier"][];
+        };
+        OrderModifier: {
+            /** Group */
+            readonly group_name: string;
+            /** Option */
+            readonly modifier_name: string;
+            /** Format: decimal */
+            readonly price: string;
+            readonly children: components["schemas"]["OrderNestedModifier"][];
+        };
+        /** @description An option chosen inside another one (Caramel under Syrup). */
+        OrderNestedModifier: {
+            /** Group */
+            readonly group_name: string;
+            /** Option */
+            readonly modifier_name: string;
+            /** Format: decimal */
+            readonly price: string;
+        };
+        /**
+         * @description * `pending` - Waiting for the store
+         *     * `accepted` - Accepted
+         *     * `ready` - Ready for pickup
+         *     * `out_for_delivery` - Out for delivery
+         *     * `completed` - Completed
+         *     * `rejected` - Rejected
+         *     * `not_responded` - Store did not respond
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        OrderStatusEnum: "pending" | "accepted" | "ready" | "out_for_delivery" | "completed" | "rejected" | "not_responded" | "cancelled";
+        OrderStore: {
+            slug: string;
+            name: string;
+            address: string;
+            phone: string;
+        };
         PatchedAddressInputRequest: {
             label?: string;
             street?: string;
@@ -438,6 +633,13 @@ export interface components {
              */
             marketing_opt_in?: boolean;
         };
+        /**
+         * @description * `cash` - Cash
+         *     * `card_on_delivery` - Card on delivery
+         *     * `pay_at_store` - Pay at the store
+         * @enum {string}
+         */
+        PaymentMethodEnum: "cash" | "card_on_delivery" | "pay_at_store";
         /**
          * @description * `el` - Ελληνικά
          *     * `en` - English
@@ -796,6 +998,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_orders_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckoutInputRequest"];
+                "multipart/form-data": components["schemas"]["CheckoutInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutError"];
+                };
+            };
+        };
+    };
+    v1_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
             };
         };
     };

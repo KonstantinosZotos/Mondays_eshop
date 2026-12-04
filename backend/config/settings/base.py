@@ -58,6 +58,7 @@ LOCAL_APPS = [
     "apps.accounts",
     "apps.stores",
     "apps.catalog",
+    "apps.orders",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -212,6 +213,13 @@ MAILERS = {
     },
 }
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mondays <no-reply@mondayscafe.gr>")
+
+# ---------------------------------------------------------------------------
+# Orders
+# ---------------------------------------------------------------------------
+
+# Minutes a store has to accept a new order before it is cancelled automatically.
+ORDER_ACCEPT_MINUTES = 10
 
 # ---------------------------------------------------------------------------
 # Django REST Framework

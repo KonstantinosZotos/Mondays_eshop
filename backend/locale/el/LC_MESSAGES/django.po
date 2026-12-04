@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 14:46+0200\n"
+"POT-Creation-Date: 2026-12-04 15:22+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -447,6 +447,307 @@ msgstr "Monday's · It's a happy start"
 msgid "The file is too large. The maximum size is %(max)s MB."
 msgstr "Το αρχείο είναι πολύ μεγάλο. Το μέγιστο μέγεθος είναι %(max)s MB."
 
+#| msgid "location"
+msgid "options"
+msgstr "επιλογές"
+
+msgid "Customer"
+msgstr "Πελάτης"
+
+#| msgid "Ordering"
+msgid "Order"
+msgstr "Παραγγελία"
+
+msgid "Totals"
+msgstr "Σύνολα"
+
+#| msgid "Stores"
+msgid "Store answer"
+msgstr "Απάντηση καταστήματος"
+
+#| msgid "Ordering"
+msgid "Orders"
+msgstr "Παραγγελίες"
+
+#| msgid "notes for the courier"
+msgid "Waiting for the store"
+msgstr "Αναμονή καταστήματος"
+
+msgid "Accepted"
+msgstr "Έγινε αποδεκτή"
+
+#| msgid "offers pickup"
+msgid "Ready for pickup"
+msgstr "Έτοιμη για παραλαβή"
+
+#| msgid "offers delivery"
+msgid "Out for delivery"
+msgstr "Καθ' οδόν"
+
+msgid "Completed"
+msgstr "Ολοκληρώθηκε"
+
+#| msgid "pre-selected"
+msgid "Rejected"
+msgstr "Απορρίφθηκε"
+
+msgid "Store did not respond"
+msgstr "Το κατάστημα δεν απάντησε"
+
+msgid "Cancelled"
+msgstr "Ακυρώθηκε"
+
+msgid "Cash"
+msgstr "Μετρητά"
+
+#| msgid "offers delivery"
+msgid "Card on delivery"
+msgstr "Κάρτα κατά την παράδοση"
+
+msgid "Pay at the store"
+msgstr "Πληρωμή στο κατάστημα"
+
+msgid "Pending"
+msgstr "Εκκρεμεί"
+
+msgid "Paid"
+msgstr "Πληρώθηκε"
+
+msgid "Failed"
+msgstr "Απέτυχε"
+
+msgid "Refunded"
+msgstr "Επιστράφηκαν"
+
+msgid "tracking ID"
+msgstr "κωδικός παρακολούθησης"
+
+msgid "In tracking links: long and random, so links can't be guessed."
+msgstr ""
+"Στους συνδέσμους παρακολούθησης: μακρύς και τυχαίος, ώστε να μην μαντεύεται."
+
+#| msgid "street number"
+msgid "order number"
+msgstr "αριθμός παραγγελίας"
+
+msgid "Short number for people: 100245. From a database sequence."
+msgstr ""
+"Σύντομος αριθμός για ανθρώπους: 100245. Από ακολουθία της βάσης δεδομένων."
+
+msgid "idempotency key"
+msgstr "κλειδί μοναδικότητας"
+
+msgid ""
+"Sent by the app with each checkout, so a double click creates one order."
+msgstr ""
+"Το στέλνει η εφαρμογή σε κάθε ολοκλήρωση, ώστε ένα διπλό κλικ να δημιουργεί "
+"μία παραγγελία."
+
+msgid "customer account"
+msgstr "λογαριασμός πελάτη"
+
+msgid "Empty for guests."
+msgstr "Κενό για επισκέπτες."
+
+msgid "fulfilment"
+msgstr "τρόπος παραλαβής"
+
+#| msgid "preferred language"
+msgid "language"
+msgstr "γλώσσα"
+
+#| msgid "last name"
+msgid "customer name"
+msgstr "όνομα πελάτη"
+
+msgid "customer email"
+msgstr "email πελάτη"
+
+msgid "customer phone"
+msgstr "τηλέφωνο πελάτη"
+
+#| msgid "delivery zone"
+msgid "delivery location"
+msgstr "τοποθεσία παράδοσης"
+
+msgid "order notes"
+msgstr "σημειώσεις παραγγελίας"
+
+msgid "requested for"
+msgstr "ζητήθηκε για"
+
+msgid "Empty = as soon as possible."
+msgstr "Κενό = το συντομότερο δυνατό."
+
+#| msgid "updated at"
+msgid "placed at"
+msgstr "υποβλήθηκε"
+
+msgid "accept by"
+msgstr "αποδοχή έως"
+
+msgid "The store must answer by then, or the order is cancelled."
+msgstr ""
+"Το κατάστημα πρέπει να απαντήσει έως τότε, αλλιώς η παραγγελία ακυρώνεται."
+
+#| msgid "created at"
+msgid "accepted at"
+msgstr "έγινε αποδεκτή"
+
+msgid "estimated time"
+msgstr "εκτιμώμενη ώρα"
+
+msgid "Ready (pickup) or arrival time."
+msgstr "Ώρα που θα είναι έτοιμη (παραλαβή) ή ώρα άφιξης."
+
+#| msgid "created at"
+msgid "completed at"
+msgstr "ολοκληρώθηκε"
+
+msgid "rejection reason"
+msgstr "λόγος απόρριψης"
+
+msgid "subtotal"
+msgstr "υποσύνολο"
+
+msgid "discounts"
+msgstr "εκπτώσεις"
+
+msgid "delivery fee"
+msgstr "κόστος παράδοσης"
+
+msgid "total"
+msgstr "σύνολο"
+
+msgid "payment method"
+msgstr "τρόπος πληρωμής"
+
+#| msgid "status"
+msgid "payment status"
+msgstr "κατάσταση πληρωμής"
+
+#| msgid "sort order"
+msgid "order"
+msgstr "παραγγελία"
+
+#| msgid "sort order"
+msgid "orders"
+msgstr "παραγγελίες"
+
+#| msgid "product price"
+msgid "unit price"
+msgstr "τιμή μονάδας"
+
+msgid "Including options."
+msgstr "Μαζί με τις επιλογές."
+
+msgid "quantity"
+msgstr "ποσότητα"
+
+msgid "line total"
+msgstr "σύνολο γραμμής"
+
+msgid "notes"
+msgstr "σημειώσεις"
+
+msgid "order item"
+msgstr "προϊόν παραγγελίας"
+
+msgid "order items"
+msgstr "προϊόντα παραγγελίας"
+
+msgid "item"
+msgstr "προϊόν"
+
+msgid "chosen under"
+msgstr "επιλέχθηκε κάτω από"
+
+msgid "For nested choices: Syrup -> Caramel."
+msgstr "Για εμφωλευμένες επιλογές: Σιρόπι -> Καραμέλα."
+
+#| msgid "location"
+msgid "option"
+msgstr "επιλογή"
+
+msgid "item option"
+msgstr "επιλογή προϊόντος"
+
+msgid "item options"
+msgstr "επιλογές προϊόντος"
+
+msgid "Coupon"
+msgstr "Κουπόνι"
+
+msgid "Points"
+msgstr "Πόντοι"
+
+msgid "Stamp card reward"
+msgstr "Δώρο κάρτας σφραγίδων"
+
+msgid "source"
+msgstr "προέλευση"
+
+msgid "amount"
+msgstr "ποσό"
+
+msgid "discount"
+msgstr "έκπτωση"
+
+msgid "Placed"
+msgstr "Υποβλήθηκε"
+
+msgid "Status changed"
+msgstr "Αλλαγή κατάστασης"
+
+msgid "Estimate changed"
+msgstr "Αλλαγή εκτιμώμενης ώρας"
+
+msgid "event"
+msgstr "συμβάν"
+
+msgid "from"
+msgstr "από"
+
+msgid "to"
+msgstr "σε"
+
+msgid "by"
+msgstr "από"
+
+msgid "Empty = the customer or the system."
+msgstr "Κενό = ο πελάτης ή το σύστημα."
+
+msgid "note"
+msgstr "σημείωση"
+
+msgid "time"
+msgstr "ώρα"
+
+msgid "order event"
+msgstr "συμβάν παραγγελίας"
+
+msgid "order history"
+msgstr "ιστορικό παραγγελίας"
+
+msgid "This field is required."
+msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
+
+msgid "Your cart can't be ordered as it is. Please check it and try again."
+msgstr ""
+"Το καλάθι σας δεν μπορεί να παραγγελθεί όπως είναι. Ελέγξτε το και δοκιμάστε"
+" ξανά."
+
+#| msgid "This option isn't available for this product."
+msgid "This payment method isn't available for this order."
+msgstr "Αυτός ο τρόπος πληρωμής δεν είναι διαθέσιμος για αυτή την παραγγελία."
+
+msgid "Please add a delivery address."
+msgstr "Προσθέστε διεύθυνση παράδοσης."
+
+#| msgid "The store doesn't offer this option."
+msgid "This store doesn't deliver to this address."
+msgstr "Το κατάστημα δεν κάνει παράδοση σε αυτή τη διεύθυνση."
+
 msgid "Contact and location"
 msgstr "Επικοινωνία και τοποθεσία"
 
@@ -510,9 +811,6 @@ msgstr "παραλαβή από το κατάστημα"
 
 msgid "offers delivery"
 msgstr "παράδοση"
-
-msgid "delivery fee"
-msgstr "κόστος παράδοσης"
 
 msgid "minimum order for delivery"
 msgstr "ελάχιστη παραγγελία για παράδοση"
@@ -710,8 +1008,8 @@ msgid ""
 "Someone asked to reset the password of <strong>%(email)s</strong>, but there"
 " is no Monday's account with this email."
 msgstr ""
-"Κάποιος ζήτησε αλλαγή κωδικού πρόσβασης για το <strong>%(email)s</strong>, αλλά "
-"δεν υπάρχει λογαριασμός Monday's με αυτό το email."
+"Κάποιος ζήτησε αλλαγή κωδικού πρόσβασης για το <strong>%(email)s</strong>, "
+"αλλά δεν υπάρχει λογαριασμός Monday's με αυτό το email."
 
 msgid "If it was you,"
 msgstr "Αν ήσασταν εσείς,"

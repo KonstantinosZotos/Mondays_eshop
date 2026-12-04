@@ -388,7 +388,7 @@ erDiagram
     ORDER {
         bigint id PK
         uuid public_id UK "in tracking links; can't be guessed"
-        string number UK "shown to people: 100245"
+        string number UK "shown to people: 100245 (PostgreSQL sequence)"
         string idempotency_key UK "stops double-click duplicates"
         bigint user_id FK "empty for guests"
         bigint store_id FK
@@ -404,6 +404,7 @@ erDiagram
         string delivery_doorbell_name
         string delivery_city
         string delivery_postal_code
+        string delivery_notes "for the courier"
         point delivery_location
         text customer_notes
         datetime requested_for "empty = ASAP; scheduled orders later"
@@ -438,6 +439,7 @@ erDiagram
         bigint order_item_id FK
         bigint parent_id FK "for nested choices (syrup to flavour)"
         bigint modifier_id FK "kept for reports"
+        string modifier_sku "snapshot: xqpos ID, if any"
         string group_name "snapshot"
         string modifier_name "snapshot"
         decimal price "snapshot"

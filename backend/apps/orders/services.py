@@ -1,0 +1,237 @@
+"""
+Placing orders.
+
+order_place() never trusts prices or availability sent by the app: it prices
+the cart again on the server (catalog.cart.quote_cart, the same function the
+cart uses), checks the delivery address against the store's zones, and saves
+a snapshot of everything in one transaction.
+"""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from django.conf import settings
+from django.contrib.gis.geos import Point
+from django.db import IntegrityError, connection, transaction
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
+
+from apps.accounts.models import User
+from apps.catalog.cart import CartLine, CartQuote, Fulfilment, quote_cart
+from apps.catalog.pricing import PricedModifier
+from apps.stores.models import Store
+from apps.stores.selectors import store_delivers_to
+
+from .models import (
+    PAYMENT_METHODS_FOR,
+    Order,
+    OrderEvent,
+    OrderItem,
+    OrderItemModifier,
+    OrderStatus,
+)
+from .signals import order_placed
+
+# --- Input --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Customer:
+    name: str
+    email: str
+    phone: str
+
+
+@dataclass(frozen=True)
+class DeliveryAddress:
+    street: str
+    street_number: str
+    floor: str
+    doorbell_name: str
+    city: str
+    postal_code: str
+    latitude: float
+    longitude: float
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class Checkout:
+    """Everything the customer submitted at checkout (prices are not part of it)."""
+
+    idempotency_key: str
+    store: Store  # with opening hours (stores.selectors.store_get)
+    fulfilment: str
+    payment_method: str
+    customer: Customer
+    lines: list[CartLine]
+    language: str
+    user: User | None = None
+    delivery: DeliveryAddress | None = None
+    notes: str = ""
+
+
+class CheckoutError(Exception):
+    """The order can't be placed. `code` says why; the app shows `message`."""
+
+    def __init__(self, code: str, message: str, *, problems=(), line_errors=()) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.problems = list(problems)  # cart problems, e.g. ["below_minimum"]
+        self.line_errors = list(line_errors)  # [{"index", "code", "message"}]
+
+
+# --- Placing an order ------------------------------------------------------------------
+
+
+def order_place(*, checkout: Checkout, now: datetime | None = None) -> tuple[Order, bool]:
+    """
+    Create the order, or return the one already created with this idempotency
+    key (a double click or a network retry). Returns (order, created).
+    """
+    existing = Order.objects.filter(idempotency_key=checkout.idempotency_key).first()
+    if existing:
+        return existing, False
+
+    now = now or timezone.now()
+    _check_fulfilment(checkout)
+    # Checked in the customer's language, so error messages are in their language...
+    _quote_or_error(checkout, now)
+    # ...but saved in Greek: stores (and xqpos) always see the Greek names.
+    with translation.override(settings.LANGUAGE_CODE):
+        quote = _quote_or_error(checkout, now)
+
+    try:
+        with transaction.atomic():
+            order = _create_order(checkout, quote, now)
+    except IntegrityError:
+        # The same checkout arrived twice at the same moment; the other request won.
+        return Order.objects.get(idempotency_key=checkout.idempotency_key), False
+
+    transaction.on_commit(lambda: order_placed.send(sender=Order, order=order))
+    return order, True
+
+
+def _quote_or_error(checkout: Checkout, now: datetime) -> CartQuote:
+    """The server's price for the cart, or CheckoutError if it can't be ordered."""
+    quote = quote_cart(
+        store=checkout.store, fulfilment=checkout.fulfilment, lines=checkout.lines, at=now
+    )
+    if not quote.can_checkout:
+        raise CheckoutError(
+            "cart_not_orderable",
+            _("Your cart can't be ordered as it is. Please check it and try again."),
+            problems=quote.problems,
+            line_errors=[
+                {"index": line.index, "code": line.error_code, "message": line.error_message}
+                for line in quote.lines
+                if line.priced is None
+            ],
+        )
+    return quote
+
+
+def _check_fulfilment(checkout: Checkout) -> None:
+    if checkout.payment_method not in PAYMENT_METHODS_FOR[checkout.fulfilment]:
+        raise CheckoutError(
+            "payment_method_not_allowed", _("This payment method isn't available for this order.")
+        )
+    if checkout.fulfilment == Fulfilment.DELIVERY:
+        address = checkout.delivery
+        if address is None:
+            raise CheckoutError("delivery_address_required", _("Please add a delivery address."))
+        if not store_delivers_to(
+            store=checkout.store, latitude=address.latitude, longitude=address.longitude
+        ):
+            raise CheckoutError(
+                "outside_delivery_zone", _("This store doesn't deliver to this address.")
+            )
+
+
+def _create_order(checkout: Checkout, quote: CartQuote, now: datetime) -> Order:
+    address = checkout.delivery or _NO_ADDRESS
+    customer = checkout.customer
+    order = Order.objects.create(
+        number=_next_order_number(),
+        idempotency_key=checkout.idempotency_key,
+        user=checkout.user,
+        store=checkout.store,
+        fulfilment=checkout.fulfilment,
+        language=checkout.language,
+        # Logged-in customers always use their account's (verified) email.
+        customer_name=customer.name,
+        customer_email=checkout.user.email if checkout.user else customer.email,
+        customer_phone=customer.phone,
+        delivery_street=address.street,
+        delivery_street_number=address.street_number,
+        delivery_floor=address.floor,
+        delivery_doorbell_name=address.doorbell_name,
+        delivery_city=address.city,
+        delivery_postal_code=address.postal_code,
+        delivery_notes=address.notes,
+        delivery_location=(
+            Point(address.longitude, address.latitude, srid=4326) if checkout.delivery else None
+        ),
+        customer_notes=checkout.notes,
+        placed_at=now,
+        accept_by=now + timedelta(minutes=settings.ORDER_ACCEPT_MINUTES),
+        currency=quote.currency,
+        subtotal=quote.subtotal,
+        delivery_fee=quote.delivery_fee,
+        total=quote.total,
+        payment_method=checkout.payment_method,
+    )
+    for line in quote.lines:
+        priced = line.priced
+        item = OrderItem.objects.create(
+            order=order,
+            product_id=priced.product_id,
+            product_sku=priced.sku,
+            product_name=priced.name,
+            unit_price=priced.unit_price,
+            quantity=priced.quantity,
+            vat_rate=priced.vat_rate,
+            line_total=priced.total,
+        )
+        _save_modifiers(item, priced.modifiers, parent=None)
+    OrderEvent.objects.create(
+        order=order, event_type=OrderEvent.Type.PLACED, to_status=OrderStatus.PENDING
+    )
+    return order
+
+
+def _save_modifiers(item: OrderItem, modifiers, *, parent: OrderItemModifier | None) -> None:
+    modifier: PricedModifier
+    for modifier in modifiers:
+        saved = OrderItemModifier.objects.create(
+            order_item=item,
+            parent=parent,
+            modifier_id=modifier.modifier_id,
+            modifier_sku=modifier.sku,
+            group_name=modifier.group_name,
+            modifier_name=modifier.name,
+            price=modifier.price,
+        )
+        _save_modifiers(item, modifier.children, parent=saved)
+
+
+def _next_order_number() -> str:
+    """The next value of the database sequence (see the migration): 100001, 100002..."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT nextval('orders_order_number_seq')")
+        return str(cursor.fetchone()[0])
+
+
+@dataclass(frozen=True)
+class _NoAddress:
+    street: str = ""
+    street_number: str = ""
+    floor: str = ""
+    doorbell_name: str = ""
+    city: str = ""
+    postal_code: str = ""
+    notes: str = ""
+
+
+_NO_ADDRESS = _NoAddress()  # pickup orders keep the address fields empty

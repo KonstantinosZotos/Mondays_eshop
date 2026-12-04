@@ -58,7 +58,6 @@
     "storeNotOpen": "The store isn't taking orders right now.",
     "fulfilmentUnavailable": "The store doesn't offer this option.",
     "checkout": "Checkout",
-    "checkoutSoon": "Checkout is coming soon.",
     "backToMenu": "Back to the menu"
   },
   "setup": {
@@ -141,5 +140,41 @@
     "deleteHint": "Your account and saved addresses are deleted permanently.",
     "confirmWithPassword": "Confirm with your password",
     "deleteForever": "Delete permanently"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Contact details",
+    "name": "Full name",
+    "guestHint": "You're ordering as a guest. Have an account?",
+    "emailHint": "We'll send the order confirmation here.",
+    "delivery": "Delivery",
+    "pickup": "Pickup",
+    "pickupFrom": "Pickup from: {{store}}",
+    "payment": "Payment",
+    "notes": "Order notes",
+    "notesPlaceholder": "e.g. no ice, allergies",
+    "placeOrder": "Place order · {{total}}",
+    "paymentMethods": {
+      "cash": "Cash",
+      "card_on_delivery": "Card on delivery",
+      "pay_at_store": "Pay at the store (cash or card)"
+    }
+  },
+  "order": {
+    "number": "Order #{{number}}",
+    "thanks": "Thank you, {{name}}!",
+    "details": "Order details",
+    "storePhone": "Store phone",
+    "notFound": "Order not found.",
+    "status": {
+      "pending": "Waiting for {{store}} to accept your order (usually within a few minutes).",
+      "accepted": "{{store}} accepted your order and is preparing it.",
+      "ready": "Your order is ready for pickup.",
+      "out_for_delivery": "Your order is on its way.",
+      "completed": "Your order is complete. Enjoy!",
+      "rejected": "Sorry, {{store}} can't take your order.",
+      "not_responded": "{{store}} didn't respond in time, so the order was cancelled.",
+      "cancelled": "The order was cancelled."
+    }
   }
 }

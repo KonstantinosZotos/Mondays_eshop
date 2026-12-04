@@ -1,5 +1,5 @@
 /** Test data shaped exactly like the API's answers (checked by TypeScript). */
-import type { components, Menu, MenuProduct, Store, StoreWithDistance } from '@mondays/api'
+import type { components, Menu, MenuProduct, Order, Store, StoreWithDistance } from '@mondays/api'
 
 export const freddo: MenuProduct = {
   id: 1,
@@ -176,4 +176,39 @@ export function quoteFor(
     can_checkout: true,
     ...overrides,
   }
+}
+
+export const placedOrder: Order = {
+  public_id: '3f2b8c1e-0000-4000-8000-000000000001',
+  number: '100245',
+  status: 'pending',
+  fulfilment: 'delivery',
+  store: { slug: store.slug, name: store.name, address: store.address, phone: store.phone },
+  customer_name: 'Maria P',
+  delivery_street: 'Ermou',
+  delivery_street_number: '10',
+  delivery_floor: '2',
+  delivery_doorbell_name: 'Papadopoulou',
+  delivery_city: 'Athina',
+  customer_notes: '',
+  placed_at: '2026-12-07T10:00:00Z',
+  accept_by: '2026-12-07T10:10:00Z',
+  accepted_at: null,
+  estimated_at: null,
+  rejection_reason: '',
+  currency: 'EUR',
+  subtotal: '9.00',
+  discount_total: '0.00',
+  delivery_fee: '1.50',
+  total: '10.50',
+  payment_method: 'cash',
+  items: [
+    {
+      product_name: 'Freddo Espresso',
+      quantity: 3,
+      unit_price: '3.00',
+      line_total: '9.00',
+      modifiers: [{ group_name: 'Sugar', modifier_name: 'Medium', price: '0.00', children: [] }],
+    },
+  ],
 }

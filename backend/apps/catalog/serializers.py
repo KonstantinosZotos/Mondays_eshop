@@ -96,20 +96,26 @@ class CartQuoteInputSerializer(serializers.Serializer):
     lines = serializers.ListField(child=CartLineInputSerializer(), max_length=MAX_LINES)
 
     def to_cart_lines(self) -> list[CartLine]:
-        def choice(data: dict) -> ModifierChoice:
-            return ModifierChoice(
-                modifier_id=data["modifier_id"],
-                children=tuple(choice(child) for child in data.get("children", [])),
-            )
+        return to_cart_lines(self.validated_data["lines"])
 
-        return [
-            CartLine(
-                product_id=line["product_id"],
-                quantity=line["quantity"],
-                choices=tuple(choice(c) for c in line["choices"]),
-            )
-            for line in self.validated_data["lines"]
-        ]
+
+def to_cart_lines(lines: list[dict]) -> list[CartLine]:
+    """Validated cart lines (CartLineInputSerializer data) as catalog.cart.CartLine objects."""
+
+    def choice(data: dict) -> ModifierChoice:
+        return ModifierChoice(
+            modifier_id=data["modifier_id"],
+            children=tuple(choice(child) for child in data.get("children", [])),
+        )
+
+    return [
+        CartLine(
+            product_id=line["product_id"],
+            quantity=line["quantity"],
+            choices=tuple(choice(c) for c in line["choices"]),
+        )
+        for line in lines
+    ]
 
 
 class QuotedLineSerializer(serializers.Serializer):

@@ -3,25 +3,31 @@ import { ApiError } from '@mondays/api'
 import type { FieldError } from './auth'
 
 /**
- * Our API (Django REST Framework) answers 400 with errors per field:
- * {"floor": ["This field is required."], "non_field_errors": [...]}.
- * This turns them into the same list the forms use for allauth errors.
+ * Our API (Django REST Framework) answers 400 with errors per field, nested
+ * like the request: {"customer": {"email": ["Required."]}, "non_field_errors": [...]}.
+ * This turns them into the list the forms use, with dotted names ("customer.email").
  */
 export function fieldErrors(error: unknown, fallback: string): FieldError[] {
-  if (
-    error instanceof ApiError &&
-    error.status === 400 &&
-    error.body &&
-    typeof error.body === 'object'
-  ) {
-    return Object.entries(error.body as Record<string, unknown>).flatMap(([param, messages]) =>
-      (Array.isArray(messages) ? messages : [messages]).map((message) => ({
-        message: String(message),
-        param: param === 'non_field_errors' || param === 'detail' ? undefined : param,
-      })),
-    )
+  if (error instanceof ApiError && error.status === 400 && isObject(error.body)) {
+    return flatten(error.body, '')
   }
   return [{ message: fallback }]
+}
+
+function flatten(body: Record<string, unknown>, prefix: string): FieldError[] {
+  return Object.entries(body).flatMap(([key, value]) => {
+    const param =
+      key === 'non_field_errors' || key === 'detail' ? prefix || undefined : prefix + key
+    if (isObject(value)) return flatten(value, `${param}.`)
+    return (Array.isArray(value) ? value : [value]).map((message) => ({
+      message: String(message),
+      param: param || undefined,
+    }))
+  })
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** The first error for a field, if any. */

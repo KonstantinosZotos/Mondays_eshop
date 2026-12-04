@@ -82,6 +82,13 @@ def store_delivering_to(*, latitude: float, longitude: float) -> Store | None:
     )
 
 
+def store_delivers_to(*, store: Store, latitude: float, longitude: float) -> bool:
+    """Whether one of this store's active zones contains the location (checked at checkout)."""
+    return store.delivery_zones.filter(
+        is_active=True, area__contains=_point(latitude, longitude)
+    ).exists()
+
+
 # --- Status -------------------------------------------------------------------------
 
 

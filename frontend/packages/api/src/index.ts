@@ -36,6 +36,10 @@ export type MenuOption = Schemas['MenuOption']
 export type Profile = Schemas['Profile']
 export type Address = Schemas['AddressOutput']
 export type AddressInput = Schemas['AddressInputRequest']
+export type Order = Schemas['Order']
+export type OrderStatus = Schemas['OrderStatusEnum']
+export type CheckoutInput = Schemas['CheckoutInputRequest']
+export type CheckoutError = Schemas['CheckoutError']
 
 /** Thrown when the API answers with an error status (4xx/5xx). */
 export class ApiError extends Error {

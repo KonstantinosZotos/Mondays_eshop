@@ -48,6 +48,7 @@ class PricedModifier:
     modifier_id: int
     sku: str
     name: str
+    group_name: str  # "Milk": orders keep it, so receipts read "Milk: Oat milk"
     price: Decimal
     children: tuple["PricedModifier", ...] = ()
 
@@ -143,6 +144,7 @@ def _price_choices(
                 modifier_id=modifier.id,
                 sku=modifier.sku,
                 name=modifier.name,
+                group_name=group.name,
                 price=modifier.price,
                 children=children,
             )

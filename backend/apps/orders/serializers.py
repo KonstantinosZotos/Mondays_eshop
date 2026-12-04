@@ -1,0 +1,162 @@
+from django.utils.translation import gettext as _
+from drf_spectacular.utils import extend_schema_field
+from phonenumber_field.serializerfields import PhoneNumberField
+from rest_framework import serializers
+
+from apps.catalog.cart import MAX_LINES, Fulfilment
+from apps.catalog.serializers import CartLineInputSerializer
+
+from .models import Order, OrderItem, OrderItemModifier, OrderStatus, PaymentMethod
+
+# --- Input: checkout -------------------------------------------------------------------
+
+
+class CustomerInputSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=150)
+    email = serializers.EmailField(
+        required=False, help_text="Required for guests; logged-in customers use their account's."
+    )
+    phone = PhoneNumberField()
+
+
+class DeliveryAddressInputSerializer(serializers.Serializer):
+    street = serializers.CharField(max_length=255)
+    street_number = serializers.CharField(max_length=20)
+    floor = serializers.CharField(max_length=20)
+    doorbell_name = serializers.CharField(max_length=100)
+    city = serializers.CharField(max_length=100)
+    postal_code = serializers.CharField(max_length=10)
+    latitude = serializers.FloatField(min_value=-90, max_value=90)
+    longitude = serializers.FloatField(min_value=-180, max_value=180)
+    notes = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+
+
+class CheckoutInputSerializer(serializers.Serializer):
+    idempotency_key = serializers.CharField(
+        max_length=64,
+        help_text="A random ID the app creates once per checkout (e.g. a UUID). Sending the "
+        "same one again returns the same order instead of creating a second one.",
+    )
+    store = serializers.SlugField(help_text="The store's slug.")
+    fulfilment = serializers.ChoiceField(choices=Fulfilment.choices)
+    payment_method = serializers.ChoiceField(choices=PaymentMethod.choices)
+    customer = CustomerInputSerializer()
+    delivery_address = DeliveryAddressInputSerializer(
+        required=False, allow_null=True, help_text="Required for delivery."
+    )
+    notes = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+    lines = serializers.ListField(
+        child=CartLineInputSerializer(), min_length=1, max_length=MAX_LINES
+    )
+
+    def validate(self, attrs: dict) -> dict:
+        user = self.context["request"].user
+        if not user.is_authenticated and not attrs["customer"].get("email"):
+            raise serializers.ValidationError(
+                {"customer": {"email": [_("This field is required.")]}}
+            )
+        return attrs
+
+
+# --- Output: the order -------------------------------------------------------------------
+
+
+class OrderStoreSerializer(serializers.Serializer):
+    slug = serializers.SlugField()
+    name = serializers.CharField()
+    address = serializers.CharField()
+    phone = serializers.CharField()
+
+
+class OrderNestedModifierSerializer(serializers.ModelSerializer):
+    """An option chosen inside another one (Caramel under Syrup)."""
+
+    class Meta:
+        model = OrderItemModifier
+        fields = ["group_name", "modifier_name", "price"]
+        read_only_fields = fields
+
+
+class OrderModifierSerializer(serializers.ModelSerializer):
+    children = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderItemModifier
+        fields = ["group_name", "modifier_name", "price", "children"]
+        read_only_fields = fields
+
+    @extend_schema_field(OrderNestedModifierSerializer(many=True))
+    def get_children(self, modifier: OrderItemModifier) -> list[dict]:
+        # Uses the prefetched list (no extra queries): options chosen under this one.
+        children = [m for m in self.context["all_modifiers"] if m.parent_id == modifier.id]
+        return OrderNestedModifierSerializer(children, many=True).data
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    modifiers = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderItem
+        fields = ["product_name", "quantity", "unit_price", "line_total", "modifiers"]
+        read_only_fields = fields
+
+    @extend_schema_field(OrderModifierSerializer(many=True))
+    def get_modifiers(self, item: OrderItem) -> list[dict]:
+        everything = list(item.modifiers.all())
+        top_level = [m for m in everything if m.parent_id is None]
+        return OrderModifierSerializer(
+            top_level, many=True, context={"all_modifiers": everything}
+        ).data
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    """An order as the customer sees it (confirmation and tracking page)."""
+
+    store = OrderStoreSerializer(read_only=True)
+    status = serializers.ChoiceField(choices=OrderStatus.choices, read_only=True)
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            "public_id",
+            "number",
+            "status",
+            "fulfilment",
+            "store",
+            "customer_name",
+            "delivery_street",
+            "delivery_street_number",
+            "delivery_floor",
+            "delivery_doorbell_name",
+            "delivery_city",
+            "customer_notes",
+            "placed_at",
+            "accept_by",
+            "accepted_at",
+            "estimated_at",
+            "rejection_reason",
+            "currency",
+            "subtotal",
+            "discount_total",
+            "delivery_fee",
+            "total",
+            "payment_method",
+            "items",
+        ]
+        read_only_fields = fields
+
+
+class CheckoutLineErrorSerializer(serializers.Serializer):
+    index = serializers.IntegerField(help_text="Position of the line in the request.")
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class CheckoutErrorSerializer(serializers.Serializer):
+    """Why an order couldn't be placed."""
+
+    code = serializers.CharField(help_text="e.g. cart_not_orderable, outside_delivery_zone")
+    detail = serializers.CharField(help_text="A message to show the customer.")
+    problems = serializers.ListField(child=serializers.CharField())
+    lines = CheckoutLineErrorSerializer(many=True)

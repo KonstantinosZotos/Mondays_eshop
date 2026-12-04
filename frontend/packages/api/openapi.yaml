@@ -227,6 +227,72 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/orders/:
+    post:
+      operationId: v1_orders_create
+      description: Place an order. The server prices it again; prices from the app
+        are never used.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckoutInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckoutInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutError'
+          description: ''
+  /api/v1/orders/{public_id}/:
+    get:
+      operationId: v1_orders_retrieve
+      description: An order by its tracking ID (confirmation and tracking page).
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
   /api/v1/stores/:
     get:
       operationId: v1_stores_list
@@ -590,6 +656,104 @@ components:
       required:
       - fulfilment
       - lines
+    CheckoutError:
+      type: object
+      description: Why an order couldn't be placed.
+      properties:
+        code:
+          type: string
+          description: e.g. cart_not_orderable, outside_delivery_zone
+        detail:
+          type: string
+          description: A message to show the customer.
+        problems:
+          type: array
+          items:
+            type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutLineError'
+      required:
+      - code
+      - detail
+      - lines
+      - problems
+    CheckoutInputRequest:
+      type: object
+      properties:
+        idempotency_key:
+          type: string
+          minLength: 1
+          description: A random ID the app creates once per checkout (e.g. a UUID).
+            Sending the same one again returns the same order instead of creating
+            a second one.
+          maxLength: 64
+        store:
+          type: string
+          minLength: 1
+          description: The store's slug.
+          pattern: ^[-a-zA-Z0-9_]+$
+        fulfilment:
+          $ref: '#/components/schemas/FulfilmentEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        customer:
+          $ref: '#/components/schemas/CustomerInputRequest'
+        delivery_address:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryAddressInputRequest'
+          nullable: true
+          description: Required for delivery.
+        notes:
+          type: string
+          default: ''
+          maxLength: 500
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLineInputRequest'
+          maxItems: 50
+          minItems: 1
+      required:
+      - customer
+      - fulfilment
+      - idempotency_key
+      - lines
+      - payment_method
+      - store
+    CheckoutLineError:
+      type: object
+      properties:
+        index:
+          type: integer
+          description: Position of the line in the request.
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - index
+      - message
+    CustomerInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          description: Required for guests; logged-in customers use their account's.
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - name
+      - phone
     DeleteAccountInputRequest:
       type: object
       properties:
@@ -600,6 +764,56 @@ components:
           description: Current password, to confirm.
       required:
       - password
+    DeliveryAddressInputRequest:
+      type: object
+      properties:
+        street:
+          type: string
+          minLength: 1
+          maxLength: 255
+        street_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        floor:
+          type: string
+          minLength: 1
+          maxLength: 20
+        doorbell_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        postal_code:
+          type: string
+          minLength: 1
+          maxLength: 10
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        notes:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - city
+      - doorbell_name
+      - floor
+      - latitude
+      - longitude
+      - postal_code
+      - street
+      - street_number
     DeliveryCheck:
       type: object
       properties:
@@ -849,6 +1063,258 @@ components:
       - closes_at
       - opens_at
       - weekday
+    Order:
+      type: object
+      description: An order as the customer sees it (confirmation and tracking page).
+      properties:
+        public_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Tracking ID
+          description: 'In tracking links: long and random, so links can''t be guessed.'
+        number:
+          type: string
+          readOnly: true
+          title: Order number
+          description: 'Short number for people: 100245. From a database sequence.'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        fulfilment:
+          allOf:
+          - $ref: '#/components/schemas/FulfilmentEnum'
+          readOnly: true
+        store:
+          allOf:
+          - $ref: '#/components/schemas/OrderStore'
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        delivery_street:
+          type: string
+          readOnly: true
+          title: Street
+        delivery_street_number:
+          type: string
+          readOnly: true
+          title: Street number
+        delivery_floor:
+          type: string
+          readOnly: true
+          title: Floor
+        delivery_doorbell_name:
+          type: string
+          readOnly: true
+          title: Name on doorbell
+        delivery_city:
+          type: string
+          readOnly: true
+          title: City
+        customer_notes:
+          type: string
+          readOnly: true
+          title: Order notes
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accept_by:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The store must answer by then, or the order is cancelled.
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        estimated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Estimated time
+          description: Ready (pickup) or arrival time.
+        rejection_reason:
+          type: string
+          readOnly: true
+        currency:
+          type: string
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Discounts
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+      required:
+      - accept_by
+      - accepted_at
+      - currency
+      - customer_name
+      - customer_notes
+      - delivery_city
+      - delivery_doorbell_name
+      - delivery_fee
+      - delivery_floor
+      - delivery_street
+      - delivery_street_number
+      - discount_total
+      - estimated_at
+      - fulfilment
+      - items
+      - number
+      - payment_method
+      - placed_at
+      - public_id
+      - rejection_reason
+      - status
+      - store
+      - subtotal
+      - total
+    OrderItem:
+      type: object
+      properties:
+        product_name:
+          type: string
+          readOnly: true
+          title: Product
+        quantity:
+          type: integer
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Including options.
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        modifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderModifier'
+          readOnly: true
+      required:
+      - line_total
+      - modifiers
+      - product_name
+      - quantity
+      - unit_price
+    OrderModifier:
+      type: object
+      properties:
+        group_name:
+          type: string
+          readOnly: true
+          title: Group
+        modifier_name:
+          type: string
+          readOnly: true
+          title: Option
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderNestedModifier'
+          readOnly: true
+      required:
+      - children
+      - group_name
+      - modifier_name
+      - price
+    OrderNestedModifier:
+      type: object
+      description: An option chosen inside another one (Caramel under Syrup).
+      properties:
+        group_name:
+          type: string
+          readOnly: true
+          title: Group
+        modifier_name:
+          type: string
+          readOnly: true
+          title: Option
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - group_name
+      - modifier_name
+      - price
+    OrderStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - ready
+      - out_for_delivery
+      - completed
+      - rejected
+      - not_responded
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Waiting for the store
+        * `accepted` - Accepted
+        * `ready` - Ready for pickup
+        * `out_for_delivery` - Out for delivery
+        * `completed` - Completed
+        * `rejected` - Rejected
+        * `not_responded` - Store did not respond
+        * `cancelled` - Cancelled
+    OrderStore:
+      type: object
+      properties:
+        slug:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+      required:
+      - address
+      - name
+      - phone
+      - slug
     PatchedAddressInputRequest:
       type: object
       properties:
@@ -920,6 +1386,16 @@ components:
           type: boolean
           title: Newsletter consent
           description: The user agreed to receive marketing emails.
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - card_on_delivery
+      - pay_at_store
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `card_on_delivery` - Card on delivery
+        * `pay_at_store` - Pay at the store
     PreferredLanguageEnum:
       enum:
       - el
