@@ -12,7 +12,8 @@ from apps.stores.models import Store
 def board_orders(*, store: Store, now: datetime | None = None) -> QuerySet[Order]:
     """
     The orders board: every active order, plus today's finished ones (so staff
-    can look back), newest first. Items and options load in 2 extra queries.
+    can look back), newest first. Items, options and discounts load in 3
+    extra queries.
     """
     now = now or timezone.now()
     start_of_day = datetime.combine(now.astimezone(STORE_TIMEZONE).date(), time(0), STORE_TIMEZONE)
@@ -20,6 +21,6 @@ def board_orders(*, store: Store, now: datetime | None = None) -> QuerySet[Order
     return (
         Order.objects.filter(store=store)
         .filter(Q(status__in=ACTIVE) | Q(placed_at__gte=start_of_day))
-        .prefetch_related(Prefetch("items", queryset=items))
+        .prefetch_related(Prefetch("items", queryset=items), "discounts")
         .order_by("-placed_at")
     )

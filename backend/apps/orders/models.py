@@ -240,6 +240,7 @@ class OrderDiscount(models.Model):
         Order, on_delete=models.CASCADE, related_name="discounts", verbose_name=_("order")
     )
     source = models.CharField(_("source"), max_length=20, choices=Source.choices)
+    code = models.CharField(_("code"), max_length=30, blank=True, help_text=_("Coupon code."))
     description = models.CharField(_("description"), max_length=150)
     amount = money_field(_("amount"))
 

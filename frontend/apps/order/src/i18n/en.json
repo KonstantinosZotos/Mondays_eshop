@@ -59,7 +59,9 @@
     "storeNotOpen": "The store isn't taking orders right now.",
     "fulfilmentUnavailable": "The store doesn't offer this option.",
     "checkout": "Checkout",
-    "backToMenu": "Back to the menu"
+    "backToMenu": "Back to the menu",
+    "coupon": "Coupon {{code}}",
+    "couponAtCheckout": "The coupon {{code}} will be applied at checkout."
   },
   "setup": {
     "title": "How would you like to order?",
@@ -160,7 +162,12 @@
       "card_on_delivery": "Card on delivery",
       "pay_at_store": "Pay at the store (cash or card)"
     },
-    "saveAddress": "Save this address to my account"
+    "saveAddress": "Save this address to my account",
+    "haveCoupon": "Have a coupon?",
+    "couponCode": "Coupon code",
+    "applyCoupon": "Apply",
+    "removeCoupon": "Remove coupon",
+    "couponSaves": "You save {{amount}}"
   },
   "order": {
     "number": "Order #{{number}}",

@@ -109,6 +109,12 @@ function OrderDetails({ order }: { order: Order }) {
             <span>{t('cart.subtotal')}</span>
             <span>{money(order.subtotal)}</span>
           </div>
+          {order.discounts.map((discount) => (
+            <div key={discount.code} className="flex justify-between text-brand-700">
+              <span>{t('cart.coupon', { code: discount.code })}</span>
+              <span>−{money(discount.amount)}</span>
+            </div>
+          ))}
           {order.fulfilment === 'delivery' && (
             <div className="flex justify-between">
               <span>{t('cart.deliveryFee')}</span>

@@ -53,6 +53,7 @@ export const T = {
   courierNotes: 'Για τον διανομέα',
   total: 'Σύνολο',
   deliveryFee: 'Κόστος παράδοσης',
+  coupon: (code: string) => `Κουπόνι ${code}`,
   acceptIn: 'Αποδοχή σε:',
   minutes: (minutes: number) => `${minutes}′`,
   reject: 'Απόρριψη',

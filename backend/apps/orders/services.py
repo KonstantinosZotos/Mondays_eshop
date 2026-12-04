@@ -18,19 +18,22 @@ from django.utils.translation import gettext as _
 
 from apps.accounts.models import User
 from apps.accounts.services import address_create
-from apps.catalog.cart import CartLine, CartQuote, Fulfilment, quote_cart
+from apps.catalog.cart import CartLine, Fulfilment
 from apps.catalog.pricing import PricedModifier
+from apps.promotions.services import CouponError, coupon_redeem
 from apps.stores.models import Store
 from apps.stores.selectors import store_delivers_to
 
 from .models import (
     PAYMENT_METHODS_FOR,
     Order,
+    OrderDiscount,
     OrderEvent,
     OrderItem,
     OrderItemModifier,
     OrderStatus,
 )
+from .quote import CheckoutQuote, checkout_quote
 from .signals import order_placed
 from .tasks import expire_order_if_pending
 
@@ -72,6 +75,7 @@ class Checkout:
     delivery: DeliveryAddress | None = None
     notes: str = ""
     save_address: bool = False  # logged-in customers: add the delivery address to their account
+    coupon_code: str = ""
 
 
 class CheckoutError(Exception):
@@ -108,6 +112,8 @@ def order_place(*, checkout: Checkout, now: datetime | None = None) -> tuple[Ord
     try:
         with transaction.atomic():
             order = _create_order(checkout, quote, now)
+            if quote.coupon:
+                _redeem_coupon(checkout, quote, order)
     except IntegrityError:
         # The same checkout arrived twice at the same moment; the other request won.
         return Order.objects.get(idempotency_key=checkout.idempotency_key), False
@@ -122,11 +128,19 @@ def _after_placing(order: Order) -> None:
     order_placed.send(sender=Order, order=order)
 
 
-def _quote_or_error(checkout: Checkout, now: datetime) -> CartQuote:
+def _quote_or_error(checkout: Checkout, now: datetime) -> CheckoutQuote:
     """The server's price for the cart, or CheckoutError if it can't be ordered."""
-    quote = quote_cart(
-        store=checkout.store, fulfilment=checkout.fulfilment, lines=checkout.lines, at=now
+    quote = checkout_quote(
+        store=checkout.store,
+        fulfilment=checkout.fulfilment,
+        lines=checkout.lines,
+        coupon_code=checkout.coupon_code,
+        user=checkout.user,
+        email=_customer_email(checkout),
+        at=now,
     )
+    if quote.coupon_error:
+        raise CheckoutError("coupon_invalid", quote.coupon_error.message)
     if not quote.can_checkout:
         raise CheckoutError(
             "cart_not_orderable",
@@ -139,6 +153,21 @@ def _quote_or_error(checkout: Checkout, now: datetime) -> CartQuote:
             ],
         )
     return quote
+
+
+def _redeem_coupon(checkout: Checkout, quote: CheckoutQuote, order: Order) -> None:
+    """Save the coupon's use; if the last use went meanwhile, nothing is saved."""
+    try:
+        coupon_redeem(
+            applied=quote.coupon, order=order, user=checkout.user, email=order.customer_email
+        )
+    except CouponError as error:
+        raise CheckoutError("coupon_invalid", error.message) from error
+
+
+def _customer_email(checkout: Checkout) -> str:
+    # Logged-in customers always use their account's (verified) email.
+    return checkout.user.email if checkout.user else checkout.customer.email
 
 
 def _check_fulfilment(checkout: Checkout) -> None:
@@ -158,7 +187,7 @@ def _check_fulfilment(checkout: Checkout) -> None:
             )
 
 
-def _create_order(checkout: Checkout, quote: CartQuote, now: datetime) -> Order:
+def _create_order(checkout: Checkout, quote: CheckoutQuote, now: datetime) -> Order:
     address = checkout.delivery or _NO_ADDRESS
     customer = checkout.customer
     order = Order.objects.create(
@@ -168,9 +197,8 @@ def _create_order(checkout: Checkout, quote: CartQuote, now: datetime) -> Order:
         store=checkout.store,
         fulfilment=checkout.fulfilment,
         language=checkout.language,
-        # Logged-in customers always use their account's (verified) email.
         customer_name=customer.name,
-        customer_email=checkout.user.email if checkout.user else customer.email,
+        customer_email=_customer_email(checkout),
         customer_phone=customer.phone,
         delivery_street=address.street,
         delivery_street_number=address.street_number,
@@ -187,6 +215,7 @@ def _create_order(checkout: Checkout, quote: CartQuote, now: datetime) -> Order:
         accept_by=now + timedelta(minutes=settings.ORDER_ACCEPT_MINUTES),
         currency=quote.currency,
         subtotal=quote.subtotal,
+        discount_total=quote.discount_total,
         delivery_fee=quote.delivery_fee,
         total=quote.total,
         payment_method=checkout.payment_method,
@@ -204,6 +233,14 @@ def _create_order(checkout: Checkout, quote: CartQuote, now: datetime) -> Order:
             line_total=priced.total,
         )
         _save_modifiers(item, priced.modifiers, parent=None)
+    for discount in quote.discounts:
+        OrderDiscount.objects.create(
+            order=order,
+            source=discount.source,
+            code=discount.code,
+            description=discount.description,
+            amount=discount.amount,
+        )
     OrderEvent.objects.create(
         order=order, event_type=OrderEvent.Type.PLACED, to_status=OrderStatus.PENDING
     )

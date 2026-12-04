@@ -80,7 +80,7 @@ def test_board_shows_active_and_todays_orders_with_actions(
     make_order(store=kallithea, status="completed", placed_at=two_days_ago)  # hidden: not today
 
     # A fixed number whatever the number of orders (the overdue check costs 2)
-    with django_assert_max_num_queries(9):
+    with django_assert_max_num_queries(10):
         body = staff_client.get(reverse("portal:board", args=["kallithea"])).json()
 
     assert body["server_time"]

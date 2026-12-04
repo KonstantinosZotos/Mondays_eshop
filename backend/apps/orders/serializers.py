@@ -3,11 +3,12 @@ from drf_spectacular.utils import extend_schema_field
 from phonenumber_field.serializerfields import PhoneNumberField
 from rest_framework import serializers
 
-from apps.catalog.cart import MAX_LINES, Fulfilment
-from apps.catalog.serializers import CartLineInputSerializer
+from apps.catalog.cart import MAX_LINES, CartProblem, Fulfilment
+from apps.catalog.serializers import CartLineInputSerializer, QuotedLineSerializer
 
 from .models import (
     Order,
+    OrderDiscount,
     OrderEvent,
     OrderItem,
     OrderItemModifier,
@@ -60,6 +61,7 @@ class CheckoutInputSerializer(serializers.Serializer):
     lines = serializers.ListField(
         child=CartLineInputSerializer(), min_length=1, max_length=MAX_LINES
     )
+    coupon_code = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
 
     def validate(self, attrs: dict) -> dict:
         user = self.context["request"].user
@@ -68,6 +70,55 @@ class CheckoutInputSerializer(serializers.Serializer):
                 {"customer": {"email": [_("This field is required.")]}}
             )
         return attrs
+
+
+class CheckoutQuoteInputSerializer(serializers.Serializer):
+    store = serializers.SlugField(help_text="The store's slug.")
+    fulfilment = serializers.ChoiceField(choices=Fulfilment.choices)
+    lines = serializers.ListField(child=CartLineInputSerializer(), max_length=MAX_LINES)
+    coupon_code = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    email = serializers.EmailField(
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Guests: lets per-customer coupon limits be checked before checkout.",
+    )
+
+
+# --- Output: the checkout quote --------------------------------------------------------
+
+
+class DiscountSerializer(serializers.Serializer):
+    source = serializers.ChoiceField(choices=OrderDiscount.Source.choices)
+    code = serializers.CharField()
+    description = serializers.CharField()
+    amount = serializers.DecimalField(max_digits=8, decimal_places=2)
+
+
+class CouponErrorSerializer(serializers.Serializer):
+    code = serializers.CharField(help_text="e.g. expired, below_minimum, login_required")
+    message = serializers.CharField()
+
+
+class CheckoutQuoteSerializer(serializers.Serializer):
+    """The cart's prices with discounts: the checkout page's summary."""
+
+    currency = serializers.CharField()
+    lines = QuotedLineSerializer(many=True)
+    subtotal = serializers.DecimalField(max_digits=8, decimal_places=2)
+    discounts = DiscountSerializer(many=True)
+    discount_total = serializers.DecimalField(max_digits=8, decimal_places=2)
+    delivery_fee = serializers.DecimalField(max_digits=8, decimal_places=2)
+    total = serializers.DecimalField(max_digits=8, decimal_places=2)
+    min_order_for_delivery = serializers.DecimalField(max_digits=8, decimal_places=2)
+    amount_to_minimum = serializers.DecimalField(
+        max_digits=8, decimal_places=2, help_text="How much more to add for delivery."
+    )
+    coupon_error = CouponErrorSerializer(
+        allow_null=True, help_text="Why the coupon sent can't be used (null if it applies)."
+    )
+    problems = serializers.ListField(child=serializers.ChoiceField(choices=CartProblem.choices))
+    can_checkout = serializers.BooleanField()
 
 
 # --- Output: the order -------------------------------------------------------------------
@@ -134,12 +185,20 @@ class OrderEventSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class OrderDiscountSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderDiscount
+        fields = ["source", "code", "description", "amount"]
+        read_only_fields = fields
+
+
 class OrderSerializer(serializers.ModelSerializer):
     """An order as the customer sees it (confirmation and tracking page)."""
 
     store = OrderStoreSerializer(read_only=True)
     status = serializers.ChoiceField(choices=OrderStatus.choices, read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
+    discounts = OrderDiscountSerializer(many=True, read_only=True)
     events = OrderEventSerializer(many=True, read_only=True)
     can_cancel = serializers.SerializerMethodField(
         help_text="The customer may cancel (only while the store hasn't accepted)."
@@ -172,6 +231,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "total",
             "payment_method",
             "items",
+            "discounts",
             "events",
             "can_cancel",
         ]

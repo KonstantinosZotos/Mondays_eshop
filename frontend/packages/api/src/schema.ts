@@ -183,6 +183,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/quote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description The checkout page's summary: the cart priced by the server, with the
+         *     coupon's discount (or why it can't be used, in the customer's language).
+         */
+        post: operations["v1_orders_quote_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/recent/": {
         parameters: {
             query?: never;
@@ -562,10 +582,52 @@ export interface components {
              */
             save_address?: boolean;
             lines: components["schemas"]["CartLineInputRequest"][];
+            /** @default  */
+            coupon_code?: string;
         };
         CheckoutLineError: {
             /** @description Position of the line in the request. */
             index: number;
+            code: string;
+            message: string;
+        };
+        /** @description The cart's prices with discounts: the checkout page's summary. */
+        CheckoutQuote: {
+            currency: string;
+            lines: components["schemas"]["QuotedLine"][];
+            /** Format: decimal */
+            subtotal: string;
+            discounts: components["schemas"]["Discount"][];
+            /** Format: decimal */
+            discount_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            min_order_for_delivery: string;
+            /**
+             * Format: decimal
+             * @description How much more to add for delivery.
+             */
+            amount_to_minimum: string;
+            /** @description Why the coupon sent can't be used (null if it applies). */
+            coupon_error: components["schemas"]["CouponError"] | null;
+            problems: components["schemas"]["ProblemsEnum"][];
+            can_checkout: boolean;
+        };
+        CheckoutQuoteInputRequest: {
+            /** @description The store's slug. */
+            store: string;
+            fulfilment: components["schemas"]["FulfilmentEnum"];
+            lines: components["schemas"]["CartLineInputRequest"][];
+            /** @default  */
+            coupon_code?: string;
+            /** @description Guests: lets per-customer coupon limits be checked before checkout. */
+            email?: string;
+        };
+        CouponError: {
+            /** @description e.g. expired, below_minimum, login_required */
             code: string;
             message: string;
         };
@@ -599,6 +661,13 @@ export interface components {
         DeliveryCheck: {
             delivers: boolean;
             store: components["schemas"]["StoreWithDistance"] | null;
+        };
+        Discount: {
+            source: components["schemas"]["SourceEnum"];
+            code: string;
+            description: string;
+            /** Format: decimal */
+            amount: string;
         };
         /**
          * @description * `placed` - Placed
@@ -768,6 +837,7 @@ export interface components {
             readonly total: string;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly items: components["schemas"]["OrderItem"][];
+            readonly discounts: components["schemas"]["OrderDiscount"][];
             readonly events: components["schemas"]["OrderEvent"][];
             /** @description The customer may cancel (only while the store hasn't accepted). */
             readonly can_cancel: boolean;
@@ -780,6 +850,14 @@ export interface components {
              * @default
              */
             reason?: string;
+        };
+        OrderDiscount: {
+            readonly source: components["schemas"]["SourceEnum"];
+            /** @description Coupon code. */
+            readonly code: string;
+            readonly description: string;
+            /** Format: decimal */
+            readonly amount: string;
         };
         /** @description One step of the order's timeline (who did it is not shown to customers). */
         OrderEvent: {
@@ -1007,12 +1085,18 @@ export interface components {
             readonly rejection_reason: string;
             /** Format: decimal */
             readonly subtotal: string;
+            /**
+             * Discounts
+             * Format: decimal
+             */
+            readonly discount_total: string;
             /** Format: decimal */
             readonly delivery_fee: string;
             /** Format: decimal */
             readonly total: string;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly items: components["schemas"]["OrderItem"][];
+            readonly discounts: components["schemas"]["OrderDiscount"][];
             /** @description What staff can do with it now. */
             readonly actions: components["schemas"]["PortalActionEnum"][];
         };
@@ -1094,6 +1178,13 @@ export interface components {
             error_code: string | null;
             error_message: string | null;
         };
+        /**
+         * @description * `coupon` - Coupon
+         *     * `points` - Points
+         *     * `stamp_reward` - Stamp card reward
+         * @enum {string}
+         */
+        SourceEnum: "coupon" | "points" | "stamp_reward";
         Stock: {
             products: components["schemas"]["StockSection"][];
             modifiers: components["schemas"]["StockSection"][];
@@ -1536,6 +1627,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedOrderSummaryList"];
+                };
+            };
+        };
+    };
+    v1_orders_quote_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutQuoteInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckoutQuoteInputRequest"];
+                "multipart/form-data": components["schemas"]["CheckoutQuoteInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutQuote"];
                 };
             };
         };

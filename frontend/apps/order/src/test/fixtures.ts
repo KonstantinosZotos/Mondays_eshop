@@ -1,5 +1,13 @@
 /** Test data shaped exactly like the API's answers (checked by TypeScript). */
-import type { components, Menu, MenuProduct, Order, Store, StoreWithDistance } from '@mondays/api'
+import type {
+  CheckoutQuote,
+  components,
+  Menu,
+  MenuProduct,
+  Order,
+  Store,
+  StoreWithDistance,
+} from '@mondays/api'
 
 export const freddo: MenuProduct = {
   id: 1,
@@ -179,6 +187,20 @@ export function quoteFor(
   }
 }
 
+/** The checkout page's quote: a cart quote plus discounts (none unless given). */
+export function checkoutQuoteFor(
+  lines: Array<{ total: string } | { error: string }>,
+  overrides: Partial<CheckoutQuote> = {},
+): CheckoutQuote {
+  return {
+    ...quoteFor(lines),
+    discounts: [],
+    discount_total: '0.00',
+    coupon_error: null,
+    ...overrides,
+  }
+}
+
 export const placedOrder: Order = {
   public_id: '3f2b8c1e-0000-4000-8000-000000000001',
   number: '100245',
@@ -221,6 +243,7 @@ export const placedOrder: Order = {
       ],
     },
   ],
+  discounts: [],
   events: [
     {
       event_type: 'placed',

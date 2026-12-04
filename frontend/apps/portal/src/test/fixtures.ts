@@ -32,6 +32,7 @@ export const pendingOrder: PortalOrder = {
   estimated_at: null,
   rejection_reason: '',
   subtotal: '3.40',
+  discount_total: '0.00',
   delivery_fee: '0.00',
   total: '3.40',
   payment_method: 'cash',
@@ -62,6 +63,7 @@ export const pendingOrder: PortalOrder = {
       ],
     },
   ],
+  discounts: [],
   actions: ['accept', 'reject', 'cancel'],
 }
 

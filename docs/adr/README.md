@@ -18,5 +18,6 @@ the code looks the way it does, long after the decision was made.
 | [0010](0010-order-workflow-and-background-tasks.md) | Order workflow, background tasks and emails | Accepted |
 | [0011](0011-store-portal.md) | Store portal | Accepted |
 | [0012](0012-order-follow-up.md) | Auto-complete, order history, order again, louder alarm | Accepted |
+| [0013](0013-coupons.md) | Coupons | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

@@ -107,6 +107,16 @@ Logged-in customers find their orders under **My account → My orders**, with
 **Order this again**. After ordering, a "your order" bar follows the customer
 on every page until the order is finished.
 
+## Coupons
+
+HQ creates coupons in admin (**Promotions → Coupons**): percentage or fixed
+amount off, free delivery or a free product, with dates, a minimum order,
+delivery/pickup only, chosen stores or products, and usage limits (1 per
+customer by default). Customers type the code at checkout, or open a link
+that applies it, e.g. http://localhost:5173/?coupon=SUMMER10. Each coupon's
+uses are listed on its admin page; uses of failed orders are marked void and
+don't count.
+
 ## The store portal
 
 Store staff use the portal (http://localhost:5174) on a tablet or PC in the

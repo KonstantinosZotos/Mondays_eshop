@@ -23,11 +23,12 @@ import {
   useSession,
 } from '../account/session'
 import { useCart } from '../cart/cartStore'
-import { useCartQuote } from '../cart/quote'
 import { useRecentOrderIds } from '../orders/recentOrders'
 import { useOrderSetup } from '../stores/orderSetup'
 import { useStore } from '../stores/queries'
 import { SetupBar } from '../stores/SetupBar'
+import { useCheckoutQuote, useCouponCode } from './coupon'
+import { CouponField } from './CouponField'
 import { PAYMENT_METHODS, type PaymentMethod } from './payment'
 
 export function CheckoutPage() {
@@ -91,7 +92,10 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const address = fulfilment === 'delivery' ? setup.address : null
   // Recognised even when typed again in the search: its floor and doorbell fill in.
   const savedAddress = matchSavedAddress(addresses.data, address)
-  const quote = useCartQuote(storeSlug, fulfilment, cart.lines)
+  const coupon = useCouponCode()
+  const quote = useCheckoutQuote(storeSlug, fulfilment, cart.lines, coupon.code)
+  // Sent only once the server has accepted it, so a bad code never blocks the order.
+  const couponApplied = quote.data?.discounts.some((d) => d.source === 'coupon') ?? false
 
   // Created once per visit: sending the same key twice returns the same order.
   const [idempotencyKey] = useState(() => crypto.randomUUID())
@@ -147,6 +151,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
               : null,
             notes,
             save_address: offerToSave && saveAddress,
+            coupon_code: couponApplied ? coupon.code : '',
             lines: cart.lines.map((line) => ({
               product_id: line.productId,
               quantity: line.quantity,
@@ -157,6 +162,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
       )
       onPlaced()
       rememberOrder(order.public_id) // for the "your order" bubble
+      if (couponApplied) coupon.clear()
       cart.clear()
       void navigate(`/order/${order.public_id}`, { replace: true })
     } catch (error) {
@@ -355,6 +361,14 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
             {quote.data && (
               <div className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm">
                 <Row label={t('cart.subtotal')} value={money(quote.data.subtotal)} />
+                {quote.data.discounts.map((discount) => (
+                  <Row
+                    key={discount.code}
+                    label={t('cart.coupon', { code: discount.code })}
+                    value={`−${money(discount.amount)}`}
+                    highlight
+                  />
+                ))}
                 {fulfilment === 'delivery' && (
                   <Row label={t('cart.deliveryFee')} value={money(quote.data.delivery_fee)} />
                 )}
@@ -372,6 +386,9 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                 )}
               </div>
             )}
+            <div className="mt-4">
+              <CouponField quote={quote.data} money={money} />
+            </div>
             <div className="mt-4">
               <PrimaryButton
                 pending={submitting}
@@ -405,9 +422,12 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   )
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Row(props: { label: string; value: string; strong?: boolean; highlight?: boolean }) {
+  const { label, value, strong, highlight } = props
   return (
-    <div className={`flex justify-between ${strong ? 'text-base font-bold' : ''}`}>
+    <div
+      className={`flex justify-between ${strong ? 'text-base font-bold' : ''} ${highlight ? 'text-brand-700' : ''}`}
+    >
       <span>{label}</span>
       <span>{value}</span>
     </div>

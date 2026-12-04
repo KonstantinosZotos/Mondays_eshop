@@ -448,6 +448,7 @@ erDiagram
         bigint id PK
         bigint order_id FK
         string source "coupon, points, stamp_reward"
+        string code "the coupon code"
         string description "snapshot: SUMMER10 -10%"
         decimal amount
     }
@@ -517,23 +518,23 @@ erDiagram
     COUPON ||--o{ COUPON_REDEMPTION : "used in"
     ORDER  ||--o| COUPON_REDEMPTION : "uses at most one"
     COUPON }o--o{ STORE : "limited to (empty = all)"
-    COUPON }o--o{ PRODUCT : "applies to (empty = all)"
-    COUPON }o--o{ CATEGORY : "applies to (empty = all)"
+    COUPON }o--o{ PRODUCT : "applies to / can be free (empty = all)"
+    COUPON }o--o{ CATEGORY : "applies to / can be free (empty = all)"
 
     COUPON {
         bigint id PK
-        string code UK "case-insensitive: SUMMER10"
-        string name "admin only"
+        string code UK "saved in capitals, typed in any case: SUMMER10"
+        string title "translated, shown to customers"
+        string internal_note "admin only"
         string discount_type "percentage, fixed_amount, free_product, free_delivery"
         decimal value "10 (%) or 2.00 (EUR)"
-        bigint free_product_id FK "for free_product"
-        decimal max_discount "cap for percentage coupons"
+        decimal max_discount "cap for percentage and free-product coupons"
         decimal min_order_total
         string fulfilment "any, pickup or delivery"
         datetime valid_from
         datetime valid_until
         int usage_limit_total "empty = unlimited"
-        int usage_limit_per_customer
+        int usage_limit_per_customer "default 1, empty = unlimited"
         bool first_order_only
         bool combinable_with_loyalty "decided per coupon"
         bool allow_guests "default off: guests can use it only if enabled"
@@ -556,8 +557,12 @@ erDiagram
   default). Their per-customer limit is checked by email.
 - **Usage limits** count non-void redemptions. If an order is rejected or
   cancelled, its redemption becomes void and the use returns to the customer.
-- **Free product** coupons and stamp rewards work as a discount equal to the
-  item's price on a matching item in the cart. The customer adds the item, and
+- **Delivery minimum after discounts.** A discount on items counts against
+  the delivery minimum: a €11 cart with a €2 coupon is a €9 order. Free
+  delivery lowers only the fee.
+- **Free product** coupons name products and/or categories ("any coffee").
+  They, and stamp rewards, work as a discount equal to the price of the
+  cheapest matching unit in the cart, with its options, optionally capped. The customer adds the item, and
   checkout makes it free. That's simpler and clearer than adding items
   automatically.
 

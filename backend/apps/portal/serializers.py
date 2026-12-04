@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from apps.orders import workflow
 from apps.orders.models import Order, OrderStatus
-from apps.orders.serializers import OrderItemSerializer
+from apps.orders.serializers import OrderDiscountSerializer, OrderItemSerializer
 from apps.stores.models import Store
 from apps.stores.selectors import StoreState, store_status
 
@@ -44,6 +44,7 @@ class PortalOrderSerializer(serializers.ModelSerializer):
     """An order as staff need it: customer contact, address and what they can do next."""
 
     items = OrderItemSerializer(many=True, read_only=True)
+    discounts = OrderDiscountSerializer(many=True, read_only=True)
     actions = serializers.SerializerMethodField(help_text="What staff can do with it now.")
 
     class Meta:
@@ -69,10 +70,12 @@ class PortalOrderSerializer(serializers.ModelSerializer):
             "estimated_at",
             "rejection_reason",
             "subtotal",
+            "discount_total",
             "delivery_fee",
             "total",
             "payment_method",
             "items",
+            "discounts",
             "actions",
         ]
         read_only_fields = fields

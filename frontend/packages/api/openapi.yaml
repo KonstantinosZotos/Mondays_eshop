@@ -345,6 +345,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedOrderSummaryList'
           description: ''
+  /api/v1/orders/quote/:
+    post:
+      operationId: v1_orders_quote_create
+      description: |-
+        The checkout page's summary: the cart priced by the server, with the
+        coupon's discount (or why it can't be used, in the customer's language).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutQuoteInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckoutQuoteInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckoutQuoteInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutQuote'
+          description: ''
   /api/v1/orders/recent/:
     get:
       operationId: v1_orders_recent_list
@@ -1059,6 +1090,10 @@ components:
             $ref: '#/components/schemas/CartLineInputRequest'
           maxItems: 50
           minItems: 1
+        coupon_code:
+          type: string
+          default: ''
+          maxLength: 30
       required:
       - customer
       - fulfilment
@@ -1079,6 +1114,112 @@ components:
       required:
       - code
       - index
+      - message
+    CheckoutQuote:
+      type: object
+      description: 'The cart''s prices with discounts: the checkout page''s summary.'
+      properties:
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotedLine'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Discount'
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        min_order_for_delivery:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        amount_to_minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: How much more to add for delivery.
+        coupon_error:
+          allOf:
+          - $ref: '#/components/schemas/CouponError'
+          nullable: true
+          description: Why the coupon sent can't be used (null if it applies).
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProblemsEnum'
+        can_checkout:
+          type: boolean
+      required:
+      - amount_to_minimum
+      - can_checkout
+      - coupon_error
+      - currency
+      - delivery_fee
+      - discount_total
+      - discounts
+      - lines
+      - min_order_for_delivery
+      - problems
+      - subtotal
+      - total
+    CheckoutQuoteInputRequest:
+      type: object
+      properties:
+        store:
+          type: string
+          minLength: 1
+          description: The store's slug.
+          pattern: ^[-a-zA-Z0-9_]+$
+        fulfilment:
+          $ref: '#/components/schemas/FulfilmentEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLineInputRequest'
+          maxItems: 50
+        coupon_code:
+          type: string
+          default: ''
+          maxLength: 30
+        email:
+          description: 'Guests: lets per-customer coupon limits be checked before
+            checkout.'
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
+      required:
+      - fulfilment
+      - lines
+      - store
+    CouponError:
+      type: object
+      properties:
+        code:
+          type: string
+          description: e.g. expired, below_minimum, login_required
+        message:
+          type: string
+      required:
+      - code
       - message
     CustomerInputRequest:
       type: object
@@ -1170,6 +1311,24 @@ components:
       required:
       - delivers
       - store
+    Discount:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        code:
+          type: string
+        description:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - code
+      - description
+      - source
     EventTypeEnum:
       enum:
       - placed
@@ -1528,6 +1687,11 @@ components:
           items:
             $ref: '#/components/schemas/OrderItem'
           readOnly: true
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderDiscount'
+          readOnly: true
         events:
           type: array
           items:
@@ -1551,6 +1715,7 @@ components:
       - delivery_street
       - delivery_street_number
       - discount_total
+      - discounts
       - estimated_at
       - events
       - fulfilment
@@ -1577,6 +1742,30 @@ components:
           default: ''
           description: reject, cancel
           maxLength: 200
+    OrderDiscount:
+      type: object
+      properties:
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          description: Coupon code.
+        description:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - amount
+      - code
+      - description
+      - source
     OrderEvent:
       type: object
       description: One step of the order's timeline (who did it is not shown to customers).
@@ -2030,6 +2219,12 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           readOnly: true
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Discounts
         delivery_fee:
           type: string
           format: decimal
@@ -2048,6 +2243,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        discounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderDiscount'
           readOnly: true
         actions:
           type: array
@@ -2070,6 +2270,8 @@ components:
       - delivery_postal_code
       - delivery_street
       - delivery_street_number
+      - discount_total
+      - discounts
       - estimated_at
       - fulfilment
       - items
@@ -2234,6 +2436,16 @@ components:
       - quantity
       - total
       - unit_price
+    SourceEnum:
+      enum:
+      - coupon
+      - points
+      - stamp_reward
+      type: string
+      description: |-
+        * `coupon` - Coupon
+        * `points` - Points
+        * `stamp_reward` - Stamp card reward
     Stock:
       type: object
       properties:

@@ -4,11 +4,12 @@ import i18n from 'i18next'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { placedOrder, quoteFor, store } from '../../test/fixtures'
+import { checkoutQuoteFor, placedOrder, store } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 import { server } from '../../test/server'
 import { type NewCartLine, useCart } from '../cart/cartStore'
 import { useOrderSetup } from '../stores/orderSetup'
+import { useCouponCode } from './coupon'
 
 const freddoLine: NewCartLine = {
   productId: 1,
@@ -72,15 +73,40 @@ function loggedIn(addresses: (typeof savedErmou)[]) {
   )
 }
 
+const normalQuote = checkoutQuoteFor([{ total: '9.00' }], {
+  subtotal: '9.00',
+  delivery_fee: '1.50',
+  total: '10.50',
+})
+const quotes: string[] = [] // the coupon code sent with each quote
+
+/** Coupon SAVE1 takes 1.00 off; any other code is unknown. */
+function quoteResponse(code: string) {
+  if (!code) return normalQuote
+  if (code === 'SAVE1') {
+    return {
+      ...normalQuote,
+      discounts: [{ source: 'coupon', code, description: 'SAVE1 · 1 €', amount: '1.00' }],
+      discount_total: '1.00',
+      total: '9.50',
+    }
+  }
+  return {
+    ...normalQuote,
+    coupon_error: { code: 'not_found', message: "This coupon doesn't exist." },
+  }
+}
+
 function fakeApi(orderResponse: () => Response) {
   const orders: Record<string, unknown>[] = []
+  quotes.length = 0
   server.use(
     http.get('*/api/v1/stores/:slug/', () => HttpResponse.json(store)),
-    http.post('*/api/v1/stores/:slug/cart/quote/', () =>
-      HttpResponse.json(
-        quoteFor([{ total: '9.00' }], { subtotal: '9.00', delivery_fee: '1.50', total: '10.50' }),
-      ),
-    ),
+    http.post('*/api/v1/orders/quote/', async ({ request }) => {
+      const { coupon_code } = (await request.json()) as { coupon_code: string }
+      quotes.push(coupon_code)
+      return HttpResponse.json(quoteResponse(coupon_code))
+    }),
     http.post('*/api/v1/orders/', async ({ request }) => {
       orders.push((await request.json()) as Record<string, unknown>)
       return orderResponse()
@@ -102,6 +128,7 @@ async function fillGuestDelivery(user: ReturnType<typeof userEvent.setup>) {
 
 describe('checkout', () => {
   beforeEach(async () => {
+    useCouponCode.getState().clear()
     useCart.getState().clear()
     useCart.getState().addLine('syntagma', 'EUR', freddoLine)
     useOrderSetup.setState({ fulfilment: 'delivery', storeSlug: 'syntagma', address: ermou })
@@ -221,5 +248,50 @@ describe('checkout', () => {
     const router = renderApp('/syntagma/checkout')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/syntagma'))
+  })
+
+  it('applies a coupon, shows the discount and sends it with the order', async () => {
+    const user = userEvent.setup()
+    const orders = fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))
+    const router = renderApp('/syntagma/checkout')
+
+    await fillGuestDelivery(user)
+    await user.click(screen.getByRole('button', { name: 'Have a coupon?' }))
+    await user.type(screen.getByLabelText('Coupon code'), 'save1{Enter}') // Enter doesn't place the order
+
+    expect(await screen.findByText('You save €1.00')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+      'Coupon SAVE1−€1.00',
+    )
+    expect(orders).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Place order · €9.50' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/order\//))
+    expect(orders[0]).toMatchObject({ coupon_code: 'SAVE1' })
+    expect(useCouponCode.getState().code).toBe('') // used up by this order
+  })
+
+  it('explains a coupon that cannot be used, and orders without it', async () => {
+    const user = userEvent.setup()
+    const orders = fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))
+    useCouponCode.getState().setCode('nope')
+    renderApp('/syntagma/checkout')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("This coupon doesn't exist.")
+    await fillGuestDelivery(user)
+    await user.click(screen.getByRole('button', { name: 'Place order · €10.50' }))
+
+    await waitFor(() => expect(orders).toHaveLength(1))
+    expect(orders[0]).toMatchObject({ coupon_code: '' })
+    expect(useCouponCode.getState().code).toBe('NOPE') // kept: it wasn't used
+  })
+
+  it('picks up a coupon from a link', async () => {
+    fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))
+    const router = renderApp('/syntagma/checkout?coupon=save1')
+
+    expect(await screen.findByText('You save €1.00')).toBeInTheDocument()
+    expect(quotes).toContain('SAVE1')
+    expect(router.state.location.search).toBe('') // removed from the address bar
   })
 })

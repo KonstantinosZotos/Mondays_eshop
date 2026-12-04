@@ -23,9 +23,12 @@ from apps.stores.selectors import store_get
 
 from . import selectors, workflow
 from .models import Order
+from .quote import checkout_quote
 from .serializers import (
     CheckoutErrorSerializer,
     CheckoutInputSerializer,
+    CheckoutQuoteInputSerializer,
+    CheckoutQuoteSerializer,
     OrderSerializer,
     OrderSummarySerializer,
     RecentOrdersQuerySerializer,
@@ -70,6 +73,7 @@ class OrderCreateView(APIView):
                     lines=to_cart_lines(values["lines"]),
                     notes=values["notes"],
                     save_address=values["save_address"],
+                    coupon_code=values["coupon_code"],
                     language=get_language() or "el",  # emails in the customer's language
                     user=user,
                 )
@@ -90,6 +94,30 @@ class OrderCreateView(APIView):
             OrderSerializer(order).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+class CheckoutQuoteView(APIView):
+    """
+    The checkout page's summary: the cart priced by the server, with the
+    coupon's discount (or why it can't be used, in the customer's language).
+    """
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=CheckoutQuoteInputSerializer, responses=CheckoutQuoteSerializer)
+    def post(self, request: Request) -> Response:
+        data = CheckoutQuoteInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        quote = checkout_quote(
+            store=store_get(slug=values["store"]),
+            fulfilment=values["fulfilment"],
+            lines=to_cart_lines(values["lines"]),
+            coupon_code=values["coupon_code"],
+            user=request.user if request.user.is_authenticated else None,
+            email=values["email"],
+        )
+        return Response(CheckoutQuoteSerializer(quote).data)
 
 
 class OrderDetailView(APIView):

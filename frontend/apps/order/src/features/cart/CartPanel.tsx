@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router'
 import { formatPrice, toCents } from '@mondays/web'
 import { type Fulfilment, useOrderSetup } from '../stores/orderSetup'
 import { type CartLine, cartSubtotal, MAX_QUANTITY, useCart } from './cartStore'
+import { useCouponCode } from '../checkout/coupon'
 import { useCartQuote } from './quote'
 
 type QuotedLine = components['schemas']['QuotedLine']
@@ -23,6 +24,7 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
     setup.storeSlug === storeSlug && setup.fulfilment ? setup.fulfilment : 'pickup'
   const lines = cart.storeSlug === storeSlug ? cart.lines : []
   const quote = useCartQuote(storeSlug, fulfilment, lines)
+  const couponCode = useCouponCode((state) => state.code)
   const money = (cents: number) => formatPrice(cents, cart.currency, i18n.language)
 
   if (lines.length === 0) {
@@ -131,6 +133,9 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
           <p className="text-amber-800">{t('cart.fulfilmentUnavailable')}</p>
         )}
         {quote.isError && <p className="text-red-700">{t('app.error')}</p>}
+        {couponCode && (
+          <p className="text-brand-700">{t('cart.couponAtCheckout', { code: couponCode })}</p>
+        )}
 
         <button
           type="button"
