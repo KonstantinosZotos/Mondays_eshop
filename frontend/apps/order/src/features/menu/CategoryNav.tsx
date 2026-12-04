@@ -14,7 +14,9 @@ export function CategoryNav({ categories }: { categories: MenuCategory[] }) {
 
   return (
     <nav aria-label={t('menu.categories')}>
-      <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+      {/* Padding so the chips' outlines aren't clipped by the scrolling row; the
+          row reaches the bar's edges and fades out on the right, to show it scrolls. */}
+      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none]">
         {categories.map((category) => {
           const id = categoryElementId(category.slug)
           return (
