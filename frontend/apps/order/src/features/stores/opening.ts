@@ -5,7 +5,7 @@
  */
 import type { TFunction } from 'i18next'
 
-const STORE_TIME_ZONE = 'Europe/Athens'
+import { formatTime, STORE_TIME_ZONE } from '../../lib/time'
 
 function athensDate(moment: Date): string {
   // en-CA formats dates as YYYY-MM-DD, convenient for comparing days.
@@ -25,11 +25,7 @@ export function describeNextOpening(
 ): string {
   const opening = new Date(nextOpeningAt)
   const locale = language === 'el' ? 'el-GR' : 'en-GB'
-  const time = new Intl.DateTimeFormat(locale, {
-    timeZone: STORE_TIME_ZONE,
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(opening)
+  const time = formatTime(opening, language)
 
   const days = daysBetween(now, opening)
   if (days <= 0) return t('stores.opensToday', { time })

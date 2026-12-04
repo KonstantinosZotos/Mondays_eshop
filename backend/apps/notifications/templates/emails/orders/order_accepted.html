@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Your order was accepted" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 8px;font-size:20px;font-weight:bold;">{% translate "Your order was accepted" %}</p>
+<p style="margin:0;">{% if order.fulfilment == 'delivery' %}{% blocktranslate trimmed with store=order.store.name time=order.estimated_at|time:'H:i' %}{{ store }} is preparing your order. Expected delivery around {{ time }}.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with store=order.store.name time=order.estimated_at|time:'H:i' %}{{ store }} is preparing your order. It will be ready for pickup around {{ time }}.{% endblocktranslate %}{% endif %}</p>
+{% include "emails/orders/_button.html" %}
+{% include "emails/orders/_summary.html" %}
+{% endblock %}

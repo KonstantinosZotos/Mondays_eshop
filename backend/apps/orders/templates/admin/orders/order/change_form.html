@@ -1,0 +1,63 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% comment %}
+The action forms sit ABOVE the admin's own form ("content" block), not inside
+it: HTML doesn't allow a form inside another form; the browser would ignore
+the inner forms and submit the admin form instead.
+{% endcomment %}
+{% block content %}
+{% if staff and original %}
+<fieldset class="module aligned">
+  <h2>{% translate "Store actions" %} · {{ original.get_status_display }}</h2>
+  <div style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;">
+    {% if staff.can.accept %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'accept' %}">{% csrf_token %}
+      <label>{% translate "Ready / arrives in (minutes)" %}<br>
+        <input type="number" name="minutes" min="1" max="240" value="{{ staff.default_minutes }}" style="width:6em" required></label>
+      <button type="submit" class="button default">{% translate "Accept" %}</button>
+    </form>
+    {% endif %}
+    {% if staff.can_estimate %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'estimate' %}">{% csrf_token %}
+      <label>{% translate "New time: in (minutes)" %}<br>
+        <input type="number" name="minutes" min="1" max="240" value="{{ staff.default_minutes }}" style="width:6em" required></label>
+      <button type="submit" class="button">{% translate "Change time" %}</button>
+    </form>
+    {% endif %}
+    {% if staff.can.ready %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'ready' %}">{% csrf_token %}
+      <button type="submit" class="button default">{% translate "Ready for pickup" %}</button>
+    </form>
+    {% endif %}
+    {% if staff.can.out_for_delivery %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'out_for_delivery' %}">{% csrf_token %}
+      <button type="submit" class="button default">{% translate "Out for delivery" %}</button>
+    </form>
+    {% endif %}
+    {% if staff.can.complete %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'complete' %}">{% csrf_token %}
+      <button type="submit" class="button default">{% translate "Completed" %}</button>
+    </form>
+    {% endif %}
+    {% if staff.can.reject %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'reject' %}">{% csrf_token %}
+      <label>{% translate "Reason (the customer sees it)" %}<br>
+        <input type="text" name="reason" maxlength="200" style="width:18em"></label>
+      <button type="submit" class="button" style="background:#ba2121;color:#fff;">{% translate "Reject" %}</button>
+    </form>
+    {% elif staff.can.cancel %}
+    <form method="post" action="{% url 'admin:orders_order_action' original.pk 'cancel' %}">{% csrf_token %}
+      <label>{% translate "Reason (the customer sees it)" %}<br>
+        <input type="text" name="reason" maxlength="200" style="width:18em"></label>
+      <button type="submit" class="button" style="background:#ba2121;color:#fff;">{% translate "Cancel order" %}</button>
+    </form>
+    {% endif %}
+    {% if not staff.can.accept and not staff.can_estimate and not staff.can.complete and not staff.can.reject and not staff.can.cancel %}
+    <p>{% translate "No actions: the order is finished." %}</p>
+    {% endif %}
+  </div>
+</fieldset>
+{% endif %}
+{{ block.super }}
+{% endblock %}

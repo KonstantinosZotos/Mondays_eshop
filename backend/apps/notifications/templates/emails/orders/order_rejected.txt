@@ -1,0 +1,9 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% translate "Sorry, we can't take your order" %}
+
+{% blocktranslate trimmed with number=order.number store=order.store.name %}{{ store }} can't take order #{{ number }} right now.{% endblocktranslate %}{% if order.rejection_reason %} {% translate 'Reason' %}: {{ order.rejection_reason }}{% endif %} {% translate 'You have not been charged.' %}
+
+{% translate "View your order" %}: {{ tracking_url }}
+
+{% include "emails/orders/_summary.txt" %}{% endblock %}

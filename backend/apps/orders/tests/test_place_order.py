@@ -8,6 +8,7 @@ import pytest
 import time_machine
 from django.urls import reverse
 
+from apps.accounts.models import Address
 from apps.catalog import services as catalog_services
 from apps.catalog.tests.factories import make_freddo
 from apps.orders.models import Order, OrderEvent, OrderItemModifier, OrderStatus
@@ -157,6 +158,26 @@ def test_logged_in_customers_are_linked_and_use_their_account_email(auth_client,
 
 
 @time_machine.travel(NOON, tick=False)
+def test_logged_in_customer_can_save_the_delivery_address(auth_client, user, freddo):
+    data = checkout(freddo, customer={"name": "Maria", "phone": "6912345678"}, save_address=True)
+
+    auth_client.post(URL, data, format="json")
+    auth_client.post(URL, {**data, "idempotency_key": str(uuid4())}, format="json")  # again
+
+    address = user.addresses.get()  # saved once, not twice
+    assert (address.street, address.floor, address.doorbell_name) == ("Ermou", "2", "Papadopoulou")
+    assert address.location is not None
+    assert address.is_default  # their first address
+
+
+@time_machine.travel(NOON, tick=False)
+def test_guests_addresses_are_never_saved(api_client, freddo):
+    api_client.post(URL, checkout(freddo, save_address=True), format="json")
+
+    assert not Address.objects.exists()
+
+
+@time_machine.travel(NOON, tick=False)
 def test_pickup_order_has_no_address_or_fee(api_client, freddo):
     data = checkout(
         freddo, fulfilment="pickup", payment_method="pay_at_store", delivery_address=None
@@ -286,7 +307,7 @@ def test_order_placed_is_announced_only_after_commit(
 def test_order_page_by_tracking_id(api_client, freddo, django_assert_max_num_queries):
     public_id = api_client.post(URL, checkout(freddo), format="json").json()["public_id"]
 
-    with django_assert_max_num_queries(3):  # order + store, items, options
+    with django_assert_max_num_queries(4):  # order + store, items, options, timeline
         response = api_client.get(reverse("orders:detail", args=[public_id]))
 
     assert response.status_code == 200

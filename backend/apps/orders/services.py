@@ -17,6 +17,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import User
+from apps.accounts.services import address_create
 from apps.catalog.cart import CartLine, CartQuote, Fulfilment, quote_cart
 from apps.catalog.pricing import PricedModifier
 from apps.stores.models import Store
@@ -31,6 +32,7 @@ from .models import (
     OrderStatus,
 )
 from .signals import order_placed
+from .tasks import expire_order_if_pending
 
 # --- Input --------------------------------------------------------------------------
 
@@ -69,6 +71,7 @@ class Checkout:
     user: User | None = None
     delivery: DeliveryAddress | None = None
     notes: str = ""
+    save_address: bool = False  # logged-in customers: add the delivery address to their account
 
 
 class CheckoutError(Exception):
@@ -109,8 +112,14 @@ def order_place(*, checkout: Checkout, now: datetime | None = None) -> tuple[Ord
         # The same checkout arrived twice at the same moment; the other request won.
         return Order.objects.get(idempotency_key=checkout.idempotency_key), False
 
-    transaction.on_commit(lambda: order_placed.send(sender=Order, order=order))
+    transaction.on_commit(lambda: _after_placing(order))
     return order, True
+
+
+def _after_placing(order: Order) -> None:
+    # If the store hasn't answered by accept_by, the worker cancels the order.
+    expire_order_if_pending.using(run_after=order.accept_by).enqueue(order.id)
+    order_placed.send(sender=Order, order=order)
 
 
 def _quote_or_error(checkout: Checkout, now: datetime) -> CartQuote:
@@ -198,7 +207,34 @@ def _create_order(checkout: Checkout, quote: CartQuote, now: datetime) -> Order:
     OrderEvent.objects.create(
         order=order, event_type=OrderEvent.Type.PLACED, to_status=OrderStatus.PENDING
     )
+    if checkout.save_address and checkout.user and checkout.delivery:
+        _save_delivery_address(checkout.user, checkout.delivery)
     return order
+
+
+def _save_delivery_address(user: User, address: DeliveryAddress) -> None:
+    """Add the address to the customer's account (same transaction as the order)."""
+    already_saved = user.addresses.filter(
+        street__iexact=address.street,
+        street_number__iexact=address.street_number,
+        postal_code=address.postal_code,
+    ).exists()
+    if already_saved:
+        return
+    address_create(
+        user=user,
+        data={
+            "street": address.street,
+            "street_number": address.street_number,
+            "floor": address.floor,
+            "doorbell_name": address.doorbell_name,
+            "city": address.city,
+            "postal_code": address.postal_code,
+            "notes": address.notes,
+        },
+        latitude=address.latitude,
+        longitude=address.longitude,
+    )
 
 
 def _save_modifiers(item: OrderItem, modifiers, *, parent: OrderItemModifier | None) -> None:

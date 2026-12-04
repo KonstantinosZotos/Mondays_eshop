@@ -149,6 +149,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{public_id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The customer cancels their order; only possible while it is pending. */
+        post: operations["v1_orders_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stores/": {
         parameters: {
             query?: never;
@@ -349,6 +366,11 @@ export interface components {
             delivery_address?: components["schemas"]["DeliveryAddressInputRequest"] | null;
             /** @default  */
             notes?: string;
+            /**
+             * @description Logged-in customers: also save the delivery address to their account.
+             * @default false
+             */
+            save_address?: boolean;
             lines: components["schemas"]["CartLineInputRequest"][];
         };
         CheckoutLineError: {
@@ -388,6 +410,13 @@ export interface components {
             delivers: boolean;
             store: components["schemas"]["StoreWithDistance"] | null;
         };
+        /**
+         * @description * `placed` - Placed
+         *     * `status_changed` - Status changed
+         *     * `estimate_changed` - Estimate changed
+         * @enum {string}
+         */
+        EventTypeEnum: "placed" | "status_changed" | "estimate_changed";
         /**
          * @description * `delivery` - Delivery
          *     * `pickup` - Pickup
@@ -549,6 +578,26 @@ export interface components {
             readonly total: string;
             readonly payment_method: components["schemas"]["PaymentMethodEnum"];
             readonly items: components["schemas"]["OrderItem"][];
+            readonly events: components["schemas"]["OrderEvent"][];
+            /** @description The customer may cancel (only while the store hasn't accepted). */
+            readonly can_cancel: boolean;
+        };
+        /** @description One step of the order's timeline (who did it is not shown to customers). */
+        OrderEvent: {
+            /** Event */
+            readonly event_type: components["schemas"]["EventTypeEnum"];
+            /** To */
+            readonly to_status: components["schemas"]["OrderStatusEnum"];
+            /**
+             * Estimated time
+             * Format: date-time
+             */
+            readonly estimated_at: string | null;
+            /**
+             * Time
+             * Format: date-time
+             */
+            readonly created_at: string;
         };
         OrderItem: {
             /** Product */
@@ -1059,6 +1108,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Order"];
+                };
+            };
+        };
+    };
+    v1_orders_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutError"];
                 };
             };
         };

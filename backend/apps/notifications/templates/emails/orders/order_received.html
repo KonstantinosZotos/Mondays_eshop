@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "We received your order" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 8px;font-size:20px;font-weight:bold;">{% translate "We received your order" %}</p>
+<p style="margin:0;">{% blocktranslate trimmed with number=order.number store=order.store.name %}Order #{{ number }} was sent to {{ store }}. We'll email you again as soon as the store accepts it, usually within a few minutes.{% endblocktranslate %}</p>
+{% include "emails/orders/_button.html" %}
+{% include "emails/orders/_summary.html" %}
+{% endblock %}

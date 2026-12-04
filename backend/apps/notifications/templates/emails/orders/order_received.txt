@@ -1,0 +1,9 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% translate "We received your order" %}
+
+{% blocktranslate trimmed with number=order.number store=order.store.name %}Order #{{ number }} was sent to {{ store }}. We'll email you again as soon as the store accepts it, usually within a few minutes.{% endblocktranslate %}
+
+{% translate "View your order" %}: {{ tracking_url }}
+
+{% include "emails/orders/_summary.txt" %}{% endblock %}

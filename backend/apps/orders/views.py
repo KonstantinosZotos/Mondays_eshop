@@ -17,7 +17,7 @@ from rest_framework.views import APIView
 from apps.catalog.serializers import to_cart_lines
 from apps.stores.selectors import store_get
 
-from . import selectors
+from . import selectors, workflow
 from .serializers import CheckoutErrorSerializer, CheckoutInputSerializer, OrderSerializer
 from .services import Checkout, CheckoutError, Customer, DeliveryAddress, order_place
 
@@ -58,6 +58,7 @@ class OrderCreateView(APIView):
                     delivery=DeliveryAddress(**address) if address else None,
                     lines=to_cart_lines(values["lines"]),
                     notes=values["notes"],
+                    save_address=values["save_address"],
                     language=get_language() or "el",  # emails in the customer's language
                     user=user,
                 )
@@ -87,4 +88,25 @@ class OrderDetailView(APIView):
 
     @extend_schema(responses=OrderSerializer)
     def get(self, request: Request, public_id: UUID) -> Response:
+        return Response(OrderSerializer(selectors.order_get(public_id=public_id)).data)
+
+
+class OrderCancelView(APIView):
+    """The customer cancels their order; only possible while it is pending."""
+
+    permission_classes = [AllowAny]
+    # Anyone with the (unguessable) tracking link may cancel, like guests do;
+    # no login cookie is involved, so no CSRF token either.
+    authentication_classes = []
+
+    @extend_schema(request=None, responses={200: OrderSerializer, 400: CheckoutErrorSerializer})
+    def post(self, request: Request, public_id: UUID) -> Response:
+        order = selectors.order_get(public_id=public_id)
+        try:
+            workflow.order_cancel_by_customer(order=order)
+        except workflow.OrderStatusError as error:
+            return Response(
+                {"code": "cannot_cancel", "detail": str(error), "problems": [], "lines": []},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return Response(OrderSerializer(selectors.order_get(public_id=public_id)).data)

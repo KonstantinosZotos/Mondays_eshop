@@ -18,10 +18,15 @@ import {
 interface Props {
   label: string
   onPick: (address: PickedAddress) => void
+  /**
+   * Called as soon as the customer edits the text: the address picked before
+   * no longer applies, so screens should stop showing results for it.
+   */
+  onEdit?: () => void
   initialValue?: string
 }
 
-export function AddressSearch({ label, onPick, initialValue = '' }: Props) {
+export function AddressSearch({ label, onPick, onEdit, initialValue = '' }: Props) {
   const { t, i18n } = useTranslation()
   const id = useId()
   const [text, setText] = useState(initialValue) // what the input shows
@@ -106,6 +111,7 @@ export function AddressSearch({ label, onPick, initialValue = '' }: Props) {
         onChange={(event) => {
           setText(event.target.value)
           setQuery(event.target.value)
+          onEdit?.()
           if (event.target.value.trim().length < 3) setSuggestions([])
         }}
         onKeyDown={onKeyDown}

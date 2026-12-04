@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Your order was cancelled" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 8px;font-size:20px;font-weight:bold;">{% translate "Your order was cancelled" %}</p>
+<p style="margin:0;">{% blocktranslate trimmed with number=order.number %}Order #{{ number }} was cancelled.{% endblocktranslate %}{% if order.rejection_reason %} {% translate 'Reason' %}: {{ order.rejection_reason }}{% endif %} {% translate 'You have not been charged.' %}</p>
+{% include "emails/orders/_button.html" %}
+{% include "emails/orders/_summary.html" %}
+{% endblock %}

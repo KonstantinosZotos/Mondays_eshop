@@ -1,0 +1,9 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% translate "The store didn't respond" %}
+
+{% blocktranslate trimmed with number=order.number store=order.store.name %}{{ store }} didn't respond in time, so order #{{ number }} was cancelled. You have not been charged. We're sorry, please try again or choose another store.{% endblocktranslate %}
+
+{% translate "View your order" %}: {{ tracking_url }}
+
+{% include "emails/orders/_summary.txt" %}{% endblock %}

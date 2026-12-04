@@ -1,0 +1,9 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% translate "Your order was accepted" %}
+
+{% if order.fulfilment == 'delivery' %}{% blocktranslate trimmed with store=order.store.name time=order.estimated_at|time:'H:i' %}{{ store }} is preparing your order. Expected delivery around {{ time }}.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with store=order.store.name time=order.estimated_at|time:'H:i' %}{{ store }} is preparing your order. It will be ready for pickup around {{ time }}.{% endblocktranslate %}{% endif %}
+
+{% translate "View your order" %}: {{ tracking_url }}
+
+{% include "emails/orders/_summary.txt" %}{% endblock %}

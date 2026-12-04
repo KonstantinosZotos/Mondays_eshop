@@ -158,7 +158,8 @@
       "cash": "Cash",
       "card_on_delivery": "Card on delivery",
       "pay_at_store": "Pay at the store (cash or card)"
-    }
+    },
+    "saveAddress": "Save this address to my account"
   },
   "order": {
     "number": "Order #{{number}}",
@@ -175,6 +176,24 @@
       "rejected": "Sorry, {{store}} can't take your order.",
       "not_responded": "{{store}} didn't respond in time, so the order was cancelled.",
       "cancelled": "The order was cancelled."
+    },
+    "arrivesAround": "Arrives around {{time}}",
+    "readyAround": "Ready around {{time}}",
+    "reason": "Reason",
+    "timeline": "Order progress",
+    "cancel": "Cancel order",
+    "confirmCancel": "Cancel this order?",
+    "cancelFailed": "The order can't be cancelled any more. Please call the store.",
+    "events": {
+      "placed": "Order placed",
+      "accepted": "The store accepted your order",
+      "ready": "Ready for pickup",
+      "out_for_delivery": "On its way",
+      "completed": "Completed",
+      "rejected": "The store rejected the order",
+      "not_responded": "The store didn't respond in time",
+      "cancelled": "Cancelled",
+      "estimate_changed": "New time: {{time}}"
     }
   }
 }

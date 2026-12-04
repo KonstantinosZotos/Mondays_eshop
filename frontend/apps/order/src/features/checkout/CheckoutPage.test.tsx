@@ -29,6 +29,49 @@ const ermou = {
   postalCode: '105 63',
 }
 
+const savedErmou = {
+  id: 3,
+  label: '',
+  street: 'Ermou',
+  street_number: '10',
+  floor: '4',
+  doorbell_name: 'Zotos',
+  city: 'Athina',
+  postal_code: '10563', // written without the space: still the same address
+  notes: '',
+  latitude: 37.9757,
+  longitude: 23.7339,
+  is_default: true,
+}
+
+/** A logged-in customer with these saved addresses. */
+function loggedIn(addresses: (typeof savedErmou)[]) {
+  server.use(
+    http.get('*/_allauth/browser/v1/auth/session', () =>
+      HttpResponse.json({
+        status: 200,
+        data: {
+          user: { display: 'Maria', email: 'maria@example.com', has_usable_password: true },
+          methods: [],
+        },
+        meta: { is_authenticated: true },
+      }),
+    ),
+    http.get('*/api/v1/accounts/me/', () =>
+      HttpResponse.json({
+        email: 'maria@example.com',
+        first_name: 'Maria',
+        last_name: 'P',
+        phone: '+306912345678',
+        preferred_language: 'en',
+        marketing_opt_in: false,
+        date_joined: '2026-12-01T10:00:00Z',
+      }),
+    ),
+    http.get('*/api/v1/accounts/addresses/', () => HttpResponse.json(addresses)),
+  )
+}
+
 function fakeApi(orderResponse: () => Response) {
   const orders: Record<string, unknown>[] = []
   server.use(
@@ -143,6 +186,31 @@ describe('checkout', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Oat milk is out of stock.')
     expect(useCart.getState().lines).toHaveLength(1)
+  })
+
+  it('fills in the floor and doorbell of a saved address typed again', async () => {
+    loggedIn([{ ...savedErmou }])
+    fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))
+    renderApp('/syntagma/checkout')
+
+    expect(await screen.findByLabelText('Floor')).toHaveValue('4')
+    expect(screen.getByLabelText('Name on the doorbell')).toHaveValue('Zotos')
+    expect(screen.queryByLabelText('Save this address to my account')).not.toBeInTheDocument()
+  })
+
+  it('offers to save a new address, and sends the choice', async () => {
+    const user = userEvent.setup()
+    loggedIn([])
+    const orders = fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))
+    renderApp('/syntagma/checkout')
+
+    expect(await screen.findByLabelText('Save this address to my account')).toBeChecked()
+    await user.type(screen.getByLabelText('Floor'), '2')
+    await user.type(screen.getByLabelText('Name on the doorbell'), 'Papadopoulou')
+    await user.click(screen.getByRole('button', { name: /Place order/ }))
+
+    await waitFor(() => expect(orders).toHaveLength(1))
+    expect(orders[0]).toMatchObject({ save_address: true })
   })
 
   it('sends visitors with an empty cart back to the menu', async () => {

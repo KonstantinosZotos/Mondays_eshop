@@ -6,7 +6,14 @@ from rest_framework import serializers
 from apps.catalog.cart import MAX_LINES, Fulfilment
 from apps.catalog.serializers import CartLineInputSerializer
 
-from .models import Order, OrderItem, OrderItemModifier, OrderStatus, PaymentMethod
+from .models import (
+    Order,
+    OrderEvent,
+    OrderItem,
+    OrderItemModifier,
+    OrderStatus,
+    PaymentMethod,
+)
 
 # --- Input: checkout -------------------------------------------------------------------
 
@@ -45,6 +52,11 @@ class CheckoutInputSerializer(serializers.Serializer):
         required=False, allow_null=True, help_text="Required for delivery."
     )
     notes = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+    save_address = serializers.BooleanField(
+        required=False,
+        default=False,
+        help_text="Logged-in customers: also save the delivery address to their account.",
+    )
     lines = serializers.ListField(
         child=CartLineInputSerializer(), min_length=1, max_length=MAX_LINES
     )
@@ -109,12 +121,25 @@ class OrderItemSerializer(serializers.ModelSerializer):
         ).data
 
 
+class OrderEventSerializer(serializers.ModelSerializer):
+    """One step of the order's timeline (who did it is not shown to customers)."""
+
+    class Meta:
+        model = OrderEvent
+        fields = ["event_type", "to_status", "estimated_at", "created_at"]
+        read_only_fields = fields
+
+
 class OrderSerializer(serializers.ModelSerializer):
     """An order as the customer sees it (confirmation and tracking page)."""
 
     store = OrderStoreSerializer(read_only=True)
     status = serializers.ChoiceField(choices=OrderStatus.choices, read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
+    events = OrderEventSerializer(many=True, read_only=True)
+    can_cancel = serializers.SerializerMethodField(
+        help_text="The customer may cancel (only while the store hasn't accepted)."
+    )
 
     class Meta:
         model = Order
@@ -143,8 +168,13 @@ class OrderSerializer(serializers.ModelSerializer):
             "total",
             "payment_method",
             "items",
+            "events",
+            "can_cancel",
         ]
         read_only_fields = fields
+
+    def get_can_cancel(self, order: Order) -> bool:
+        return order.status == OrderStatus.PENDING
 
 
 class CheckoutLineErrorSerializer(serializers.Serializer):

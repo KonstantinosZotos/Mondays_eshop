@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "The store didn't respond" %}{% endblock %}
+{% block content %}
+<p style="margin:0 0 8px;font-size:20px;font-weight:bold;">{% translate "The store didn't respond" %}</p>
+<p style="margin:0;">{% blocktranslate trimmed with number=order.number store=order.store.name %}{{ store }} didn't respond in time, so order #{{ number }} was cancelled. You have not been charged. We're sorry, please try again or choose another store.{% endblocktranslate %}</p>
+{% include "emails/orders/_button.html" %}
+{% include "emails/orders/_summary.html" %}
+{% endblock %}

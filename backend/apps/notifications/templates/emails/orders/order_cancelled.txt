@@ -1,0 +1,9 @@
+{% extends "emails/layout.txt" %}
+{% load i18n %}
+{% block content %}{% translate "Your order was cancelled" %}
+
+{% blocktranslate trimmed with number=order.number %}Order #{{ number }} was cancelled.{% endblocktranslate %}{% if order.rejection_reason %} {% translate 'Reason' %}: {{ order.rejection_reason }}{% endif %} {% translate 'You have not been charged.' %}
+
+{% translate "View your order" %}: {{ tracking_url }}
+
+{% include "emails/orders/_summary.txt" %}{% endblock %}

@@ -122,3 +122,48 @@ export function toPickedAddress(address: Address): PickedAddress | null {
     savedAddressId: address.id,
   }
 }
+
+/**
+ * The saved address that matches the address chosen for delivery, if any:
+ * picked from the saved addresses, or typed again in the search (same street,
+ * number and postcode, or within a few metres).
+ */
+export function matchSavedAddress(
+  addresses: Address[] | undefined,
+  picked: PickedAddress | null,
+): Address | undefined {
+  if (!addresses || !picked) return undefined
+  return (
+    addresses.find((a) => a.id === picked.savedAddressId) ??
+    addresses.find(
+      (a) =>
+        normalize(a.street) === normalize(picked.street) &&
+        normalize(a.street_number) === normalize(picked.streetNumber) &&
+        a.postal_code.replace(/\s/g, '') === picked.postalCode.replace(/\s/g, ''),
+    ) ??
+    addresses.find(
+      (a) =>
+        a.latitude !== null &&
+        a.longitude !== null &&
+        metresBetween(a.latitude, a.longitude, picked.latitude, picked.longitude) < 25,
+    )
+  )
+}
+
+/** "Κρέμου " and "κρεμου" are the same street: lower case, no accents, no spaces around. */
+function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
+}
+
+/** Distance on the Earth's surface (haversine formula), in metres. */
+function metresBetween(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180
+  const a =
+    Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(a))
+}

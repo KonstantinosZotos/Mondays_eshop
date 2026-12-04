@@ -1,13 +1,21 @@
 """
-Orders in Django admin: read-only for now (orders are created by checkout).
-Accepting and rejecting orders arrives in step 7c, then moves to the store
-portal in step 8.
+Orders in Django admin. The order itself is read-only (it comes from
+checkout); staff answer it with the buttons on the order page: accept with an
+estimated time, reject, ready / out for delivery, completed. (The store portal
+in step 8 gives staff a simpler screen for the same actions.)
 """
 
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.http import HttpRequest, HttpResponseRedirect
+from django.shortcuts import get_object_or_404
+from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 
+from . import workflow
 from .models import Order, OrderEvent, OrderItem
+from .workflow import OrderStatusError
 
 
 class ReadOnlyInline(admin.TabularInline):
@@ -61,8 +69,31 @@ class OrderEventInline(ReadOnlyInline):
     readonly_fields = fields
 
 
+# Button name -> what it does. Each receives the order, the staff user and the form.
+STAFF_ACTIONS = {
+    "accept": lambda order, user, form: workflow.order_accept(
+        order=order, actor=user, minutes=int(form.get("minutes") or 0)
+    ),
+    "reject": lambda order, user, form: workflow.order_reject(
+        order=order, actor=user, reason=form.get("reason", "").strip()
+    ),
+    "ready": lambda order, user, form: workflow.order_mark_ready(order=order, actor=user),
+    "out_for_delivery": lambda order, user, form: workflow.order_mark_out_for_delivery(
+        order=order, actor=user
+    ),
+    "complete": lambda order, user, form: workflow.order_complete(order=order, actor=user),
+    "estimate": lambda order, user, form: workflow.order_change_estimate(
+        order=order, actor=user, minutes=int(form.get("minutes") or 0)
+    ),
+    "cancel": lambda order, user, form: workflow.order_cancel_by_store(
+        order=order, actor=user, reason=form.get("reason", "").strip()
+    ),
+}
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
+    change_form_template = "admin/orders/order/change_form.html"
     list_display = [
         "number",
         "placed_at",
@@ -113,3 +144,57 @@ class OrderAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("items__modifiers")
+
+    # --- Staff actions -------------------------------------------------------------------
+
+    def get_urls(self):
+        action_url = path(
+            "<int:object_id>/action/<str:action>/",
+            self.admin_site.admin_view(require_POST(self.action_view)),
+            name="orders_order_action",
+        )
+        return [action_url, *super().get_urls()]
+
+    def action_view(self, request: HttpRequest, object_id: int, action: str):
+        order = get_object_or_404(Order, pk=object_id)
+        if action not in STAFF_ACTIONS or not self.has_change_permission(request, order):
+            raise PermissionDenied
+        try:
+            STAFF_ACTIONS[action](order, request.user, request.POST)
+        except (OrderStatusError, ValueError) as error:
+            self.message_user(request, str(error), messages.ERROR)
+        else:
+            self.message_user(request, _("Order updated."), messages.SUCCESS)
+        return HttpResponseRedirect(reverse("admin:orders_order_change", args=[order.pk]))
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        order = self.get_object(request, object_id)
+        extra_context = {
+            **(extra_context or {}),
+            # Nothing to save: the order is answered with the action buttons.
+            "show_save": False,
+            "show_save_and_continue": False,
+            "show_save_and_add_another": False,
+        }
+        if order:
+            default_minutes = (
+                order.store.default_delivery_minutes
+                if order.fulfilment == "delivery"
+                else order.store.default_pickup_minutes
+            )
+            extra_context["staff"] = {
+                "can": {
+                    name: workflow.can_change(order, status)
+                    for name, status in [
+                        ("accept", "accepted"),
+                        ("reject", "rejected"),
+                        ("ready", "ready"),
+                        ("out_for_delivery", "out_for_delivery"),
+                        ("complete", "completed"),
+                        ("cancel", "cancelled"),
+                    ]
+                },
+                "can_estimate": order.status in {"accepted", "ready", "out_for_delivery"},
+                "default_minutes": default_minutes,
+            }
+        return super().change_view(request, object_id, form_url, extra_context)

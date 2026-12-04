@@ -20,7 +20,9 @@ backend/                Django + Django REST Framework API
     core/               shared building blocks (base models, health check)
     accounts/           users, saved addresses, login (django-allauth)
     stores/             stores, opening hours, delivery zones, store staff
-    catalog/            products, catalogues (price lists), modifiers, menu API
+    catalog/            products, catalogues (price lists), modifiers, menu API, cart quote
+    orders/             checkout, orders, status flow, auto-cancel after 10 minutes
+    notifications/      order emails (sent by the background worker) and the email log
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
   packages/api/         typed API client, generated from the backend's OpenAPI schema
@@ -40,7 +42,8 @@ Architecture: a **modular monolith**, explained in
 # 1. Create your local settings file (first time only), then set DJANGO_SECRET_KEY in it
 cp .env.example .env
 
-# 2. Start the database and the API (applies migrations automatically)
+# 2. Start the database, the API, the background worker and the email inbox
+#    (applies migrations automatically)
 docker compose up
 
 # 3. In a second terminal, start the ordering app
@@ -73,6 +76,20 @@ The demo menu is for development only: made-up prices and `DEMO-` product
 codes, in a "Greece (demo)" catalogue used by every store. See a store's menu
 at http://localhost:8000/api/v1/stores/mondays-kallithea/menu/ (add the header
 `Accept-Language: en` for English).
+
+## Trying an order
+
+1. Order something at http://localhost:5173 (any store, pickup is quickest).
+2. The "order received" email appears in Mailpit (http://localhost:8025), sent
+   by the **worker** container (background tasks; see ADR 0010).
+3. In admin, open **Orders → Orders**, pick the order, and use **Accept** (with
+   minutes), **Reject**, **Ready / Out for delivery**, **Completed**.
+4. The order page in the ordering app updates by itself within 10 seconds, and
+   the "accepted" email arrives.
+
+Orders a store doesn't answer within 10 minutes are cancelled automatically
+("store did not respond"). See the worker's activity with
+`docker compose logs -f worker`.
 
 ## Trying the login flow
 

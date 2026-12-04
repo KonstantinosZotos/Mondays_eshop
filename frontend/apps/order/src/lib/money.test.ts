@@ -25,3 +25,11 @@ describe('formatPrice', () => {
     expect(formatPrice(340, 'EUR', 'en')).toBe('€3.40')
   })
 })
+
+describe('formatTime', () => {
+  it('uses a 24-hour clock in both languages', async () => {
+    const { formatTime } = await import('./time')
+    expect(formatTime('2026-12-07T13:58:00Z', 'el')).toBe('15:58')
+    expect(formatTime('2026-12-07T13:58:00Z', 'en')).toBe('15:58')
+  })
+})

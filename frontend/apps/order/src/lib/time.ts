@@ -1,0 +1,11 @@
+/** Times are shown in the stores' time zone with a 24-hour clock: "15:58". */
+export const STORE_TIME_ZONE = 'Europe/Athens'
+
+export function formatTime(moment: string | Date, language: string): string {
+  return new Intl.DateTimeFormat(language === 'el' ? 'el-GR' : 'en-GB', {
+    timeZone: STORE_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23', // Greek formatting would otherwise use "03:58 μ.μ."
+  }).format(new Date(moment))
+}

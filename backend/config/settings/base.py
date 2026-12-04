@@ -50,6 +50,7 @@ THIRD_PARTY_APPS = [
     "allauth.account",
     "allauth.headless",
     "adminsortable2",  # drag-and-drop ordering in admin
+    "django_tasks_db",  # stores background tasks in PostgreSQL (see TASKS)
 ]
 
 # Our own modules. Each business area is one Django app inside apps/.
@@ -59,6 +60,7 @@ LOCAL_APPS = [
     "apps.stores",
     "apps.catalog",
     "apps.orders",
+    "apps.notifications",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -222,6 +224,21 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mondays <no-reply@monday
 ORDER_ACCEPT_MINUTES = 10
 
 # ---------------------------------------------------------------------------
+# Background tasks (Django's Tasks framework)
+# ---------------------------------------------------------------------------
+
+# Work that shouldn't slow down a request, or must happen later: order emails,
+# and cancelling orders a store didn't answer in time. Tasks are stored in
+# PostgreSQL and run by a separate worker process:
+#   python manage.py db_worker      (the "worker" service in docker-compose.yml)
+TASKS = {
+    "default": {
+        "BACKEND": "django_tasks_db.DatabaseBackend",
+        "QUEUES": ["default"],
+    },
+}
+
+# ---------------------------------------------------------------------------
 # Django REST Framework
 # ---------------------------------------------------------------------------
 
@@ -254,6 +271,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "HealthStateEnum": "apps.core.views.HEALTH_STATES",
         "StoreStatusEnum": "apps.stores.selectors.StoreState",
+        "OrderStatusEnum": "apps.orders.models.OrderStatus",
     },
 }
 

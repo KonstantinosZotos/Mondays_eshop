@@ -48,6 +48,13 @@ history entry are saved together or not at all. Only after the transaction is
 committed is the `order_placed` signal sent, so emails (step 7c) and xqpos
 (step 10) never react to an order that was rolled back.
 
+**Saving the address with the order.** Logged-in customers ordering to a new
+address can tick "save this address" (ticked by default); the address is added
+to their account in the same transaction as the order, and not added twice.
+Checkout recognises a saved address even when it is typed again in the search
+(same street, number and postcode, or within 25 metres), and fills in its
+floor and doorbell name.
+
 **The order page is public but unguessable**: it is addressed by a random
 UUID (`public_id`), not the short number, so guests can follow their order
 without an account and nobody can browse other people's orders.

@@ -107,6 +107,9 @@ function DeliveryPanel({
         label={t('setup.deliveryAddress')}
         initialValue={savedAddress?.label}
         onPick={setAddress}
+        // Hide the previous address's result while a new one is typed, so its
+        // "See the menu" button can't confirm the old address by mistake.
+        onEdit={() => setAddress(null)}
       />
 
       {address && !hasNumber && (

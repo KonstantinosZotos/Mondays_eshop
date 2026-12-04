@@ -76,6 +76,19 @@ describe('choosing delivery or pickup', () => {
     })
   })
 
+  it('hides the previous result as soon as a new address is typed', async () => {
+    const user = userEvent.setup()
+    fakeApi()
+    renderApp('/')
+
+    await typeAddress(user)
+    expect(await screen.findByRole('button', { name: 'See the menu' })).toBeInTheDocument()
+
+    await user.type(screen.getByRole('combobox', { name: 'Delivery address' }), 'x')
+
+    expect(screen.queryByRole('button', { name: 'See the menu' })).not.toBeInTheDocument()
+  })
+
   it('offers pickup when nobody delivers there', async () => {
     const user = userEvent.setup()
     fakeApi({ delivers: false })

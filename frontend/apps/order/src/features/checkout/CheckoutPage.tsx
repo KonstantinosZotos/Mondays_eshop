@@ -15,7 +15,13 @@ import { api } from '../../lib/api'
 import type { FieldError } from '../../lib/auth'
 import { errorFor, fieldErrors } from '../../lib/errors'
 import { formatPrice, toCents } from '../../lib/money'
-import { useAddresses, useIsLoggedIn, useProfile, useSession } from '../account/session'
+import {
+  matchSavedAddress,
+  useAddresses,
+  useIsLoggedIn,
+  useProfile,
+  useSession,
+} from '../account/session'
 import { useCart } from '../cart/cartStore'
 import { useCartQuote } from '../cart/quote'
 import { useOrderSetup } from '../stores/orderSetup'
@@ -81,7 +87,8 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const chosenHere = setup.storeSlug === storeSlug && setup.fulfilment !== null
   const fulfilment = chosenHere ? setup.fulfilment! : 'pickup'
   const address = fulfilment === 'delivery' ? setup.address : null
-  const savedAddress = addresses.data?.find((a) => a.id === address?.savedAddressId)
+  // Recognised even when typed again in the search: its floor and doorbell fill in.
+  const savedAddress = matchSavedAddress(addresses.data, address)
   const quote = useCartQuote(storeSlug, fulfilment, cart.lines)
 
   // Created once per visit: sending the same key twice returns the same order.
@@ -99,6 +106,9 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const methods = PAYMENT_METHODS[fulfilment]
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(methods[0])
   const [notes, setNotes] = useState('')
+  // Logged-in customers with a new delivery address: save it to their account?
+  const offerToSave = loggedIn && fulfilment === 'delivery' && address !== null && !savedAddress
+  const [saveAddress, setSaveAddress] = useState(true)
   const [errors, setErrors] = useState<FieldError[]>([])
   const [checkoutError, setCheckoutError] = useState<CheckoutError | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -134,6 +144,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                 }
               : null,
             notes,
+            save_address: offerToSave && saveAddress,
             lines: cart.lines.map((line) => ({
               product_id: line.productId,
               quantity: line.quantity,
@@ -260,6 +271,17 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                   />
                 </div>
                 <TextField label={t('account.courierNotes')} {...detailField('notes')} />
+                {offerToSave && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={saveAddress}
+                      onChange={(e) => setSaveAddress(e.target.checked)}
+                      className="size-4"
+                    />
+                    {t('checkout.saveAddress')}
+                  </label>
+                )}
               </div>
             ) : (
               <p className="text-sm text-stone-700">

@@ -2,6 +2,7 @@
 #
 # - db:      PostgreSQL 18 with the PostGIS map extension (delivery zones)
 # - backend: Django API on http://localhost:8000
+# - worker:  runs background tasks (order emails, auto-cancelling unanswered orders)
 # - mailpit: fake email inbox on http://localhost:8025 (catches all emails)
 #
 # The React apps run directly on your Mac (pnpm dev) for faster reloads.
@@ -46,6 +47,22 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+
+  worker:
+    build: ./backend
+    # Runs queued background tasks; waits for the backend to apply migrations.
+    command: python manage.py db_worker
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      EMAIL_URL: smtp://mailpit:1025
+    volumes:
+      - ./backend:/app
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
 
   mailpit:
     # Accepts every email and shows it in a web inbox; nothing is really sent.

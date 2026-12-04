@@ -211,4 +211,13 @@ export const placedOrder: Order = {
       modifiers: [{ group_name: 'Sugar', modifier_name: 'Medium', price: '0.00', children: [] }],
     },
   ],
+  events: [
+    {
+      event_type: 'placed',
+      to_status: 'pending',
+      estimated_at: null,
+      created_at: '2026-12-07T10:00:00Z',
+    },
+  ],
+  can_cancel: true,
 }

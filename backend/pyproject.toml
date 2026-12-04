@@ -9,6 +9,7 @@ dependencies = [
     "django-environ>=0.14.0",
     "django-modeltranslation>=0.20.6",
     "django-phonenumber-field[phonenumberslite]>=9.0.0",
+    "django-tasks-db>=0.13.0",
     "djangorestframework>=3.18.3",
     "drf-spectacular>=0.30.0",
     "gunicorn>=27.0.1",
@@ -41,7 +42,9 @@ select = ["E", "W", "F", "I", "B", "UP", "DJ"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers"
+# --ds: always the test settings, even inside the Docker container, where the
+# DJANGO_SETTINGS_MODULE environment variable (dev settings) would otherwise win.
+addopts = "--strict-markers --ds=config.settings.test"
 filterwarnings = [
     # django-admin-sortable2 2.4 still uses the old get_actions() signature.
     # Harmless for now; remove this line once the library is updated.

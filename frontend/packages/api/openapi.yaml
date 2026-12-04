@@ -293,6 +293,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
           description: ''
+  /api/v1/orders/{public_id}/cancel/:
+    post:
+      operationId: v1_orders_cancel_create
+      description: The customer cancels their order; only possible while it is pending.
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutError'
+          description: ''
   /api/v1/stores/:
     get:
       operationId: v1_stores_list
@@ -709,6 +737,11 @@ components:
           type: string
           default: ''
           maxLength: 500
+        save_address:
+          type: boolean
+          default: false
+          description: 'Logged-in customers: also save the delivery address to their
+            account.'
         lines:
           type: array
           items:
@@ -826,6 +859,16 @@ components:
       required:
       - delivers
       - store
+    EventTypeEnum:
+      enum:
+      - placed
+      - status_changed
+      - estimate_changed
+      type: string
+      description: |-
+        * `placed` - Placed
+        * `status_changed` - Status changed
+        * `estimate_changed` - Estimate changed
     FulfilmentEnum:
       enum:
       - delivery
@@ -1174,9 +1217,19 @@ components:
           items:
             $ref: '#/components/schemas/OrderItem'
           readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderEvent'
+          readOnly: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+          description: The customer may cancel (only while the store hasn't accepted).
       required:
       - accept_by
       - accepted_at
+      - can_cancel
       - currency
       - customer_name
       - customer_notes
@@ -1188,6 +1241,7 @@ components:
       - delivery_street_number
       - discount_total
       - estimated_at
+      - events
       - fulfilment
       - items
       - number
@@ -1199,6 +1253,36 @@ components:
       - store
       - subtotal
       - total
+    OrderEvent:
+      type: object
+      description: One step of the order's timeline (who did it is not shown to customers).
+      properties:
+        event_type:
+          allOf:
+          - $ref: '#/components/schemas/EventTypeEnum'
+          readOnly: true
+          title: Event
+        to_status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+          title: To
+        estimated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Estimated time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Time
+      required:
+      - created_at
+      - estimated_at
+      - event_type
+      - to_status
     OrderItem:
       type: object
       properties:

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 15:22+0200\n"
+"POT-Creation-Date: 2026-12-04 15:41+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -448,46 +448,188 @@ msgid "The file is too large. The maximum size is %(max)s MB."
 msgstr "Το αρχείο είναι πολύ μεγάλο. Το μέγιστο μέγεθος είναι %(max)s MB."
 
 #| msgid "location"
+msgid "Notifications"
+msgstr "Ειδοποιήσεις"
+
+msgid "Queued"
+msgstr "Σε αναμονή"
+
+msgid "Sent"
+msgstr "Στάλθηκε"
+
+msgid "Failed"
+msgstr "Απέτυχε"
+
+msgid "order"
+msgstr "παραγγελία"
+
+msgid "recipient"
+msgstr "παραλήπτης"
+
+msgid "email"
+msgstr "email"
+
+#| msgid "e.g. Greece"
+msgid "e.g. order_accepted"
+msgstr "π.χ. order_accepted"
+
+msgid "language"
+msgstr "γλώσσα"
+
+msgid "subject"
+msgstr "θέμα"
+
+msgid "error"
+msgstr "σφάλμα"
+
+msgid "sent at"
+msgstr "στάλθηκε"
+
+#| msgid "email"
+msgid "email log"
+msgstr "αρχείο email"
+
+#| msgid "sort order"
+msgid "View your order"
+msgstr "Δείτε την παραγγελία σας"
+
+#| msgid "delivery fee"
+msgid "Delivery fee"
+msgstr "Κόστος παράδοσης"
+
+#| msgid "Totals"
+msgid "Total"
+msgstr "Σύνολο"
+
+#| msgid "floor"
+msgid "Floor"
+msgstr "Όροφος"
+
+msgid "Payment"
+msgstr "Πληρωμή"
+
+#| msgid "customer phone"
+msgid "Store phone"
+msgstr "Τηλέφωνο καταστήματος"
+
+msgid "Your order was accepted"
+msgstr "Η παραγγελία σας έγινε δεκτή"
+
+#, python-format
+msgid "%(store)s is preparing your order. Expected delivery around %(time)s."
+msgstr ""
+"Το %(store)s ετοιμάζει την παραγγελία σας. Αναμενόμενη παράδοση γύρω στις "
+"%(time)s."
+
+#, python-format
+msgid ""
+"%(store)s is preparing your order. It will be ready for pickup around "
+"%(time)s."
+msgstr ""
+"Το %(store)s ετοιμάζει την παραγγελία σας. Θα είναι έτοιμη για παραλαβή γύρω"
+" στις %(time)s."
+
+#, python-format
+msgid "Order #%(number)s accepted"
+msgstr "Η παραγγελία #%(number)s έγινε δεκτή"
+
+msgid "Your order was cancelled"
+msgstr "Η παραγγελία σας ακυρώθηκε"
+
+#, python-format
+msgid "Order #%(number)s was cancelled."
+msgstr "Η παραγγελία #%(number)s ακυρώθηκε."
+
+msgid "Reason"
+msgstr "Αιτία"
+
+msgid "You have not been charged."
+msgstr "Δεν έχετε χρεωθεί."
+
+#, python-format
+msgid "Order #%(number)s was cancelled"
+msgstr "Η παραγγελία #%(number)s ακυρώθηκε"
+
+#| msgid "Store did not respond"
+msgid "The store didn't respond"
+msgstr "Το κατάστημα δεν απάντησε"
+
+#, python-format
+msgid ""
+"%(store)s didn't respond in time, so order #%(number)s was cancelled. You "
+"have not been charged. We're sorry, please try again or choose another "
+"store."
+msgstr ""
+"Το %(store)s δεν απάντησε εγκαίρως, οπότε η παραγγελία #%(number)s "
+"ακυρώθηκε. Δεν έχετε χρεωθεί. Λυπούμαστε· δοκιμάστε ξανά ή επιλέξτε άλλο "
+"κατάστημα."
+
+msgid "We received your order"
+msgstr "Λάβαμε την παραγγελία σας"
+
+#, python-format
+msgid ""
+"Order #%(number)s was sent to %(store)s. We'll email you again as soon as "
+"the store accepts it, usually within a few minutes."
+msgstr ""
+"Η παραγγελία #%(number)s στάλθηκε στο %(store)s. Θα σας στείλουμε νέο email "
+"μόλις το κατάστημα την αποδεχτεί, συνήθως μέσα σε λίγα λεπτά."
+
+#, python-format
+msgid "Order #%(number)s received"
+msgstr "Λάβαμε την παραγγελία #%(number)s"
+
+#| msgid "Some items can't be ordered."
+msgid "Sorry, we can't take your order"
+msgstr "Λυπούμαστε, δεν μπορούμε να εκτελέσουμε την παραγγελία σας"
+
+#, python-format
+#| msgid "The store isn't taking orders right now."
+msgid "%(store)s can't take order #%(number)s right now."
+msgstr ""
+"Το %(store)s δεν μπορεί να εκτελέσει την παραγγελία #%(number)s αυτή τη "
+"στιγμή."
+
+#, python-format
+msgid "Order #%(number)s could not be accepted"
+msgstr "Η παραγγελία #%(number)s δεν έγινε δεκτή"
+
 msgid "options"
 msgstr "επιλογές"
 
 msgid "Customer"
 msgstr "Πελάτης"
 
-#| msgid "Ordering"
 msgid "Order"
 msgstr "Παραγγελία"
 
 msgid "Totals"
 msgstr "Σύνολα"
 
-#| msgid "Stores"
 msgid "Store answer"
 msgstr "Απάντηση καταστήματος"
 
-#| msgid "Ordering"
+msgid "Order updated."
+msgstr "Η παραγγελία ενημερώθηκε."
+
 msgid "Orders"
 msgstr "Παραγγελίες"
 
-#| msgid "notes for the courier"
 msgid "Waiting for the store"
 msgstr "Αναμονή καταστήματος"
 
 msgid "Accepted"
 msgstr "Έγινε αποδεκτή"
 
-#| msgid "offers pickup"
 msgid "Ready for pickup"
 msgstr "Έτοιμη για παραλαβή"
 
-#| msgid "offers delivery"
 msgid "Out for delivery"
 msgstr "Καθ' οδόν"
 
 msgid "Completed"
 msgstr "Ολοκληρώθηκε"
 
-#| msgid "pre-selected"
 msgid "Rejected"
 msgstr "Απορρίφθηκε"
 
@@ -500,7 +642,6 @@ msgstr "Ακυρώθηκε"
 msgid "Cash"
 msgstr "Μετρητά"
 
-#| msgid "offers delivery"
 msgid "Card on delivery"
 msgstr "Κάρτα κατά την παράδοση"
 
@@ -513,9 +654,6 @@ msgstr "Εκκρεμεί"
 msgid "Paid"
 msgstr "Πληρώθηκε"
 
-msgid "Failed"
-msgstr "Απέτυχε"
-
 msgid "Refunded"
 msgstr "Επιστράφηκαν"
 
@@ -526,7 +664,6 @@ msgid "In tracking links: long and random, so links can't be guessed."
 msgstr ""
 "Στους συνδέσμους παρακολούθησης: μακρύς και τυχαίος, ώστε να μην μαντεύεται."
 
-#| msgid "street number"
 msgid "order number"
 msgstr "αριθμός παραγγελίας"
 
@@ -552,11 +689,6 @@ msgstr "Κενό για επισκέπτες."
 msgid "fulfilment"
 msgstr "τρόπος παραλαβής"
 
-#| msgid "preferred language"
-msgid "language"
-msgstr "γλώσσα"
-
-#| msgid "last name"
 msgid "customer name"
 msgstr "όνομα πελάτη"
 
@@ -566,7 +698,6 @@ msgstr "email πελάτη"
 msgid "customer phone"
 msgstr "τηλέφωνο πελάτη"
 
-#| msgid "delivery zone"
 msgid "delivery location"
 msgstr "τοποθεσία παράδοσης"
 
@@ -579,7 +710,6 @@ msgstr "ζητήθηκε για"
 msgid "Empty = as soon as possible."
 msgstr "Κενό = το συντομότερο δυνατό."
 
-#| msgid "updated at"
 msgid "placed at"
 msgstr "υποβλήθηκε"
 
@@ -590,7 +720,6 @@ msgid "The store must answer by then, or the order is cancelled."
 msgstr ""
 "Το κατάστημα πρέπει να απαντήσει έως τότε, αλλιώς η παραγγελία ακυρώνεται."
 
-#| msgid "created at"
 msgid "accepted at"
 msgstr "έγινε αποδεκτή"
 
@@ -600,7 +729,6 @@ msgstr "εκτιμώμενη ώρα"
 msgid "Ready (pickup) or arrival time."
 msgstr "Ώρα που θα είναι έτοιμη (παραλαβή) ή ώρα άφιξης."
 
-#| msgid "created at"
 msgid "completed at"
 msgstr "ολοκληρώθηκε"
 
@@ -622,19 +750,12 @@ msgstr "σύνολο"
 msgid "payment method"
 msgstr "τρόπος πληρωμής"
 
-#| msgid "status"
 msgid "payment status"
 msgstr "κατάσταση πληρωμής"
 
-#| msgid "sort order"
-msgid "order"
-msgstr "παραγγελία"
-
-#| msgid "sort order"
 msgid "orders"
 msgstr "παραγγελίες"
 
-#| msgid "product price"
 msgid "unit price"
 msgstr "τιμή μονάδας"
 
@@ -665,7 +786,6 @@ msgstr "επιλέχθηκε κάτω από"
 msgid "For nested choices: Syrup -> Caramel."
 msgstr "Για εμφωλευμένες επιλογές: Σιρόπι -> Καραμέλα."
 
-#| msgid "location"
 msgid "option"
 msgstr "επιλογή"
 
@@ -737,16 +857,69 @@ msgstr ""
 "Το καλάθι σας δεν μπορεί να παραγγελθεί όπως είναι. Ελέγξτε το και δοκιμάστε"
 " ξανά."
 
-#| msgid "This option isn't available for this product."
 msgid "This payment method isn't available for this order."
 msgstr "Αυτός ο τρόπος πληρωμής δεν είναι διαθέσιμος για αυτή την παραγγελία."
 
 msgid "Please add a delivery address."
 msgstr "Προσθέστε διεύθυνση παράδοσης."
 
-#| msgid "The store doesn't offer this option."
 msgid "This store doesn't deliver to this address."
 msgstr "Το κατάστημα δεν κάνει παράδοση σε αυτή τη διεύθυνση."
+
+#| msgid "Store answer"
+msgid "Store actions"
+msgstr "Ενέργειες καταστήματος"
+
+#| msgid "default delivery time (minutes)"
+msgid "Ready / arrives in (minutes)"
+msgstr "Έτοιμη / φτάνει σε (λεπτά)"
+
+#| msgid "Accepted"
+msgid "Accept"
+msgstr "Αποδοχή"
+
+#| msgid "default pickup time (minutes)"
+msgid "New time: in (minutes)"
+msgstr "Νέος χρόνος: σε (λεπτά)"
+
+msgid "Change time"
+msgstr "Αλλαγή χρόνου"
+
+#| msgid "Shown to customers: Milk"
+msgid "Reason (the customer sees it)"
+msgstr "Αιτία (τη βλέπει ο πελάτης)"
+
+#| msgid "Rejected"
+msgid "Reject"
+msgstr "Απόρριψη"
+
+#| msgid "Cancelled"
+msgid "Cancel order"
+msgstr "Ακύρωση παραγγελίας"
+
+msgid "No actions: the order is finished."
+msgstr "Καμία ενέργεια: η παραγγελία έχει ολοκληρωθεί."
+
+#| msgid "Quantity must be between 1 and %(max)s."
+msgid "The estimate must be between 1 and 240 minutes."
+msgstr "Ο χρόνος πρέπει να είναι από 1 έως 240 λεπτά."
+
+#| msgid "The store must answer by then, or the order is cancelled."
+msgid "The time can only change after the order is accepted."
+msgstr "Ο χρόνος αλλάζει μόνο αφού γίνει δεκτή η παραγγελία."
+
+msgid "The order can't be cancelled any more. Please call the store."
+msgstr "Η παραγγελία δεν μπορεί πλέον να ακυρωθεί. Καλέστε το κατάστημα."
+
+msgid "Cancelled by the customer."
+msgstr "Ακυρώθηκε από τον πελάτη."
+
+msgid "No answer from the store in time."
+msgstr "Το κατάστημα δεν απάντησε εγκαίρως."
+
+#, python-format
+msgid "This order can't go from “%(from)s” to “%(to)s”."
+msgstr "Η παραγγελία δεν μπορεί να περάσει από «%(from)s» σε «%(to)s»."
 
 msgid "Contact and location"
 msgstr "Επικοινωνία και τοποθεσία"
@@ -802,9 +975,6 @@ msgstr "Κυριακή"
 
 msgid "Used in web addresses."
 msgstr "Χρησιμοποιείται στις διευθύνσεις της σελίδας."
-
-msgid "email"
-msgstr "email"
 
 msgid "offers pickup"
 msgstr "παραλαβή από το κατάστημα"
