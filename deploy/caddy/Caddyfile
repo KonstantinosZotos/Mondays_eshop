@@ -22,9 +22,11 @@
 	import /etc/caddy/env/{$DEPLOY_ENV}.caddy
 }
 
-# Django's API, and the uploaded photos and videos, on every app's address
+# Django's API and login service (allauth), and the uploaded photos and
+# videos, on every app's address
 (api_and_media) {
-	handle /api/* {
+	@django path /api/* /_allauth/*
+	handle @django {
 		reverse_proxy backend:8000
 	}
 	handle /media/* {

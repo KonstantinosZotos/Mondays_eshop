@@ -3,6 +3,7 @@
 # Uploaded photos and videos are covered by Hetzner's daily server backups.
 # Restore: see deploy/README.md.
 set -eu
+umask 077 # the dumps hold customer data: readable by this user only
 cd "$(dirname "$0")"
 mkdir -p "$HOME/backups"
 file="$HOME/backups/db-$(date +%Y-%m-%d).dump"
