@@ -214,7 +214,13 @@ pnpm --filter @mondays/site preview    # look at the built pages
   item. A whole folder of photos can be added at once:
   `docker compose exec backend python manage.py import_gallery <folder> --descriptions descriptions.json`.
 - **Settings for a production build:** `API_URL`, `VITE_SITE_URL`
-  (https://mondayscafe.gr) and `VITE_ORDER_URL` (https://order.mondayscafe.gr).
+  (https://mondayscafe.gr), `VITE_ORDER_URL` (https://order.mondayscafe.gr),
+  `VITE_GA_ID` (Google Analytics, `G-H9FEG6CR1T`) and, if Google Ads are used,
+  `VITE_GOOGLE_ADS_ID`. Without the analytics IDs the site sets no cookies and
+  shows no cookie banner (so development visits aren't counted).
+- **The build also writes** `sitemap.xml`, `robots.txt` and
+  `build/redirects.nginx.conf`: the redirects from the old WordPress
+  addresses, for the web server to include. Their list is `src/lib/redirects.ts`.
 - **The LORE font** (logo lettering) isn't in git until its web licence is
   confirmed. Put the OTF files in `apps/site/src/assets/fonts/` and make the web
   versions with:

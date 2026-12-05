@@ -21,10 +21,14 @@ import {
 } from 'react-router'
 
 import { Contours } from './components/Contours'
+import { CookieBanner } from './components/CookieBanner'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { getLenis, ScrollTrigger, startSmoothScroll } from './effects/motion'
+import { applyConsent, readConsent } from './lib/consent'
 import { langOf } from './lib/paths'
+import { oldSiteTarget } from './lib/redirects'
+import { ORDER_URL } from './lib/site'
 import { useLang } from './lib/useLang'
 
 /** The HTML around every page. */
@@ -53,6 +57,10 @@ export function Layout({ children }: { children: ReactNode }) {
 export default function App() {
   const { pathname } = useLocation()
   useEffect(() => startSmoothScroll(), [])
+  useEffect(() => {
+    const consent = readConsent() // the visitor's earlier choice, if any
+    if (consent) applyConsent(consent)
+  }, [])
   // A new page starts at the top, and its scroll animations measure again.
   useEffect(() => {
     getLenis()?.scrollTo(0, { immediate: true })
@@ -65,6 +73,7 @@ export default function App() {
       <Header />
       <Outlet />
       <Footer />
+      <CookieBanner />
     </>
   )
 }
@@ -73,7 +82,14 @@ export default function App() {
 export function ErrorBoundary() {
   const error = useRouteError()
   const { lang, to } = useLang()
+  const { pathname } = useLocation()
   const notFound = isRouteErrorResponse(error) && error.status === 404
+  // An address of the old site: normally the web server redirects it; this
+  // covers a server without those rules.
+  const target = notFound ? oldSiteTarget(pathname, ORDER_URL) : null
+  useEffect(() => {
+    if (target && target !== 'gone') window.location.replace(target)
+  }, [target])
   const text = {
     el: { title: notFound ? 'Η ΣΕΛΙΔΑ ΔΕΝ ΒΡΕΘΗΚΕ' : 'ΚΑΤΙ ΠΗΓΕ ΣΤΡΑΒΑ', back: 'ΣΤΗΝ ΑΡΧΙΚΗ →' },
     en: { title: notFound ? 'PAGE NOT FOUND' : 'SOMETHING WENT WRONG', back: 'TO THE HOME PAGE →' },

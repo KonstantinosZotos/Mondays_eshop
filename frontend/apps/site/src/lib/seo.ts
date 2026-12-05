@@ -1,7 +1,7 @@
 import type { MetaDescriptor } from 'react-router'
 
 import { langOf, switchLanguage } from './paths'
-import { SITE_URL } from './site'
+import { CONTACT, SITE_URL } from './site'
 
 /**
  * A page's <head> tags for search engines and link previews:
@@ -55,4 +55,21 @@ export function pageMeta({
     { property: 'og:image', content: `${SITE_URL}${image}` },
     { name: 'twitter:card', content: 'summary_large_image' },
   ]
+}
+
+/**
+ * Who we are, for search engines (schema.org): name, logo, social profiles
+ * and phone. On the home page; Google may show it beside search results.
+ */
+export function organizationData(): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: "Monday's",
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/apple-touch-icon.png`,
+    email: CONTACT.email,
+    telephone: CONTACT.phone,
+    sameAs: [CONTACT.instagram, CONTACT.facebook, CONTACT.youtube],
+  })
 }

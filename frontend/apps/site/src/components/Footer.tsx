@@ -2,6 +2,8 @@ import { Link } from 'react-router'
 
 import logo from '../assets/images/logo.png'
 import { common } from '../content/common'
+import { cookieTexts } from '../content/cookies'
+import { openCookieSettings, TRACKING } from '../lib/consent'
 import { CONTACT } from '../lib/site'
 import { useLang } from '../lib/useLang'
 
@@ -49,6 +51,11 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          {TRACKING && (
+            <button type="button" className="end-link" onClick={openCookieSettings}>
+              {cookieTexts[lang].footerLink}
+            </button>
+          )}
         </div>
       </div>
       <div className="end-bottom">

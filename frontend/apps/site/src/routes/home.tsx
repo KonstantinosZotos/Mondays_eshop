@@ -22,7 +22,7 @@ import { scrollScene } from '../effects/motion'
 import { type PopularProduct, loadLoyalty, loadPopular, loadStores } from '../lib/data.server'
 import { hasRewards, rewardFacts, rewardTitle } from '../lib/loyalty'
 import { type Lang, langOfRequest, localizedPath } from '../lib/paths'
-import { pageMeta } from '../lib/seo'
+import { organizationData, pageMeta } from '../lib/seo'
 import { orderUrl } from '../lib/site'
 import { caps } from '../lib/stores'
 import { useLiveStores } from '../lib/useLiveStores'
@@ -59,6 +59,7 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
 
   return (
     <main ref={root}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organizationData() }} />
       {/* Ordering first: order online, rewards, the stores; then the story. */}
       <Hero />
       <OrderSection lang={lang} storeCount={stores.length} />

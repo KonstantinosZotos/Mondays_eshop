@@ -127,6 +127,36 @@ Franchise, Gallery, Επικοινωνία and the three legal pages.
   charges. With none picked, the site shows each category's best sellers, as
   before. Like prices, they change on the next build.
 
+**Analytics, cookies, search engines and old addresses (11d):**
+- **Google Analytics only with consent.** Nothing from Google loads until the
+  visitor accepts (`lib/consent.ts`). The banner doesn't block the page;
+  "Accept all" and "Reject" look the same and sit side by side, as the Greek
+  data protection authority asks, and "Settings" offers each category. The
+  choice is kept in localStorage for 12 months and can be changed from the
+  footer's "Cookie settings". Google's Consent Mode signals are sent with it.
+- The IDs are build settings, set only for production builds so test visits
+  don't count: `VITE_GA_ID` (the old site's GA4 property, `G-H9FEG6CR1T`, so
+  the visitor history continues) and `VITE_GOOGLE_ADS_ID`. With neither, the
+  site sets no cookies and shows no banner.
+- **Google Ads is off at launch** (decided 2026-12-05): HQ runs no ads now, and
+  asking consent for unused advertising cookies would collect data for
+  nothing. When a campaign starts, set `VITE_GOOGLE_ADS_ID=AW-10826333614` (the
+  old site's Ads account) and rebuild: the banner gains the "Advertising"
+  category and the cookie list `_gcl_au`, with no code change.
+- **The real cookie list** is added under the cookie policy's general text,
+  built from the same settings, so it lists exactly what the build can set.
+- **Search engines:** `/sitemap.xml` (every page in both languages, with
+  their hreflang pairs) and `/robots.txt` are written by the build, as
+  pre-rendered resource routes. The home page carries schema.org
+  `Organization` data (logo, social profiles, phone).
+- **Old WordPress addresses** (`lib/redirects.ts`): real pages get a 301 to
+  their new address (Google moves their ranking), the shop and account pages
+  go to the ordering app, and the theme's demo posts, categories and tags get
+  410 ("gone"), so Google drops them. The build writes the rules for nginx to
+  `build/redirects.nginx.conf` (outside the public files), tested on a real
+  nginx with the %-encoded Greek addresses. The not-found page checks the same
+  list, in case a server lacks the rules.
+
 ## Consequences
 
 - New prices or products appear on the site after a rebuild. Store status is
@@ -141,7 +171,11 @@ Franchise, Gallery, Επικοινωνία and the three legal pages.
   shared one; with a few processes the real limit is a few times higher.
 - Large libraries (three.js, GSAP, Lenis) load only on the site, and three.js
   only after the page appears.
-- 11d adds analytics with consent, the sitemap and redirects from the old
-  WordPress addresses.
-- The cookie policy describes cookie categories in general. 11d adds the list
-  of cookies the new site really sets.
+- The production nginx must `include` `build/redirects.nginx.conf` in the
+  site's `server` block, and the production build must set `VITE_GA_ID`
+  (and `VITE_GOOGLE_ADS_ID` if Ads are used).
+- After launch, the sitemap should be submitted in Google Search Console, and
+  the GA4 property's "enhanced measurement" left on: it counts the page
+  changes inside the site.
+- The cookie policy's own text (from the old site) is general and unchanged;
+  a lawyer may want to align it with the list now shown under it.

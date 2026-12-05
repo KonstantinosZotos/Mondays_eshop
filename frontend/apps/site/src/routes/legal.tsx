@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
 
+import { CookieList } from '../components/CookieList'
 import { LegalText } from '../components/LegalText'
 import { legal, type LegalDocument, legalDocuments } from '../content/legal'
 import { langOfRequest, localizedPath } from '../lib/paths'
@@ -42,6 +43,7 @@ export default function LegalPage({ loaderData }: Route.ComponentProps) {
         <article lang="el">
           <LegalText markdown={legalDocuments[document]} />
         </article>
+        {document === 'cookies' && <CookieList lang={lang} />}
         <nav className="legal-others" aria-label={t.label}>
           {others.map((other) => (
             <Link key={other} to={localizedPath(`legal/${other}`, lang)}>
