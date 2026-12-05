@@ -6,7 +6,7 @@ stores' tax software.
 
 | Surface | URL (production) | Code |
 |---|---|---|
-| Marketing site | mondayscafe.gr | `frontend/apps/site` (later) |
+| Marketing site | mondayscafe.gr | `frontend/apps/site` |
 | Ordering app | order.mondayscafe.gr | `frontend/apps/order` |
 | Store portal | portal.mondayscafe.gr (planned) | `frontend/apps/portal` |
 | API + admin | (later) | `backend/` |
@@ -24,9 +24,11 @@ backend/                Django + Django REST Framework API
     orders/             checkout, orders, status flow, auto-cancel after 10 minutes
     notifications/      order emails (sent by the background worker) and the email log
     portal/             the store portal's API (staff of each store, HQ for all)
+    website/            marketing site content managed in admin (the gallery)
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
   apps/portal/          store portal for staff: orders board, stock, pause, closing pickup/delivery, ticket printing
+  apps/site/            the marketing site mondayscafe.gr (pre-rendered pages, Greek + English)
   packages/api/         typed API client, generated from the backend's OpenAPI schema
   packages/web/         code shared by the websites: login, money, times, form errors
 docs/architecture/      database design
@@ -185,6 +187,63 @@ chrome.exe --kiosk-printing --app=https://portal.mondayscafe.gr
 
 `--kiosk-printing` prints straight to the default printer; `--app` opens the
 portal in its own window without the address bar.
+
+## The marketing site
+
+The new mondayscafe.gr lives in `frontend/apps/site` (why and how:
+[ADR 0018](docs/adr/0018-marketing-site.md)). With Django running:
+
+```bash
+pnpm --filter @mondays/site dev        # http://localhost:5175 (Greek), /en (English)
+pnpm --filter @mondays/site build      # every page as HTML in apps/site/build/client
+pnpm --filter @mondays/site preview    # look at the built pages
+```
+
+- **Texts:** `src/content/` (one file per page, Greek and English side by side).
+  `*word*` shows a word in the green italic serif, `_word_` in the logo font.
+- **Data:** stores, favourites and loyalty numbers are read from the API while
+  the site builds (`API_URL`, default `http://localhost:8000`). Rebuild to
+  publish new prices. Store open/closed updates live in the browser.
+- **Gallery photos and videos** are managed in admin (Website → Gallery photos;
+  drag to re-order). For a video, add its cover photo and the MP4 in the same
+  item. A whole folder of photos can be added at once:
+  `docker compose exec backend python manage.py import_gallery <folder> --descriptions descriptions.json`.
+- **Settings for a production build:** `API_URL`, `VITE_SITE_URL`
+  (https://mondayscafe.gr) and `VITE_ORDER_URL` (https://order.mondayscafe.gr).
+- **The LORE font** (logo lettering) isn't in git until its web licence is
+  confirmed. Put the OTF files in `apps/site/src/assets/fonts/` and make the web
+  versions with:
+
+  ```bash
+  cd frontend/apps/site
+  for f in BOLD BOLDALTERNATES; do
+    uvx --from 'fonttools[woff]' pyftsubset src/assets/fonts/LORE-$f.OTF --glyphs='*' \
+      --flavor=woff2 --output-file=public/fonts/lore-$(echo $f | tr A-Z a-z | sed 's/boldalternates/bold-alt/').woff2
+  done
+  ```
+
+## Testing on your phone
+
+Phones on the same Wi-Fi can use the dev servers through your Mac's address:
+
+1. Find it: `ipconfig getifaddr en0` (for example `192.168.0.172`).
+2. Put it in `.env` as `DEV_LAN_ADDRESS=192.168.0.172` and restart Django
+   (`docker compose up -d backend`), so Django accepts that address.
+3. Start the apps with `--host`, and point the site at the Mac instead of
+   `localhost` (on the phone, "localhost" is the phone itself):
+
+   ```bash
+   cd frontend
+   pnpm dev:order --host
+   pnpm dev:portal --host
+   API_URL=http://192.168.0.172:8000 VITE_ORDER_URL=http://192.168.0.172:5173 pnpm dev:site --host
+   ```
+
+4. On the phone open `http://192.168.0.172:5175` (site), `:5173` (ordering),
+   `:5174` (portal).
+
+Google address search in the ordering app only works there if the Google Maps
+key also allows `http://192.168.0.172:5173/*` (Google Cloud → Credentials).
 
 ## Trying the login flow
 

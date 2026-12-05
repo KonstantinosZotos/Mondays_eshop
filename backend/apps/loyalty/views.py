@@ -1,4 +1,4 @@
-"""The customer's points and stamp cards (account page)."""
+"""The customer's points and stamp cards (account page), and the schemes themselves."""
 
 from decimal import Decimal
 
@@ -6,17 +6,43 @@ from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema
 from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import PointsTransaction, StampCard
 from .rules import points_to_next_reward, usable_value
-from .serializers import MyPointsSerializer, PointsTransactionSerializer
+from .serializers import LoyaltyInfoSerializer, MyPointsSerializer, PointsTransactionSerializer
 from .services import account_for, expires_on, program_active
 from .stamp_services import active_programs
 from .stamp_services import expires_on as stamps_expire_on
+
+
+class LoyaltyInfoView(APIView):
+    """
+    How the points and stamp cards work right now, set in admin. Public: the
+    marketing site shows "the 6th coffee is free" from here.
+    """
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=LoyaltyInfoSerializer)
+    def get(self, request: Request) -> Response:
+        cards = [
+            {
+                "name": program.name,
+                "stamps_required": program.stamps_required,
+                "stamps_per_item": program.stamps_per_item,
+                "earn_with": [p.name for p in program.earn_products.all()]
+                + [c.name for c in program.earn_categories.all()],
+                "rewards": [p.name for p in program.reward_products.all()]
+                + [c.name for c in program.reward_categories.all()],
+            }
+            for program in active_programs()
+        ]
+        data = {"program": program_active(), "stamp_cards": cards}
+        return Response(LoyaltyInfoSerializer(data).data)
 
 
 class MyPointsView(APIView):

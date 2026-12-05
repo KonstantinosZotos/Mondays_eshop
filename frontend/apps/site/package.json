@@ -1,0 +1,46 @@
+{
+  "name": "@mondays/site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "lint": "oxlint",
+    "preview": "vite preview --outDir build/client --port 5175",
+    "typecheck": "react-router typegen && tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/fira-sans-extra-condensed": "^5.3.0",
+    "@fontsource/noto-serif-display": "^5.3.0",
+    "@mondays/api": "workspace:*",
+    "@mondays/web": "workspace:*",
+    "@react-router/node": "^8.5.3",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^8.5.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

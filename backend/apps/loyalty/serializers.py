@@ -58,6 +58,25 @@ class MyStampCardSerializer(serializers.Serializer):
     )
 
 
+class StampCardSchemeSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    stamps_required = serializers.IntegerField(help_text="Stamps for one free item.")
+    stamps_per_item = serializers.IntegerField()
+    earn_with = serializers.ListField(
+        child=serializers.CharField(), help_text='What earns stamps, e.g. ["Καφέδες"].'
+    )
+    rewards = serializers.ListField(
+        child=serializers.CharField(), help_text='What can be free, e.g. ["Καφέδες"].'
+    )
+
+
+class LoyaltyInfoSerializer(serializers.Serializer):
+    """The active schemes, for anyone (the marketing site explains them)."""
+
+    program = ProgramSerializer(allow_null=True, help_text="null when no points scheme is active.")
+    stamp_cards = StampCardSchemeSerializer(many=True)
+
+
 class MyPointsSerializer(serializers.Serializer):
     program = ProgramSerializer(allow_null=True, help_text="null when no program is active.")
     balance = serializers.IntegerField()

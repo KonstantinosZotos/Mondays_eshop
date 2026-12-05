@@ -20,7 +20,8 @@ Mermaid Support" extension and open the preview (Cmd+Shift+V).
 8. [loyalty](#8-loyalty): points, stamp cards
 9. [xqpos_sync](#9-xqpos_sync): sending orders to xqpos.io
 10. [notifications](#10-notifications): email log
-11. [Deliberately left for later](#11-deliberately-left-for-later)
+11. [website](#11-website): the marketing site's gallery (photos and videos)
+12. [Deliberately left for later](#12-deliberately-left-for-later)
 
 ---
 
@@ -735,7 +736,38 @@ was sent, when, and whether it failed.
 
 ---
 
-## 11. Deliberately left for later
+## 11. website
+
+Content of the marketing site (mondayscafe.gr) that HQ manages in admin.
+
+```mermaid
+erDiagram
+    GALLERY_PHOTO {
+        bigint id PK
+        image image "web-sized on save (at most 2000 px)"
+        image thumbnail "700 px wide, for the grid"
+        file video "optional MP4; the photo is its cover"
+        int width "of the web copy"
+        int height
+        string alt "translated: what the photo shows"
+        int sort_order
+        bool is_active
+    }
+```
+
+- Camera photos (up to 15 MB) are made web-sized when saved, so the site never
+  serves 6000-pixel images. `width`/`height` let the page keep each photo's
+  place before it loads.
+- An item can also be a video: an MP4 (H.264, up to 100 MB), checked by the
+  file's contents and not only its name. The photo stays required, as the
+  cover shown before it plays. Videos are stored as uploaded; nothing converts
+  them, so iPhone clips must be saved as "Most Compatible" (or exported as MP4).
+- `manage.py import_gallery <folder> --descriptions file.json` adds a folder of
+  photos (how the current site's gallery was brought over).
+
+---
+
+## 12. Deliberately left for later
 
 These are kept out on purpose. The design leaves room for each without
 redesigning existing tables:

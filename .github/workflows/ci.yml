@@ -88,3 +88,7 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+        env:
+          # The marketing site reads our API while it builds; CI has none
+          # running, so it builds with sample data (checks every page builds).
+          SITE_SAMPLE_DATA: "1"

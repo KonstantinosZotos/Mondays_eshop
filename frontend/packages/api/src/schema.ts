@@ -148,6 +148,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/loyalty/program/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description How the points and stamp cards work right now, set in admin. Public: the
+         *     marketing site shows "the 6th coffee is free" from here.
+         */
+        get: operations["v1_loyalty_program_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -530,6 +550,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/website/gallery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The gallery's photos, in HQ's order. Descriptions in the request's language. */
+        get: operations["v1_website_gallery_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -764,6 +801,29 @@ export interface components {
             /** @description Open (true) or close delivery. */
             delivery?: boolean;
         };
+        GalleryPhoto: {
+            readonly id: number;
+            /**
+             * Photo
+             * Format: uri
+             * @description Large photos are made smaller automatically.
+             */
+            readonly image: string | null;
+            /** Format: uri */
+            readonly thumbnail: string | null;
+            /**
+             * Format: uri
+             * @description Optional. An MP4 video of up to 100 MB; the photo above is its cover. From an iPhone, choose “Most Compatible” in Settings → Camera → Formats, or export the video as MP4.
+             */
+            readonly video: string | null;
+            readonly width: number;
+            readonly height: number;
+            /**
+             * Description
+             * @description What the photo shows, for people who can't see it and for search engines: Barista preparing a freddo espresso.
+             */
+            readonly alt: string;
+        };
         HealthCheck: {
             status: components["schemas"]["HealthStateEnum"];
             database: components["schemas"]["HealthStateEnum"];
@@ -784,6 +844,12 @@ export interface components {
          * @enum {string}
          */
         KindEnum: "earn" | "welcome" | "redeem" | "reverse" | "expire" | "adjust";
+        /** @description The active schemes, for anyone (the marketing site explains them). */
+        LoyaltyInfo: {
+            /** @description null when no points scheme is active. */
+            program: components["schemas"]["Program"] | null;
+            stamp_cards: components["schemas"]["StampCardScheme"][];
+        };
         Menu: {
             store: string;
             currency: string;
@@ -1450,6 +1516,16 @@ export interface components {
             /** @description The item a full card makes free. */
             reward_product: string;
         };
+        StampCardScheme: {
+            name: string;
+            /** @description Stamps for one free item. */
+            stamps_required: number;
+            stamps_per_item: number;
+            /** @description What earns stamps, e.g. ["Καφέδες"]. */
+            earn_with: string[];
+            /** @description What can be free, e.g. ["Καφέδες"]. */
+            rewards: string[];
+        };
         Stock: {
             products: components["schemas"]["StockSection"][];
             modifiers: components["schemas"]["StockSection"][];
@@ -1824,6 +1900,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedPointsTransactionList"];
+                };
+            };
+        };
+    };
+    v1_loyalty_program_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyInfo"];
                 };
             };
         };
@@ -2337,6 +2432,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoreWithDistance"][];
+                };
+            };
+        };
+    };
+    v1_website_gallery_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalleryPhoto"][];
                 };
             };
         };

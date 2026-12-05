@@ -15,10 +15,11 @@ Top-level URL routes.
 """
 
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from apps.core.media import serve_media
 
 # Each module adds its routes here.
 api_v1_patterns: list = [
@@ -28,6 +29,7 @@ api_v1_patterns: list = [
     path("orders/", include("apps.orders.urls")),
     path("portal/", include("apps.portal.urls")),  # store staff
     path("loyalty/", include("apps.loyalty.urls")),
+    path("website/", include("apps.website.urls")),  # marketing site content
 ]
 
 urlpatterns = [
@@ -40,6 +42,13 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    # Serve uploaded images (product photos) in development. In production the
-    # web server or a storage service serves them instead.
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    # Serve uploads (product photos, gallery videos) in development, in pieces
+    # when asked, so videos play in Safari (apps/core/media.py). In production
+    # the web server or a storage service serves them instead.
+    urlpatterns += [
+        re_path(
+            rf"^{settings.MEDIA_URL.strip('/')}/(?P<path>.*)$",
+            serve_media,
+            {"document_root": settings.MEDIA_ROOT},
+        )
+    ]

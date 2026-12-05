@@ -23,5 +23,6 @@ the code looks the way it does, long after the decision was made.
 | [0015](0015-stamp-cards.md) | Stamp cards | Accepted |
 | [0016](0016-menu-import.md) | Importing the real menu from the old ordering site | Accepted |
 | [0017](0017-closing-pickup-or-delivery.md) | Stores can close pickup or delivery | Accepted |
+| [0018](0018-marketing-site.md) | The marketing site: pre-rendered React pages | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

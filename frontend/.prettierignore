@@ -5,3 +5,5 @@ packages/api/openapi.yaml
 packages/api/src/schema.ts
 packages/api/allauth.json
 packages/api/src/auth-schema.ts
+apps/site/build
+apps/site/.react-router

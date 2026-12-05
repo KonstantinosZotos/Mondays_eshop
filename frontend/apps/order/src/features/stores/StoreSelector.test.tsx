@@ -159,6 +159,16 @@ describe('choosing delivery or pickup', () => {
     expect(screen.getByRole('button', { name: /Monday's Syntagma/ })).toBeEnabled()
   })
 
+  it('opens the tab the marketing site asked for', async () => {
+    fakeApi()
+    renderApp('/?tab=pickup')
+
+    expect(await screen.findByRole('tab', { name: 'Pickup' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+  })
+
   it('sends returning customers straight to their store', async () => {
     useOrderSetup.setState({ fulfilment: 'pickup', storeSlug: 'syntagma', address: null })
     fakeApi()

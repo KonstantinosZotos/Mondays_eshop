@@ -265,6 +265,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedPointsTransactionList'
           description: ''
+  /api/v1/loyalty/program/:
+    get:
+      operationId: v1_loyalty_program_retrieve
+      description: |-
+        How the points and stamp cards work right now, set in admin. Public: the
+        marketing site shows "the 6th coffee is free" from here.
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyInfo'
+          description: ''
   /api/v1/orders/:
     post:
       operationId: v1_orders_create
@@ -883,6 +902,26 @@ paths:
                 items:
                   $ref: '#/components/schemas/StoreWithDistance'
           description: ''
+  /api/v1/website/gallery/:
+    get:
+      operationId: v1_website_gallery_list
+      description: The gallery's photos, in HQ's order. Descriptions in the request's
+        language.
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GalleryPhoto'
+          description: ''
 components:
   schemas:
     AddressInputRequest:
@@ -1468,6 +1507,52 @@ components:
         delivery:
           type: boolean
           description: Open (true) or close delivery.
+    GalleryPhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          title: Photo
+          description: Large photos are made smaller automatically.
+        thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        video:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          description: Optional. An MP4 video of up to 100 MB; the photo above is
+            its cover. From an iPhone, choose “Most Compatible” in Settings → Camera
+            → Formats, or export the video as MP4.
+        width:
+          type: integer
+          readOnly: true
+        height:
+          type: integer
+          readOnly: true
+        alt:
+          type: string
+          readOnly: true
+          title: Description
+          description: 'What the photo shows, for people who can''t see it and for
+            search engines: Barista preparing a freddo espresso.'
+      required:
+      - alt
+      - height
+      - id
+      - image
+      - thumbnail
+      - video
+      - width
     HealthCheck:
       type: object
       properties:
@@ -1502,6 +1587,22 @@ components:
         * `reverse` - Given back
         * `expire` - Expired
         * `adjust` - Correction
+    LoyaltyInfo:
+      type: object
+      description: The active schemes, for anyone (the marketing site explains them).
+      properties:
+        program:
+          allOf:
+          - $ref: '#/components/schemas/Program'
+          nullable: true
+          description: null when no points scheme is active.
+        stamp_cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/StampCardScheme'
+      required:
+      - program
+      - stamp_cards
     Menu:
       type: object
       properties:
@@ -2928,6 +3029,32 @@ components:
       - stamps
       - stamps_required
       - will_earn
+    StampCardScheme:
+      type: object
+      properties:
+        name:
+          type: string
+        stamps_required:
+          type: integer
+          description: Stamps for one free item.
+        stamps_per_item:
+          type: integer
+        earn_with:
+          type: array
+          items:
+            type: string
+          description: What earns stamps, e.g. ["Καφέδες"].
+        rewards:
+          type: array
+          items:
+            type: string
+          description: What can be free, e.g. ["Καφέδες"].
+      required:
+      - earn_with
+      - name
+      - rewards
+      - stamps_per_item
+      - stamps_required
     Stock:
       type: object
       properties:

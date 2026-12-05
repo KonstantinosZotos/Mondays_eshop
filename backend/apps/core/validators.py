@@ -30,3 +30,18 @@ class MaxFileSizeValidator:
 # Menu images: common web formats, at most 2 MB. ImageField also checks that the
 # file really is an image (Pillow must be able to open it).
 image_validators = [FileExtensionValidator(IMAGE_EXTENSIONS), MaxFileSizeValidator(2)]
+
+
+def validate_mp4(file) -> None:
+    """
+    An MP4 video (what every browser plays). It starts with an "ftyp" box;
+    checked so a renamed file of another kind is refused.
+    """
+    file.seek(0)
+    head = file.read(12)
+    file.seek(0)
+    if len(head) < 12 or head[4:8] != b"ftyp":
+        raise ValidationError(
+            _("This is not an MP4 video. Export it as MP4 (H.264) and try again."),
+            code="not_mp4",
+        )
