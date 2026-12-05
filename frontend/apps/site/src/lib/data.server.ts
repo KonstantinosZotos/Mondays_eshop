@@ -43,8 +43,8 @@ export async function loadLoyalty(lang: Lang): Promise<LoyaltyInfo> {
   return unwrap(await api(lang).GET('/api/v1/loyalty/program/'))
 }
 
-/** The store whose menu the popular products come from: the one with the most. */
-async function biggestMenu(lang: Lang, stores: Store[]): Promise<Menu> {
+/** Every store's menu, the one with the most products first. */
+async function menusBiggestFirst(lang: Lang, stores: Store[]): Promise<Menu[]> {
   const menus = await Promise.all(
     stores.map(async (store) =>
       unwrap(
@@ -55,7 +55,7 @@ async function biggestMenu(lang: Lang, stores: Store[]): Promise<Menu> {
     ),
   )
   const count = (menu: Menu) => menu.categories.reduce((sum, c) => sum + c.products.length, 0)
-  return menus.reduce((best, menu) => (count(menu) > count(best) ? menu : best))
+  return menus.sort((a, b) => count(b) - count(a))
 }
 
 export interface PopularProduct extends MenuProduct {
@@ -63,14 +63,35 @@ export interface PopularProduct extends MenuProduct {
 }
 
 /**
- * The favourites: the best sellers of a few categories (the menu lists each
- * category's best sellers first). Step 11c lets HQ choose them in admin.
+ * The favourites: the products HQ picked in admin (Website → Home page
+ * favourites), in that order, with the price of the biggest menu that has
+ * them. Products without a photo are left out, since the cards need one.
+ * When HQ picked none, the best sellers of a few categories (each category
+ * lists its best sellers first).
  */
 export async function loadPopular(lang: Lang, stores: Store[]): Promise<PopularProduct[]> {
   if (SAMPLE) return samplePopular()
+  const [featured, menus] = await Promise.all([
+    api(lang).GET('/api/v1/website/featured/').then(unwrap),
+    menusBiggestFirst(lang, stores),
+  ])
+  if (featured.products.length) {
+    const found = new Map<number, PopularProduct>()
+    for (const menu of menus) {
+      for (const category of menu.categories) {
+        for (const product of category.products) {
+          if (!found.has(product.id)) found.set(product.id, { ...product, category: category.name })
+        }
+      }
+    }
+    return featured.products.flatMap((id) => {
+      const product = found.get(id)
+      return product?.image ? [product] : []
+    })
+  }
+
   const picks: Record<string, number> = { kafes: 2, ximoi: 2, giaourti: 1, sandwiches: 2, bares: 1 }
-  const menu = await biggestMenu(lang, stores)
-  return menu.categories.flatMap((category) =>
+  return (menus[0]?.categories ?? []).flatMap((category) =>
     category.products
       .filter((product) => product.is_available && product.image)
       .slice(0, picks[category.slug] ?? 0)

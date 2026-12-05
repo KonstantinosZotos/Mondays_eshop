@@ -20,7 +20,7 @@ Mermaid Support" extension and open the preview (Cmd+Shift+V).
 8. [loyalty](#8-loyalty): points, stamp cards
 9. [xqpos_sync](#9-xqpos_sync): sending orders to xqpos.io
 10. [notifications](#10-notifications): email log
-11. [website](#11-website): the marketing site's gallery (photos and videos)
+11. [website](#11-website): the marketing site's gallery, favourites and form messages
 12. [Deliberately left for later](#12-deliberately-left-for-later)
 
 ---
@@ -753,6 +753,25 @@ erDiagram
         int sort_order
         bool is_active
     }
+    FEATURED_PRODUCT {
+        bigint id PK
+        bigint product_id FK "unique"
+        int sort_order
+    }
+    INQUIRY {
+        bigint id PK
+        string kind "contact | franchise"
+        string name
+        string email
+        string phone "required on franchise"
+        string area "franchise: area of interest"
+        text message "required on contact"
+        string language
+        bool is_handled "ticked by HQ"
+        text notes "internal"
+        datetime created_at
+    }
+    PRODUCT ||--o| FEATURED_PRODUCT : "picked for the home page"
 ```
 
 - Camera photos (up to 15 MB) are made web-sized when saved, so the site never
@@ -764,6 +783,10 @@ erDiagram
   them, so iPhone clips must be saved as "Most Compatible" (or exported as MP4).
 - `manage.py import_gallery <folder> --descriptions file.json` adds a folder of
   photos (how the current site's gallery was brought over).
+- FEATURED_PRODUCT holds only the choice and order; price and photo come from
+  the menus. Deleting a product removes its pick.
+- INQUIRY rows are the site's form messages, kept until HQ deletes them. They
+  hold personal data (name, email, phone), so they are only visible in admin.
 
 ---
 

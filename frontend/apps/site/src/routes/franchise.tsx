@@ -2,6 +2,7 @@ import { useRef } from 'react'
 
 import barista from '../assets/images/barista.jpg'
 import inside from '../assets/images/store-inside.jpg'
+import { InquiryForm } from '../components/InquiryForm'
 import { PageHero } from '../components/PageHero'
 import { Rich } from '../components/Rich'
 import { franchise } from '../content/franchise'
@@ -21,10 +22,10 @@ export function meta({ loaderData, location }: Route.MetaArgs) {
 }
 
 export default function FranchisePage({ loaderData }: Route.ComponentProps) {
-  const t = franchise[loaderData.lang]
+  const { lang } = loaderData
+  const t = franchise[lang]
   const root = useRef<HTMLElement>(null)
   usePageMotion(root)
-  const mail = `mailto:${CONTACT.email}?subject=${encodeURIComponent(t.interest.subject)}`
 
   return (
     <main ref={root}>
@@ -65,7 +66,7 @@ export default function FranchisePage({ loaderData }: Route.ComponentProps) {
         </ol>
       </section>
 
-      <section className="split interest" id="interest" data-theme="cream">
+      <section className="split interest form-section" id="interest" data-theme="cream">
         <img src={barista} alt="" loading="lazy" />
         <div>
           <p className="label">{t.interest.label}</p>
@@ -75,10 +76,8 @@ export default function FranchisePage({ loaderData }: Route.ComponentProps) {
             <Rich text={t.interest.title[1]} />
           </h2>
           <p className="split-text">{t.interest.text}</p>
-          <a className="pill pill-dark pill-big" href={mail}>
-            {t.interest.email}
-          </a>
-          <p className="muted-text">
+          <InquiryForm kind="franchise" lang={lang} />
+          <p className="muted-text form-call">
             {t.interest.or} <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneText}</a>
           </p>
         </div>

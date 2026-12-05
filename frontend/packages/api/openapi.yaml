@@ -902,6 +902,24 @@ paths:
                 items:
                   $ref: '#/components/schemas/StoreWithDistance'
           description: ''
+  /api/v1/website/featured/:
+    get:
+      operationId: v1_website_featured_retrieve
+      description: The home page's favourites, as chosen in admin. Prices come from
+        the menus.
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Featured'
+          description: ''
   /api/v1/website/gallery/:
     get:
       operationId: v1_website_gallery_list
@@ -922,6 +940,33 @@ paths:
                 items:
                   $ref: '#/components/schemas/GalleryPhoto'
           description: ''
+  /api/v1/website/inquiries/:
+    post:
+      operationId: v1_website_inquiries_create
+      description: |-
+        A message from the contact or franchise form. Anyone may send one, so:
+        - no login, and so no CSRF token: there is no account to protect
+        - at most a few per hour from one address (`inquiries` in the settings)
+        - messages with the robot trap filled are answered as if saved, and dropped
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InquiryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InquiryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InquiryRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          description: No response body
 components:
   schemas:
     AddressInputRequest:
@@ -1490,6 +1535,17 @@ components:
         * `placed` - Placed
         * `status_changed` - Status changed
         * `estimate_changed` - Estimate changed
+    Featured:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            type: integer
+          description: 'Product ids in HQ''s order. Empty: HQ chose none, show the
+            best sellers.'
+      required:
+      - products
     FulfilmentEnum:
       enum:
       - delivery
@@ -1571,22 +1627,52 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
-    KindEnum:
+    InquiryKindEnum:
       enum:
-      - earn
-      - welcome
-      - redeem
-      - reverse
-      - expire
-      - adjust
+      - contact
+      - franchise
       type: string
       description: |-
-        * `earn` - Earned
-        * `welcome` - Welcome bonus
-        * `redeem` - Used
-        * `reverse` - Given back
-        * `expire` - Expired
-        * `adjust` - Correction
+        * `contact` - Contact
+        * `franchise` - Franchise
+    InquiryRequest:
+      type: object
+      description: |-
+        What the contact and franchise forms send. `website` is a trap for spam
+        robots: the field is hidden from people, so only robots, which fill every
+        field they find, put something in it.
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/InquiryKindEnum'
+          title: Form
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 30
+        area:
+          type: string
+          title: Area of interest
+          description: Franchise form only.
+          maxLength: 120
+        message:
+          type: string
+          maxLength: 3000
+        website:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - kind
+      - name
     LoyaltyInfo:
       type: object
       description: The active schemes, for anyone (the marketing site explains them).
@@ -2527,7 +2613,7 @@ components:
       properties:
         kind:
           allOf:
-          - $ref: '#/components/schemas/KindEnum'
+          - $ref: '#/components/schemas/PointsTransactionKindEnum'
           readOnly: true
           title: Type
         points:
@@ -2558,6 +2644,22 @@ components:
       - order_number
       - order_public_id
       - points
+    PointsTransactionKindEnum:
+      enum:
+      - earn
+      - welcome
+      - redeem
+      - reverse
+      - expire
+      - adjust
+      type: string
+      description: |-
+        * `earn` - Earned
+        * `welcome` - Welcome bonus
+        * `redeem` - Used
+        * `reverse` - Given back
+        * `expire` - Expired
+        * `adjust` - Correction
     PortalActionEnum:
       enum:
       - accept

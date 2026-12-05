@@ -24,7 +24,7 @@ backend/                Django + Django REST Framework API
     orders/             checkout, orders, status flow, auto-cancel after 10 minutes
     notifications/      order emails (sent by the background worker) and the email log
     portal/             the store portal's API (staff of each store, HQ for all)
-    website/            marketing site content managed in admin (the gallery)
+    website/            marketing site: gallery, favourites, form messages
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
   apps/portal/          store portal for staff: orders board, stock, pause, closing pickup/delivery, ticket printing
@@ -204,6 +204,11 @@ pnpm --filter @mondays/site preview    # look at the built pages
 - **Data:** stores, favourites and loyalty numbers are read from the API while
   the site builds (`API_URL`, default `http://localhost:8000`). Rebuild to
   publish new prices. Store open/closed updates live in the browser.
+- **Home page favourites** are picked and ordered in admin (Website → Home
+  page favourites); with none picked the site shows the best sellers.
+- **Contact and franchise messages** are saved in admin (Website → Messages
+  from the site) and emailed to `CONTACT_EMAILS` / `FRANCHISE_EMAILS`. In
+  development they arrive in Mailpit (http://localhost:8025).
 - **Gallery photos and videos** are managed in admin (Website → Gallery photos;
   drag to re-order). For a video, add its cover photo and the MP4 in the same
   item. A whole folder of photos can be added at once:

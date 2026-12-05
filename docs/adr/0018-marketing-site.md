@@ -105,6 +105,28 @@ Franchise, Gallery, Επικοινωνία and the three legal pages.
 - **Texts reused from the old site:** About and Franchise. The English versions
   are new translations.
 
+**Forms and favourites (11c):**
+- **Contact and franchise forms** post to `/website/inquiries/`. Each message
+  is saved first (admin: Website → Messages from the site, where HQ ticks
+  "handled" and keeps notes), then the worker emails it to `CONTACT_EMAILS`
+  or `FRANCHISE_EMAILS`, with Reply-To set to the visitor, so replying to
+  the email answers them. Saving first means a mail server problem loses
+  nothing.
+- No confirmation email goes to the visitor: a form that emails any address
+  typed into it can be used to send spam to strangers.
+- **Spam protection without a CAPTCHA** (which would load Google or
+  Cloudflare code and need cookie consent): a hidden "website" field that only
+  robots fill (they get a normal "sent" answer, and nothing is saved), and at
+  most 10 sends an hour per address (DRF throttling). The form checks empty
+  fields itself, so people don't use up attempts on typos.
+- The endpoint has no login and so no CSRF check: there is no account for a
+  forged request to act as.
+- **Favourites:** HQ picks and orders them in admin (Website → Home page
+  favourites). `/website/featured/` gives only the product ids; prices and
+  photos come from the menus, so the site never shows a price no store
+  charges. With none picked, the site shows each category's best sellers, as
+  before. Like prices, they change on the next build.
+
 ## Consequences
 
 - New prices or products appear on the site after a rebuild. Store status is
@@ -113,10 +135,13 @@ Franchise, Gallery, Επικοινωνία and the three legal pages.
   (for live store status) and send unknown paths to `__spa-fallback.html`.
 - It must also accept uploads of up to 100 MB in admin (nginx:
   `client_max_body_size 100m`), or gallery videos can't be uploaded.
+- Behind nginx, `NUM_PROXIES=1` must be set, so the hourly limit counts the
+  visitor's address and not nginx's (or one a visitor made up). The limit is
+  counted in Django's cache, which is per process until step 12 sets up a
+  shared one; with a few processes the real limit is a few times higher.
 - Large libraries (three.js, GSAP, Lenis) load only on the site, and three.js
   only after the page appears.
-- 11c adds the contact and franchise forms and the popular products chosen in
-  admin; 11d adds analytics with consent, the sitemap and redirects from the
-  old WordPress addresses.
+- 11d adds analytics with consent, the sitemap and redirects from the old
+  WordPress addresses.
 - The cookie policy describes cookie categories in general. 11d adds the list
   of cookies the new site really sets.

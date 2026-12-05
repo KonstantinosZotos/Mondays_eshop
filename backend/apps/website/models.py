@@ -6,6 +6,11 @@ camera are large (5-10 MB, 6000 pixels), so on save each one is made web-sized
 (at most 2000 pixels, JPEG) and gets a small copy for the grid (thumbnail).
 An item can also have a video: the photo is then its cover in the grid, and
 the video plays when the item is opened.
+
+FeaturedProduct: the products HQ picks for the home page's "favourites".
+
+Inquiry: a message sent through the site's contact or franchise form. Saved
+first, so nothing is lost if the email to HQ fails, then emailed to HQ.
 """
 
 from io import BytesIO
@@ -103,3 +108,52 @@ def _jpeg(picture: Image.Image, quality: int) -> ContentFile:
     buffer = BytesIO()
     picture.save(buffer, "JPEG", quality=quality, optimize=True, progressive=True)
     return ContentFile(buffer.getvalue())
+
+
+class FeaturedProduct(models.Model):
+    product = models.OneToOneField(
+        "catalog.Product",
+        on_delete=models.CASCADE,
+        related_name="+",
+        verbose_name=_("product"),
+        help_text=_("Only products with a photo are shown, and only while they are on a menu."),
+    )
+    sort_order = models.PositiveIntegerField(_("sort order"), default=0, db_index=True)
+
+    class Meta:
+        verbose_name = _("home page favourite")
+        verbose_name_plural = _("home page favourites")
+        ordering = ["sort_order", "id"]
+
+    def __str__(self) -> str:
+        return str(self.product)
+
+
+class Inquiry(TimeStampedModel):
+    class Kind(models.TextChoices):
+        CONTACT = "contact", _("Contact")
+        FRANCHISE = "franchise", _("Franchise")
+
+    kind = models.CharField(_("form"), max_length=10, choices=Kind.choices)
+    name = models.CharField(_("name"), max_length=100)
+    email = models.EmailField(_("email"))
+    phone = models.CharField(_("phone"), max_length=30, blank=True)
+    area = models.CharField(
+        _("area of interest"), max_length=120, blank=True, help_text=_("Franchise form only.")
+    )
+    message = models.TextField(_("message"), max_length=3000, blank=True)
+    language = models.CharField(_("language"), max_length=5, default="el")
+    is_handled = models.BooleanField(
+        _("handled"), default=False, help_text=_("Tick once someone has replied.")
+    )
+    notes = models.TextField(
+        _("internal notes"), blank=True, help_text=_("Only seen here, e.g. who replied and when.")
+    )
+
+    class Meta:
+        verbose_name = _("message from the site")
+        verbose_name_plural = _("messages from the site")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} · {self.name}"

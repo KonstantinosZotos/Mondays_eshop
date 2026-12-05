@@ -1,6 +1,8 @@
 import { useRef } from 'react'
 
+import { InquiryForm } from '../components/InquiryForm'
 import { PageHero } from '../components/PageHero'
+import { Rich } from '../components/Rich'
 import { StoreList } from '../components/StoreList'
 import { contact } from '../content/contact'
 import { loadStores } from '../lib/data.server'
@@ -53,6 +55,18 @@ export default function ContactPage({ loaderData }: Route.ComponentProps) {
             </a>
           </p>
         </div>
+      </section>
+      <section className="split form-section" id="message" data-theme="latte">
+        <div>
+          <p className="label">{t.form.label}</p>
+          <h2 data-rise>
+            <Rich text={t.form.title[0]} />
+            <br />
+            <Rich text={t.form.title[1]} />
+          </h2>
+          <p className="split-text">{t.form.text}</p>
+        </div>
+        <InquiryForm kind="contact" lang={lang} />
       </section>
       <StoreList stores={stores} lang={lang} />
     </main>

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:01+0200\n"
+"POT-Creation-Date: 2026-12-05 19:20+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,7 @@ msgid "last name"
 msgstr "επώνυμο"
 
 #: apps/accounts/forms.py:17 apps/accounts/models.py:29
-#: apps/stores/models.py:34
+#: apps/stores/models.py:34 apps/website/models.py:140
 msgid "phone"
 msgstr "τηλέφωνο"
 
@@ -256,11 +256,12 @@ msgstr "Το κατάστημα δεν προσφέρει αυτή την επι
 msgid "The minimum order for delivery isn't reached."
 msgstr "Δεν έχει συμπληρωθεί η ελάχιστη παραγγελία για παράδοση."
 
-#: apps/catalog/models.py:52 apps/website/models.py:62
+#: apps/catalog/models.py:52 apps/website/models.py:67
+#: apps/website/models.py:121
 msgid "sort order"
 msgstr "σειρά"
 
-#: apps/catalog/models.py:52 apps/website/models.py:62
+#: apps/catalog/models.py:52 apps/website/models.py:67
 msgid "Smaller numbers come first."
 msgstr "Οι μικρότεροι αριθμοί εμφανίζονται πρώτοι."
 
@@ -269,6 +270,7 @@ msgstr "Οι μικρότεροι αριθμοί εμφανίζονται πρώ
 #: apps/catalog/models.py:264 apps/loyalty/models.py:25
 #: apps/loyalty/models.py:140 apps/loyalty/models.py:255
 #: apps/stores/models.py:32 apps/stores/models.py:179
+#: apps/website/models.py:138
 msgid "name"
 msgstr "όνομα"
 
@@ -289,6 +291,7 @@ msgid "active"
 msgstr "ενεργό"
 
 #: apps/catalog/models.py:69 apps/catalog/models.py:88
+#: apps/website/admin.py:45
 msgid "category"
 msgstr "κατηγορία"
 
@@ -309,7 +312,7 @@ msgstr ""
 " τον κωδικό."
 
 #: apps/catalog/models.py:91 apps/orders/models.py:244
-#: apps/website/models.py:53
+#: apps/website/models.py:58
 msgid "description"
 msgstr "περιγραφή"
 
@@ -346,6 +349,7 @@ msgstr "Τα ανενεργά προϊόντα κρύβονται σε όλα τ
 #: apps/catalog/models.py:121 apps/catalog/models.py:183
 #: apps/catalog/models.py:302 apps/catalog/models.py:393
 #: apps/orders/models.py:182 apps/orders/models.py:185
+#: apps/website/models.py:118
 msgid "product"
 msgstr "προϊόν"
 
@@ -1075,6 +1079,7 @@ msgstr "παραλήπτης"
 
 #: apps/notifications/models.py:28 apps/notifications/models.py:38
 #: apps/promotions/models.py:167 apps/stores/models.py:35
+#: apps/website/models.py:139
 msgid "email"
 msgstr "email"
 
@@ -1083,6 +1088,7 @@ msgid "e.g. order_accepted"
 msgstr "π.χ. order_accepted"
 
 #: apps/notifications/models.py:29 apps/orders/models.py:109
+#: apps/website/models.py:145
 msgid "language"
 msgstr "γλώσσα"
 
@@ -1624,7 +1630,7 @@ msgstr ""
 msgid "%(points)s points"
 msgstr "%(points)s πόντοι"
 
-#: apps/orders/serializers.py:80
+#: apps/orders/serializers.py:80 apps/website/serializers.py:42
 msgid "This field is required."
 msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
 
@@ -2249,7 +2255,7 @@ msgstr ""
 msgid "Import"
 msgstr "Εισαγωγή"
 
-#: apps/website/admin.py:20 apps/website/models.py:39
+#: apps/website/admin.py:20 apps/website/models.py:44
 msgid "video"
 msgstr "βίντεο"
 
@@ -2257,23 +2263,27 @@ msgstr "βίντεο"
 msgid "preview"
 msgstr "προεπισκόπηση"
 
+#: apps/website/admin.py:49 apps/website/models.py:35
+msgid "photo"
+msgstr "φωτογραφία"
+
+#: apps/website/admin.py:52
+msgid "no photo: not shown"
+msgstr "χωρίς φωτογραφία: δεν εμφανίζεται"
+
 #: apps/website/apps.py:10
 msgid "Website"
 msgstr "Ιστοσελίδα"
 
-#: apps/website/models.py:30
-msgid "photo"
-msgstr "φωτογραφία"
-
-#: apps/website/models.py:33
+#: apps/website/models.py:38
 msgid "Large photos are made smaller automatically."
 msgstr "Οι μεγάλες φωτογραφίες μικραίνουν αυτόματα."
 
-#: apps/website/models.py:36
+#: apps/website/models.py:41
 msgid "thumbnail"
 msgstr "μικρογραφία"
 
-#: apps/website/models.py:44
+#: apps/website/models.py:49
 msgid ""
 "Optional. An MP4 video of up to 100 MB; the photo above is its cover. From "
 "an iPhone, choose “Most Compatible” in Settings → Camera → Formats, or "
@@ -2283,15 +2293,15 @@ msgstr ""
 "του. Από iPhone, επιλέξτε «Πιο συμβατό» στις Ρυθμίσεις → Κάμερα → Μορφές ή "
 "εξαγάγετε το βίντεο ως MP4."
 
-#: apps/website/models.py:50
+#: apps/website/models.py:55
 msgid "width"
 msgstr "πλάτος"
 
-#: apps/website/models.py:51
+#: apps/website/models.py:56
 msgid "height"
 msgstr "ύψος"
 
-#: apps/website/models.py:57
+#: apps/website/models.py:62
 msgid ""
 "What the photo shows, for people who can't see it and for search engines: "
 "Barista preparing a freddo espresso."
@@ -2299,17 +2309,121 @@ msgstr ""
 "Τι δείχνει η φωτογραφία, για όσους δεν μπορούν να τη δουν και για τις "
 "μηχανές αναζήτησης: Barista ετοιμάζει freddo espresso."
 
-#: apps/website/models.py:64
+#: apps/website/models.py:69
 msgid "shown"
 msgstr "εμφανίζεται"
 
-#: apps/website/models.py:67
+#: apps/website/models.py:72
 msgid "gallery photo"
 msgstr "φωτογραφία gallery"
 
-#: apps/website/models.py:68
+#: apps/website/models.py:73
 msgid "gallery photos"
 msgstr "φωτογραφίες gallery"
+
+#: apps/website/models.py:119
+msgid ""
+"Only products with a photo are shown, and only while they are on a menu."
+msgstr ""
+"Εμφανίζονται μόνο προϊόντα με φωτογραφία, και μόνο όσο υπάρχουν σε κάποιο "
+"μενού."
+
+#: apps/website/models.py:124
+msgid "home page favourite"
+msgstr "αγαπημένο της αρχικής"
+
+#: apps/website/models.py:125
+msgid "home page favourites"
+msgstr "αγαπημένα της αρχικής"
+
+#: apps/website/models.py:134
+msgid "Contact"
+msgstr "Επικοινωνία"
+
+#: apps/website/models.py:135
+msgid "Franchise"
+msgstr "Franchise"
+
+#: apps/website/models.py:137
+msgid "form"
+msgstr "φόρμα"
+
+#: apps/website/models.py:142
+msgid "area of interest"
+msgstr "περιοχή ενδιαφέροντος"
+
+#: apps/website/models.py:142
+msgid "Franchise form only."
+msgstr "Μόνο στη φόρμα franchise."
+
+#: apps/website/models.py:144
+msgid "message"
+msgstr "μήνυμα"
+
+#: apps/website/models.py:147
+msgid "handled"
+msgstr "απαντήθηκε"
+
+#: apps/website/models.py:147
+msgid "Tick once someone has replied."
+msgstr "Τσεκάρετε όταν κάποιος έχει απαντήσει."
+
+#: apps/website/models.py:150
+msgid "internal notes"
+msgstr "εσωτερικές σημειώσεις"
+
+#: apps/website/models.py:150
+msgid "Only seen here, e.g. who replied and when."
+msgstr "Φαίνονται μόνο εδώ, π.χ. ποιος απάντησε και πότε."
+
+#: apps/website/models.py:154
+msgid "message from the site"
+msgstr "μήνυμα από το site"
+
+#: apps/website/models.py:155
+msgid "messages from the site"
+msgstr "μηνύματα από το site"
+
+#: apps/website/templates/emails/website/inquiry.txt:1
+msgid "A new message from mondayscafe.gr."
+msgstr "Νέο μήνυμα από το mondayscafe.gr."
+
+#: apps/website/templates/emails/website/inquiry.txt:3
+msgid "Form"
+msgstr "Φόρμα"
+
+#: apps/website/templates/emails/website/inquiry.txt:4
+msgid "Name"
+msgstr "Όνομα"
+
+#: apps/website/templates/emails/website/inquiry.txt:5
+msgid "Email"
+msgstr "Email"
+
+#: apps/website/templates/emails/website/inquiry.txt:6
+msgid "Phone"
+msgstr "Τηλέφωνο"
+
+#: apps/website/templates/emails/website/inquiry.txt:7
+msgid "Area of interest"
+msgstr "Περιοχή ενδιαφέροντος"
+
+#: apps/website/templates/emails/website/inquiry.txt:8
+msgid "Language"
+msgstr "Γλώσσα"
+
+#: apps/website/templates/emails/website/inquiry.txt:13
+msgid ""
+"Reply to this email to answer them. The message is also saved in admin, "
+"under Website → Messages from the site."
+msgstr ""
+"Απαντήστε σε αυτό το email για να απαντήσετε στον αποστολέα. Το μήνυμα είναι"
+" αποθηκευμένο και στο admin, στο Website → Μηνύματα από το site."
+
+#: apps/website/templates/emails/website/inquiry_subject.txt:1
+#, python-format
+msgid "%(kind)s · %(name)s"
+msgstr "%(kind)s · %(name)s"
 
 #: templates/account/email/account_already_exists_message.html:3
 #: templates/account/email/account_already_exists_subject.txt:1

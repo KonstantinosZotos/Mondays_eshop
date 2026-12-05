@@ -1427,6 +1427,124 @@ p.split-text {
   gap: 0.4rem 1.2rem;
 }
 
+/* --- Contact and franchise forms ---------------------------------------------------------- */
+.inquiry-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem 1.4rem;
+  margin-top: 1rem;
+}
+.form-field {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+.form-wide {
+  grid-column: 1 / -1;
+}
+.form-field label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.form-optional {
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 0.55rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--fg);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.15rem; /* 16px or more: iPhones don't zoom in on the field */
+  transition: border-color 0.2s;
+}
+.form-field textarea {
+  resize: vertical;
+  min-height: 7.5rem;
+}
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+  box-shadow: 0 2px 0 0 var(--accent);
+}
+.form-field [aria-invalid] {
+  border-bottom-color: #b3261e;
+}
+.form-error {
+  color: #b3261e;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.form-error a {
+  text-decoration: underline;
+}
+.form-footer {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.form-footer .pill {
+  margin: 0;
+}
+.form-footer .pill:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+.form-privacy {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.form-privacy a {
+  text-decoration: underline;
+}
+.form-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.form-sent {
+  padding: 2rem 0;
+}
+.form-sent h3 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  line-height: 0.95;
+  margin-bottom: 1rem;
+}
+.form-sent h3 em {
+  font-weight: 400;
+}
+.form-sent p {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.form-section .split-text {
+  margin-top: 1.2rem;
+}
+.interest > img {
+  position: sticky;
+  top: 110px;
+}
+.form-call {
+  margin-top: 2rem;
+}
+
 /* --- Legal --------------------------------------------------------------------------------- */
 .legal-hero {
   min-height: 50vh;
@@ -1588,10 +1706,14 @@ p.split-text {
   .page-hero-photo {
     margin-top: 5vh;
   }
+  .interest > img {
+    position: static;
+  }
   .split,
   .blend-list,
   .store-facts,
   .contact-ways,
+  .inquiry-form,
   .benefits ol,
   .steps ol {
     grid-template-columns: 1fr;

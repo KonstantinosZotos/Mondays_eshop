@@ -1,0 +1,13 @@
+{% load i18n %}{% autoescape off %}{% translate "A new message from mondayscafe.gr." %}
+
+{% translate "Form" %}: {{ inquiry.get_kind_display }}
+{% translate "Name" %}: {{ inquiry.name }}
+{% translate "Email" %}: {{ inquiry.email }}
+{% if inquiry.phone %}{% translate "Phone" %}: {{ inquiry.phone }}
+{% endif %}{% if inquiry.area %}{% translate "Area of interest" %}: {{ inquiry.area }}
+{% endif %}{% translate "Language" %}: {{ inquiry.language|upper }}
+{% if inquiry.message %}
+{{ inquiry.message }}
+{% endif %}
+--
+{% translate "Reply to this email to answer them. The message is also saved in admin, under Website → Messages from the site." %}{% endautoescape %}

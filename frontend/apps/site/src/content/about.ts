@@ -27,7 +27,7 @@ export const about = {
           text: 'Μοναδικό blend από 100% κόκκους Arabica με έντονη γεύση, νότες σοκολάτας και ξηρών καρπών, που καλλιεργούνται σε Rainforest Alliance certified φάρμες.',
         },
         {
-          name: 'Secret Single Origin',
+          name: 'Monthly Single Origin',
           text: 'Τα Monday’s σας δίνουν τη δυνατότητα να δοκιμάζετε διαφορετικά μονοποικιλιακά χαρμάνια, που κάνουν την εβδομάδα σας ακόμα πιο ενδιαφέρουσα.',
         },
       ],
@@ -60,7 +60,7 @@ export const about = {
           text: 'A unique blend of 100% Arabica beans with an intense taste and notes of chocolate and nuts, grown on Rainforest Alliance certified farms.',
         },
         {
-          name: 'Secret Single Origin',
+          name: 'Monthly Single Origin',
           text: 'Monday’s lets you try different single-origin coffees, to make your week even more interesting.',
         },
       ],

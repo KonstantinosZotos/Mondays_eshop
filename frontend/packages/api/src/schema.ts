@@ -550,6 +550,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/website/featured/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The home page's favourites, as chosen in admin. Prices come from the menus. */
+        get: operations["v1_website_featured_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/website/gallery/": {
         parameters: {
             query?: never;
@@ -561,6 +578,28 @@ export interface paths {
         get: operations["v1_website_gallery_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/inquiries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description A message from the contact or franchise form. Anyone may send one, so:
+         *     - no login, and so no CSRF token: there is no account to protect
+         *     - at most a few per hour from one address (`inquiries` in the settings)
+         *     - messages with the robot trap filled are answered as if saved, and dropped
+         */
+        post: operations["v1_website_inquiries_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -789,6 +828,10 @@ export interface components {
          * @enum {string}
          */
         EventTypeEnum: "placed" | "status_changed" | "estimate_changed";
+        Featured: {
+            /** @description Product ids in HQ's order. Empty: HQ chose none, show the best sellers. */
+            products: number[];
+        };
         /**
          * @description * `delivery` - Delivery
          *     * `pickup` - Pickup
@@ -835,15 +878,31 @@ export interface components {
          */
         HealthStateEnum: "ok" | "error";
         /**
-         * @description * `earn` - Earned
-         *     * `welcome` - Welcome bonus
-         *     * `redeem` - Used
-         *     * `reverse` - Given back
-         *     * `expire` - Expired
-         *     * `adjust` - Correction
+         * @description * `contact` - Contact
+         *     * `franchise` - Franchise
          * @enum {string}
          */
-        KindEnum: "earn" | "welcome" | "redeem" | "reverse" | "expire" | "adjust";
+        InquiryKindEnum: "contact" | "franchise";
+        /**
+         * @description What the contact and franchise forms send. `website` is a trap for spam
+         *     robots: the field is hidden from people, so only robots, which fill every
+         *     field they find, put something in it.
+         */
+        InquiryRequest: {
+            /** Form */
+            kind: components["schemas"]["InquiryKindEnum"];
+            name: string;
+            /** Format: email */
+            email: string;
+            phone?: string;
+            /**
+             * Area of interest
+             * @description Franchise form only.
+             */
+            area?: string;
+            message?: string;
+            website?: string;
+        };
         /** @description The active schemes, for anyone (the marketing site explains them). */
         LoyaltyInfo: {
             /** @description null when no points scheme is active. */
@@ -1267,7 +1326,7 @@ export interface components {
         };
         PointsTransaction: {
             /** Type */
-            readonly kind: components["schemas"]["KindEnum"];
+            readonly kind: components["schemas"]["PointsTransactionKindEnum"];
             /** @description + added, - taken. */
             readonly points: number;
             readonly order_number: string | null;
@@ -1280,6 +1339,16 @@ export interface components {
              */
             readonly created_at: string;
         };
+        /**
+         * @description * `earn` - Earned
+         *     * `welcome` - Welcome bonus
+         *     * `redeem` - Used
+         *     * `reverse` - Given back
+         *     * `expire` - Expired
+         *     * `adjust` - Correction
+         * @enum {string}
+         */
+        PointsTransactionKindEnum: "earn" | "welcome" | "redeem" | "reverse" | "expire" | "adjust";
         /**
          * @description * `accept` - accept
          *     * `reject` - reject
@@ -2436,6 +2505,25 @@ export interface operations {
             };
         };
     };
+    v1_website_featured_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Featured"];
+                };
+            };
+        };
+    };
     v1_website_gallery_list: {
         parameters: {
             query?: never;
@@ -2452,6 +2540,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GalleryPhoto"][];
                 };
+            };
+        };
+    };
+    v1_website_inquiries_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InquiryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InquiryRequest"];
+                "multipart/form-data": components["schemas"]["InquiryRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,4 +1,4 @@
-/** The "Contact" page. The message form arrives in step 11c. */
+/** The "Contact" page. The form's own texts are in forms.ts. */
 import type { Lang } from '../lib/paths'
 
 export const contact = {
@@ -11,6 +11,11 @@ export const contact = {
     email: 'EMAIL',
     phone: 'ΤΗΛΕΦΩΝΟ',
     social: 'SOCIAL',
+    form: {
+      label: 'ΦΟΡΜΑ ΕΠΙΚΟΙΝΩΝΙΑΣ',
+      title: ['ΣΤΕΙΛΤΕ ΜΑΣ', '*ΜΗΝΥΜΑ*'] as [string, string],
+      text: 'Μια ερώτηση, μια ιδέα ή κάτι που δεν πήγε καλά; Γράψτε μας και θα σας απαντήσουμε στο email σας.',
+    },
   },
   en: {
     title: "Contact · Monday's",
@@ -21,5 +26,10 @@ export const contact = {
     email: 'EMAIL',
     phone: 'PHONE',
     social: 'SOCIAL',
+    form: {
+      label: 'CONTACT FORM',
+      title: ['SEND US A', '*MESSAGE*'] as [string, string],
+      text: 'A question, an idea, or something that went wrong? Write to us and we will reply to your email.',
+    },
   },
 } satisfies Record<Lang, unknown>

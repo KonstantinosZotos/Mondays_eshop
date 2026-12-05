@@ -1,6 +1,6 @@
 /**
  * The "Franchise" page. The Greek text is the current mondayscafe.gr's.
- * The interest form arrives in step 11c; until then the button opens an email.
+ * The interest form's own texts are in forms.ts.
  */
 import type { Lang } from '../lib/paths'
 
@@ -47,9 +47,7 @@ export const franchise = {
       label: 'ΕΚΔΗΛΩΣΗ ΕΝΔΙΑΦΕΡΟΝΤΟΣ',
       title: ['ΑΣ', '*ΜΙΛΗΣΟΥΜΕ*'] as [string, string],
       text: 'Στείλτε μας τα στοιχεία σας και την περιοχή που σας ενδιαφέρει, και θα επικοινωνήσουμε μαζί σας.',
-      email: 'ΣΤΕΙΛΤΕ EMAIL →',
-      subject: 'Ενδιαφέρον για franchise',
-      or: 'ή καλέστε μας στο',
+      or: 'Προτιμάτε να μιλήσουμε; Καλέστε μας στο',
     },
   },
   en: {
@@ -94,9 +92,7 @@ export const franchise = {
       label: 'EXPRESS YOUR INTEREST',
       title: ["LET'S", '*TALK*'] as [string, string],
       text: 'Send us your details and the area you are interested in, and we will get in touch.',
-      email: 'SEND AN EMAIL →',
-      subject: 'Franchise enquiry',
-      or: 'or call us on',
+      or: 'Rather talk? Call us on',
     },
   },
 } satisfies Record<Lang, unknown>

@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with kind=inquiry.get_kind_display name=inquiry.name %}{{ kind }} · {{ name }}{% endblocktranslate %}{% endautoescape %}

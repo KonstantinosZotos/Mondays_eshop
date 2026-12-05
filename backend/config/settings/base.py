@@ -220,6 +220,9 @@ MAILERS = {
     },
 }
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mondays <no-reply@mondayscafe.gr>")
+# Who receives the messages sent through the site's forms (comma-separated).
+CONTACT_EMAILS = env.list("CONTACT_EMAILS", default=["info@mondayscafe.gr"])
+FRANCHISE_EMAILS = env.list("FRANCHISE_EMAILS", default=CONTACT_EMAILS)
 
 # ---------------------------------------------------------------------------
 # Orders
@@ -267,6 +270,13 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Limits for endpoints anyone can use, per visitor address. Only views that
+    # name a scope are limited (the site's forms: "inquiries").
+    "DEFAULT_THROTTLE_RATES": {"inquiries": "10/hour"},
+    # How many proxies (e.g. nginx) stand in front of Django. The visitor's
+    # address is then read from the X-Forwarded-For header they add; with 0 it
+    # is the connection's address. Wrong values let anyone fake their address.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
 }
 
 # OpenAPI description of the API, shown at /api/docs/
