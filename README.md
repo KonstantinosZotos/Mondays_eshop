@@ -31,6 +31,7 @@ frontend/               pnpm workspace with all web apps
   apps/site/            the marketing site mondayscafe.gr (pre-rendered pages, Greek + English)
   packages/api/         typed API client, generated from the backend's OpenAPI schema
   packages/web/         code shared by the websites: login, money, times, form errors
+deploy/                 running it on the server: Docker Compose, Caddy, backups, schedule
 docs/architecture/      database design
 docs/adr/               architecture decision records: why things are built this way
 docker-compose.yml      local database and backend
@@ -218,12 +219,14 @@ pnpm --filter @mondays/site preview    # look at the built pages
   `VITE_GA_ID` (Google Analytics, `G-H9FEG6CR1T`) and, if Google Ads are used,
   `VITE_GOOGLE_ADS_ID`. Without the analytics IDs the site sets no cookies and
   shows no cookie banner (so development visits aren't counted).
-- **The build also writes** `sitemap.xml`, `robots.txt` and
-  `build/redirects.nginx.conf`: the redirects from the old WordPress
-  addresses, for the web server to include. Their list is `src/lib/redirects.ts`.
-- **The LORE font** (logo lettering) isn't in git until its web licence is
-  confirmed. Put the OTF files in `apps/site/src/assets/fonts/` and make the web
-  versions with:
+- **The build also writes** `sitemap.xml` and `robots.txt`. The redirects from
+  the old WordPress addresses are listed in `src/lib/redirects.ts`; after
+  changing it, run `pnpm --filter @mondays/site redirects` to update the web
+  server's copy (`deploy/caddy/redirects.caddy`).
+- **The LORE font** (logo lettering; web licence confirmed by HQ): its web
+  versions are in `apps/site/public/fonts/`. The original OTF files stay out of
+  git; to make the web versions again, put them in `apps/site/src/assets/fonts/`
+  and run:
 
   ```bash
   cd frontend/apps/site
@@ -273,6 +276,13 @@ To try it without a frontend, use the mobile-app endpoints:
 4. In http://localhost:8000/api/docs/, click **Authorize**, paste that token
    under `sessionToken`, and try `/api/v1/accounts/me/` and
    `/api/v1/accounts/addresses/`.
+
+## Deployment
+
+The e-shop runs on its own Hetzner server with Docker Compose, behind Caddy
+(automatic HTTPS). The files are in [deploy/](deploy/), the steps in
+[deploy/README.md](deploy/README.md), and the reasons in
+[ADR 0019](docs/adr/0019-deployment.md).
 
 ## Common commands
 

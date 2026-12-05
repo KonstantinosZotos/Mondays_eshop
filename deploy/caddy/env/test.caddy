@@ -1,0 +1,2 @@
+# Test addresses: ask search engines not to show anything from here.
+header X-Robots-Tag "noindex, nofollow"

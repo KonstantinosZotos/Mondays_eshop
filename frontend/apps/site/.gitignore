@@ -1,5 +1,3 @@
 # built site and React Router's generated route types
 build/
 .react-router/
-# LORE web fonts: made from the licensed OTF files (see README), not in git
-public/fonts/*.woff2

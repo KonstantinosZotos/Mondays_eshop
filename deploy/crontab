@@ -1,0 +1,14 @@
+# Scheduled jobs of the e-shop, for the "mondays" user. Install with:
+#   crontab ~/mondays_eshop/deploy/crontab
+# Times are the server's (Europe/Athens).
+SHELL=/bin/sh
+DEPLOY=/home/mondays/mondays_eshop/deploy
+
+# Safety net: close orders a store never answered, and finished ones (every 5 minutes)
+*/5 * * * *  cd $DEPLOY && docker compose exec -T backend python manage.py close_overdue_orders >/dev/null
+# Expire points and stamps of long-inactive customers (daily)
+15 3 * * *   cd $DEPLOY && docker compose exec -T backend python manage.py expire_loyalty >> /home/mondays/logs/cron.log 2>&1
+# Database backup, kept 14 days (daily)
+30 3 * * *   $DEPLOY/backup.sh >> /home/mondays/logs/backup.log 2>&1
+# Rebuild the marketing site with the latest prices and stores (daily)
+0 4 * * *    cd $DEPLOY && docker compose run --rm builder site >> /home/mondays/logs/site-build.log 2>&1

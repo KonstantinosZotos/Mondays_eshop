@@ -7,9 +7,9 @@
  * - the theme's demo blog posts, categories and tags are "gone" (410), so
  *   Google drops them
  *
- * The production web server does this (the build writes its rules to
- * build/redirects.nginx.conf). The not-found page also checks this list, as a
- * fallback for a server without the rules.
+ * The production web server (Caddy) does this, with deploy/caddy/redirects.caddy,
+ * written from this list by `pnpm --filter @mondays/site redirects` (a test checks the
+ * two match). The not-found page also checks this list, as a fallback.
  *
  * Paths are decoded (Greek letters, not %ce%b4…) and without the trailing slash.
  */
@@ -64,20 +64,28 @@ export function oldSiteTarget(pathname: string, orderUrl: string): string | 'gon
   return null
 }
 
-/** The same rules for nginx, to include in the site's `server { … }` block. */
-export function nginxRules(orderUrl: string): string {
+/**
+ * The same rules for Caddy, imported inside the site's `route { … }`, before
+ * the page files. The ordering app's address comes from Caddy's settings.
+ */
+export function caddyRules(): string {
   const lines = [
-    '# Old mondayscafe.gr (WordPress) addresses. Written by the site build from',
-    '# src/lib/redirects.ts: change that file, not this one.',
-    '# Include it inside the site\'s "server { ... }" block.',
+    '# Old mondayscafe.gr (WordPress) addresses. Written from',
+    '# frontend/apps/site/src/lib/redirects.ts by `pnpm --filter @mondays/site redirects`:',
+    '# change that file, not this one.',
     '',
-    'location ~ "^/20[0-9]{2}/[0-9]{2}/" { return 410; }',
+    '@old_post path_regexp ^/20[0-9]{2}/[0-9]{2}/',
+    'respond @old_post 410',
   ]
-  for (const rule of OLD_SITE) {
-    const action = 'gone' in rule ? 'return 410;' : `return 301 ${resolve(rule.to, orderUrl)};`
-    // nginx compares the decoded address, so the Greek letters are written as they are
-    const pattern = rule.prefix ? `^${rule.from}(/.*)?$` : `^${rule.from}/?$`
-    lines.push(`location ~ "${pattern}" { ${action} }`)
-  }
+  OLD_SITE.forEach((rule, i) => {
+    // Caddy compares the decoded address, so the Greek letters are written as they are
+    const paths = rule.prefix ? [rule.from, `${rule.from}/*`] : [rule.from, `${rule.from}/`]
+    lines.push(`@old_${i} path ${paths.join(' ')}`)
+    lines.push(
+      'gone' in rule
+        ? `respond @old_${i} 410`
+        : `redir @old_${i} ${resolve(rule.to, 'https://{$ORDER_HOST}')} permanent`,
+    )
+  })
   return `${lines.join('\n')}\n`
 }

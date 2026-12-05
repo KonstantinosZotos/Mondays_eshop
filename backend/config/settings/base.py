@@ -203,11 +203,13 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Development uses Mailpit, a fake inbox at http://localhost:8025.
 # The fallback prints emails to the console.
 _email = env.email_url("EMAIL_URL", default="consolemail://")
+# The mailbox login can also be given on its own (EMAIL_HOST_USER and
+# EMAIL_HOST_PASSWORD), so an address like no-reply@… needs no %-encoding.
 _email_options = {
     "host": _email.get("EMAIL_HOST"),
     "port": _email.get("EMAIL_PORT"),
-    "username": _email.get("EMAIL_HOST_USER"),
-    "password": _email.get("EMAIL_HOST_PASSWORD"),
+    "username": env("EMAIL_HOST_USER", default=_email.get("EMAIL_HOST_USER")),
+    "password": env("EMAIL_HOST_PASSWORD", default=_email.get("EMAIL_HOST_PASSWORD")),
     "use_tls": _email.get("EMAIL_USE_TLS"),
     "use_ssl": _email.get("EMAIL_USE_SSL"),
 }

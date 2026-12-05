@@ -1,0 +1,128 @@
+# The e-shop in production (and on the test addresses). On the server:
+#   cd ~/mondays_eshop/deploy
+#   docker compose up -d --build            start or update everything
+#   docker compose run --rm builder         build the three React apps
+# Settings and secrets come from deploy/.env (see .env.example), which stays
+# on the server and is never committed.
+#
+# - caddy:   the front door (ports 80/443): HTTPS certificates, the React apps,
+#            uploaded files, and /api and /admin passed on to Django
+# - backend: Django (gunicorn)
+# - worker:  background tasks (emails, cancelling unanswered orders)
+# - db:      PostgreSQL with PostGIS
+# - builder: builds the React apps into the "www" volume; only runs when asked
+#            (on deploy, and every night for the marketing site's prices)
+
+name: mondays
+
+x-django: &django
+  image: mondays-backend
+  env_file: .env
+  environment: &django-env
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    # "backend": the marketing site's build asks Django directly, by this name
+    DJANGO_ALLOWED_HOSTS: ${SITE_HOST},${ORDER_HOST},${PORTAL_HOST},${ADMIN_HOST},backend
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://${ORDER_HOST},https://${PORTAL_HOST},https://${ADMIN_HOST}
+    DJANGO_MEDIA_URL: https://${SITE_HOST}/media/
+    FRONTEND_URL: https://${ORDER_HOST}
+    NUM_PROXIES: 1 # Caddy
+  volumes:
+    - media:/app/media
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: imresamu/postgis:18-3.6
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    <<: *django
+    build: { context: ../backend, target: prod }
+    # Update the database and the admin's files, then start Django.
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py collectstatic --noinput
+      && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000
+      --workers 2 --threads 4 --worker-class gthread --timeout 120 --access-logfile -"
+    volumes:
+      - media:/app/media
+      - static:/app/staticfiles
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=4)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  worker:
+    <<: *django
+    command: python manage.py db_worker
+    depends_on:
+      backend:
+        condition: service_healthy # it has applied the migrations
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DEPLOY_ENV: ${DEPLOY_ENV}
+      SITE_HOST: ${SITE_HOST}
+      ORDER_HOST: ${ORDER_HOST}
+      PORTAL_HOST: ${PORTAL_HOST}
+      ADMIN_HOST: ${ADMIN_HOST}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - www:/srv/www:ro
+      - media:/srv/media:ro
+      - static:/srv/static:ro
+      - caddy_data:/data # the certificates: keep this volume
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  builder:
+    build:
+      context: ../frontend
+      dockerfile: ../deploy/frontend.Dockerfile
+    profiles: [tools] # not started by "up"; run it with "docker compose run --rm builder"
+    environment:
+      API_URL: http://backend:8000
+      VITE_SITE_URL: https://${SITE_HOST}
+      VITE_ORDER_URL: https://${ORDER_HOST}
+      VITE_GA_ID: ${VITE_GA_ID:-}
+      VITE_GOOGLE_ADS_ID: ${VITE_GOOGLE_ADS_ID:-}
+      VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+    volumes:
+      - www:/out
+
+volumes:
+  db:
+  media:
+  static:
+  www:
+  caddy_data:
+  caddy_config:

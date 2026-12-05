@@ -1,0 +1,101 @@
+# Caddy: the e-shop server's front door. It gets an HTTPS certificate for each
+# address from Let's Encrypt and renews it by itself, sends http:// visits to
+# https://, serves the React apps and uploaded files, and passes /api and
+# /admin on to Django. The addresses come from deploy/.env.
+{
+	email {$ACME_EMAIL}
+}
+
+# --- pieces used by several addresses --------------------------------------------------
+
+(common) {
+	encode zstd gzip
+	header {
+		# browsers use only HTTPS here from now on (this address only: other
+		# mondayscafe.gr subdomains live elsewhere)
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# test: "don't show in search results"; production: nothing
+	import /etc/caddy/env/{$DEPLOY_ENV}.caddy
+}
+
+# Django's API, and the uploaded photos and videos, on every app's address
+(api_and_media) {
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle /media/* {
+		root * /srv
+		file_server
+	}
+}
+
+# A React app: its files; any other address gets index.html, where the app's
+# own router takes over (e.g. /mondays-tavros/checkout)
+(react_app) {
+	handle {
+		root * /srv/www/{args[0]}
+		# the build's files have content-based names: they can be cached for good
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# --- the addresses -------------------------------------------------------------------------
+
+# The marketing site: a file per page, built ahead
+{$SITE_HOST} {
+	import common
+	import api_and_media
+	handle {
+		root * /srv/www/site
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		route {
+			import /etc/caddy/redirects.caddy
+			try_files {path} {path}/index.html /__spa-fallback.html
+			file_server
+		}
+	}
+}
+
+www.{$SITE_HOST} {
+	redir https://{$SITE_HOST}{uri} permanent
+}
+
+{$ORDER_HOST} {
+	import common
+	import api_and_media
+	import react_app order
+}
+
+{$PORTAL_HOST} {
+	import common
+	import api_and_media
+	import react_app portal
+}
+
+# Django's admin (and the API documentation)
+{$ADMIN_HOST} {
+	import common
+	request_body {
+		max_size 110MB # gallery videos are up to 100 MB
+	}
+	handle /static/* {
+		root * /srv
+		file_server
+	}
+	handle /media/* {
+		root * /srv
+		file_server
+	}
+	handle / {
+		redir * /admin/
+	}
+	handle {
+		reverse_proxy backend:8000
+	}
+}

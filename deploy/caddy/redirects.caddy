@@ -1,0 +1,44 @@
+# Old mondayscafe.gr (WordPress) addresses. Written from
+# frontend/apps/site/src/lib/redirects.ts by `pnpm --filter @mondays/site redirects`:
+# change that file, not this one.
+
+@old_post path_regexp ^/20[0-9]{2}/[0-9]{2}/
+respond @old_post 410
+@old_0 path /σχετικά-με-εμάς /σχετικά-με-εμάς/
+redir @old_0 /about permanent
+@old_1 path /επικοινωνία /επικοινωνία/
+redir @old_1 /contact permanent
+@old_2 path /δηλωση-προστασιας /δηλωση-προστασιας/
+redir @old_2 /legal/privacy permanent
+@old_3 path /οροι-χρησησ /οροι-χρησησ/
+redir @old_3 /legal/terms permanent
+@old_4 path /οροι-χρησης /οροι-χρησης/
+redir @old_4 /legal/terms permanent
+@old_5 path /πολιτικη-cookies /πολιτικη-cookies/
+redir @old_5 /legal/cookies permanent
+@old_6 path /shop /shop/*
+redir @old_6 https://{$ORDER_HOST}/ permanent
+@old_7 path /order /order/
+redir @old_7 https://{$ORDER_HOST}/ permanent
+@old_8 path /shopping-cart /shopping-cart/
+redir @old_8 https://{$ORDER_HOST}/ permanent
+@old_9 path /checkout /checkout/*
+redir @old_9 https://{$ORDER_HOST}/ permanent
+@old_10 path /compare /compare/
+redir @old_10 https://{$ORDER_HOST}/ permanent
+@old_11 path /order-tracking /order-tracking/
+redir @old_11 https://{$ORDER_HOST}/account permanent
+@old_12 path /my-account /my-account/*
+redir @old_12 https://{$ORDER_HOST}/account permanent
+@old_13 path /blog /blog/
+respond @old_13 410
+@old_14 path /feed /feed/*
+respond @old_14 410
+@old_15 path /category /category/*
+respond @old_15 410
+@old_16 path /tag /tag/*
+respond @old_16 410
+@old_17 path /author /author/*
+respond @old_17 410
+@old_18 path /elementor-hf /elementor-hf/*
+respond @old_18 410

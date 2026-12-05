@@ -23,6 +23,6 @@ dist/
 # Local-only env files (Vite)
 *.local
 
-# Brand font files: kept out of git until the web licence is confirmed
+# The brand font's original files: only the web versions (public/fonts) are in git
 frontend/apps/site/src/assets/fonts/*.OTF
 frontend/apps/site/src/assets/fonts/*.otf

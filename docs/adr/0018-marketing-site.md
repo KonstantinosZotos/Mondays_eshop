@@ -64,9 +64,8 @@ green italic serif, `_word_` gives the hand-lettered LORE font.
 **Fonts:** Fira Sans Extra Condensed and Noto Serif Display (both have Greek)
 and Manrope are self-hosted through Fontsource, so there are no requests to
 Google. LORE, the logo font, has only Latin letters, so it is used for brand
-words alone. Its files carry no licence text, so they stay out of git
-(`.gitignore`) until HQ confirms the web licence. Without them the browser
-falls back to a marker-style font.
+words alone. HQ confirmed the web licence (2026-12-05), so its web versions
+(`public/fonts/*.woff2`) are in git; the original OTF files are not.
 
 **Links into the ordering app:** `VITE_ORDER_URL`. The app's start page accepts
 `?tab=pickup|delivery`, so the two order buttons open the right tab.
@@ -152,28 +151,24 @@ Franchise, Gallery, Επικοινωνία and the three legal pages.
 - **Old WordPress addresses** (`lib/redirects.ts`): real pages get a 301 to
   their new address (Google moves their ranking), the shop and account pages
   go to the ordering app, and the theme's demo posts, categories and tags get
-  410 ("gone"), so Google drops them. The build writes the rules for nginx to
-  `build/redirects.nginx.conf` (outside the public files), tested on a real
-  nginx with the %-encoded Greek addresses. The not-found page checks the same
-  list, in case a server lacks the rules.
+  410 ("gone"), so Google drops them. The same list is written as rules for
+  the web server, Caddy (`deploy/caddy/redirects.caddy`, by `pnpm --filter
+  @mondays/site redirects`; a test fails if the two differ), and tested
+  through Caddy with the %-encoded Greek addresses. The not-found page checks
+  the same list, in case a server lacks the rules.
 
 ## Consequences
 
-- New prices or products appear on the site after a rebuild. Store status is
-  live. Step 12 can rebuild on a schedule or when admin saves.
-- The production web server must route `/api/` on mondayscafe.gr to Django
-  (for live store status) and send unknown paths to `__spa-fallback.html`.
-- It must also accept uploads of up to 100 MB in admin (nginx:
-  `client_max_body_size 100m`), or gallery videos can't be uploaded.
-- Behind nginx, `NUM_PROXIES=1` must be set, so the hourly limit counts the
-  visitor's address and not nginx's (or one a visitor made up). The limit is
-  counted in Django's cache, which is per process until step 12 sets up a
-  shared one; with a few processes the real limit is a few times higher.
+- New prices or products appear on the site after a rebuild (every night at
+  04:00, see ADR 0019). Store status is live.
+- How it runs in production (Caddy, the rebuild schedule, `NUM_PROXIES=1`,
+  100 MB uploads) is in [ADR 0019](0019-deployment.md).
+- The hourly form limit is counted in Django's cache, which is per process;
+  with gunicorn's 2 processes the real limit is up to twice as high.
 - Large libraries (three.js, GSAP, Lenis) load only on the site, and three.js
   only after the page appears.
-- The production nginx must `include` `build/redirects.nginx.conf` in the
-  site's `server` block, and the production build must set `VITE_GA_ID`
-  (and `VITE_GOOGLE_ADS_ID` if Ads are used).
+- The production build must set `VITE_GA_ID` (and `VITE_GOOGLE_ADS_ID` if
+  Ads are used).
 - After launch, the sitemap should be submitted in Google Search Console, and
   the GA4 property's "enhanced measurement" left on: it counts the page
   changes inside the site.

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { cookieList } from '../content/cookies'
-import { nginxRules, oldSiteTarget } from './redirects'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+import { caddyRules, oldSiteTarget } from './redirects'
 import { robotsTxt, sitemapXml } from './sitemap'
 
 const ORDER = 'https://order.mondayscafe.gr'
@@ -26,11 +29,20 @@ describe('addresses of the old site', () => {
     expect(oldSiteTarget(path, ORDER)).toBe(target)
   })
 
-  it('writes the same rules for nginx', () => {
-    const rules = nginxRules(ORDER)
-    expect(rules).toContain('location ~ "^/σχετικά-με-εμάς/?$" { return 301 /about; }')
-    expect(rules).toContain(`location ~ "^/my-account(/.*)?$" { return 301 ${ORDER}/account; }`)
-    expect(rules).toContain('location ~ "^/tag(/.*)?$" { return 410; }')
+  it('writes the same rules for Caddy, and the committed file is up to date', () => {
+    const rules = caddyRules()
+    expect(rules).toContain(
+      '@old_0 path /σχετικά-με-εμάς /σχετικά-με-εμάς/\nredir @old_0 /about permanent',
+    )
+    expect(rules).toContain('redir @old_12 https://{$ORDER_HOST}/account permanent')
+    expect(rules).toContain('@old_15 path /category /category/*\nrespond @old_15 410')
+
+    // tests run from the site's folder (apps/site)
+    const committed = readFileSync(
+      path.resolve(process.cwd(), '../../../deploy/caddy/redirects.caddy'),
+      'utf8',
+    )
+    expect(committed, 'run: pnpm --filter @mondays/site redirects').toBe(rules)
   })
 })
 
