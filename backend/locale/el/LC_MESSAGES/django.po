@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:20+0200\n"
+"POT-Creation-Date: 2026-12-06 19:52+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,8 @@ msgid "last name"
 msgstr "επώνυμο"
 
 #: apps/accounts/forms.py:17 apps/accounts/models.py:29
-#: apps/stores/models.py:34 apps/website/models.py:140
+#: apps/orders/models.py:312 apps/stores/models.py:34
+#: apps/website/models.py:140
 msgid "phone"
 msgstr "τηλέφωνο"
 
@@ -88,31 +89,31 @@ msgstr "ετικέτα"
 msgid "e.g. Home"
 msgstr "π.χ. Σπίτι"
 
-#: apps/accounts/models.py:66 apps/orders/models.py:117
+#: apps/accounts/models.py:66 apps/orders/models.py:118
 msgid "street"
 msgstr "οδός"
 
-#: apps/accounts/models.py:67 apps/orders/models.py:118
+#: apps/accounts/models.py:67 apps/orders/models.py:119
 msgid "street number"
 msgstr "αριθμός"
 
-#: apps/accounts/models.py:68 apps/orders/models.py:119
+#: apps/accounts/models.py:68 apps/orders/models.py:120
 msgid "floor"
 msgstr "όροφος"
 
-#: apps/accounts/models.py:69 apps/orders/models.py:120
+#: apps/accounts/models.py:69 apps/orders/models.py:121
 msgid "name on doorbell"
 msgstr "όνομα στο κουδούνι"
 
-#: apps/accounts/models.py:70 apps/orders/models.py:121
+#: apps/accounts/models.py:70 apps/orders/models.py:122
 msgid "city"
 msgstr "πόλη"
 
-#: apps/accounts/models.py:71 apps/orders/models.py:122
+#: apps/accounts/models.py:71 apps/orders/models.py:123
 msgid "postal code"
 msgstr "ταχυδρομικός κώδικας"
 
-#: apps/accounts/models.py:72 apps/orders/models.py:123
+#: apps/accounts/models.py:72 apps/orders/models.py:124
 msgid "notes for the courier"
 msgstr "σημειώσεις για τον διανομέα"
 
@@ -200,14 +201,14 @@ msgid_plural ""
 "%(catalogue)s: added %(count)d products as unavailable at €0.00. Set their "
 "prices and tick “available”."
 msgstr[0] ""
-"%(catalogue)s: προστέθηκε %(count)d προϊόν ως μη διαθέσιμο με 0,00 €. Ορίστε"
-" τιμή και τσεκάρετε «διαθέσιμο»."
+"%(catalogue)s: προστέθηκε %(count)d προϊόν ως μη διαθέσιμο με 0,00 €. Ορίστε "
+"τιμή και τσεκάρετε «διαθέσιμο»."
 msgstr[1] ""
 "%(catalogue)s: προστέθηκαν %(count)d προϊόντα ως μη διαθέσιμα με 0,00 €. "
 "Ορίστε τιμές και τσεκάρετε «διαθέσιμο»."
 
 #: apps/catalog/admin.py:223 apps/notifications/models.py:32
-#: apps/orders/models.py:103
+#: apps/orders/models.py:104
 msgid "status"
 msgstr "κατάσταση"
 
@@ -290,8 +291,7 @@ msgstr "εικόνα"
 msgid "active"
 msgstr "ενεργό"
 
-#: apps/catalog/models.py:69 apps/catalog/models.py:88
-#: apps/website/admin.py:45
+#: apps/catalog/models.py:69 apps/catalog/models.py:88 apps/website/admin.py:45
 msgid "category"
 msgstr "κατηγορία"
 
@@ -301,22 +301,22 @@ msgid "categories"
 msgstr "κατηγορίες"
 
 #: apps/catalog/models.py:79 apps/catalog/models.py:266
-#: apps/orders/models.py:184 apps/orders/models.py:217
+#: apps/orders/models.py:185 apps/orders/models.py:218
 msgid "xqpos ID"
 msgstr "κωδικός xqpos"
 
 #: apps/catalog/models.py:82
 msgid "The item's ID in xqpos. Orders are sent to xqpos with this code."
 msgstr ""
-"Ο κωδικός του είδους στο xqpos. Οι παραγγελίες στέλνονται στο xqpos με αυτόν"
-" τον κωδικό."
+"Ο κωδικός του είδους στο xqpos. Οι παραγγελίες στέλνονται στο xqpos με αυτόν "
+"τον κωδικό."
 
-#: apps/catalog/models.py:91 apps/orders/models.py:244
+#: apps/catalog/models.py:91 apps/orders/models.py:245
 #: apps/website/models.py:58
 msgid "description"
 msgstr "περιγραφή"
 
-#: apps/catalog/models.py:96 apps/orders/models.py:188
+#: apps/catalog/models.py:96 apps/orders/models.py:189
 msgid "VAT rate"
 msgstr "συντελεστής ΦΠΑ"
 
@@ -348,7 +348,7 @@ msgstr "Τα ανενεργά προϊόντα κρύβονται σε όλα τ
 
 #: apps/catalog/models.py:121 apps/catalog/models.py:183
 #: apps/catalog/models.py:302 apps/catalog/models.py:393
-#: apps/orders/models.py:182 apps/orders/models.py:185
+#: apps/orders/models.py:183 apps/orders/models.py:186
 #: apps/website/models.py:118
 msgid "product"
 msgstr "προϊόν"
@@ -362,7 +362,7 @@ msgstr "προϊόντα"
 msgid "e.g. Greece"
 msgstr "π.χ. Ελλάδα"
 
-#: apps/catalog/models.py:134 apps/orders/models.py:143
+#: apps/catalog/models.py:134 apps/orders/models.py:144
 msgid "currency"
 msgstr "νόμισμα"
 
@@ -380,10 +380,9 @@ msgid "catalogues"
 msgstr "κατάλογοι"
 
 #: apps/catalog/models.py:161 apps/catalog/models.py:387
-#: apps/catalog/models.py:418 apps/orders/models.py:99 apps/stores/forms.py:11
-#: apps/stores/models.py:94 apps/stores/models.py:113
-#: apps/stores/models.py:142 apps/stores/models.py:177
-#: apps/stores/models.py:206
+#: apps/catalog/models.py:418 apps/orders/models.py:100 apps/stores/forms.py:11
+#: apps/stores/models.py:94 apps/stores/models.py:113 apps/stores/models.py:142
+#: apps/stores/models.py:177 apps/stores/models.py:206
 msgid "store"
 msgstr "κατάστημα"
 
@@ -400,7 +399,7 @@ msgid "stores using this catalogue"
 msgstr "καταστήματα με αυτόν τον κατάλογο"
 
 #: apps/catalog/models.py:185 apps/catalog/models.py:272
-#: apps/catalog/models.py:457 apps/orders/models.py:220
+#: apps/catalog/models.py:457 apps/orders/models.py:221
 msgid "price"
 msgstr "τιμή"
 
@@ -476,10 +475,10 @@ msgstr "ομάδα επιλογών"
 #: apps/catalog/models.py:243
 msgid "Maximum choices must be at least 1 and not less than the minimum."
 msgstr ""
-"Οι μέγιστες επιλογές πρέπει να είναι τουλάχιστον 1 και όχι λιγότερες από τις"
-" ελάχιστες."
+"Οι μέγιστες επιλογές πρέπει να είναι τουλάχιστον 1 και όχι λιγότερες από τις "
+"ελάχιστες."
 
-#: apps/catalog/models.py:262 apps/orders/models.py:218
+#: apps/catalog/models.py:262 apps/orders/models.py:219
 msgid "group"
 msgstr "ομάδα"
 
@@ -501,7 +500,7 @@ msgstr "ανοίγει ομάδες"
 
 #: apps/catalog/models.py:287 apps/catalog/models.py:335
 #: apps/catalog/models.py:424 apps/catalog/models.py:455
-#: apps/orders/models.py:215
+#: apps/orders/models.py:216
 msgid "modifier"
 msgstr "επιλογή"
 
@@ -660,8 +659,8 @@ msgstr "Κέρδος πόντων"
 
 #: apps/loyalty/admin.py:59
 msgid ""
-"Points are added when an order is completed. Combine points per euro, points"
-" per order and points per item (below) as you like; 0 turns one off."
+"Points are added when an order is completed. Combine points per euro, points "
+"per order and points per item (below) as you like; 0 turns one off."
 msgstr ""
 "Οι πόντοι προστίθενται όταν ολοκληρώνεται μια παραγγελία. Συνδυάστε πόντους "
 "ανά ευρώ, ανά παραγγελία και ανά τεμάχιο (παρακάτω) όπως θέλετε· το 0 "
@@ -728,8 +727,7 @@ msgstr "Επιβράβευση"
 #: apps/loyalty/models.py:29
 msgid "Customers see and earn points only while a program is active."
 msgstr ""
-"Οι πελάτες βλέπουν και κερδίζουν πόντους μόνο όσο ένα πρόγραμμα είναι "
-"ενεργό."
+"Οι πελάτες βλέπουν και κερδίζουν πόντους μόνο όσο ένα πρόγραμμα είναι ενεργό."
 
 #: apps/loyalty/models.py:34
 msgid "points per euro"
@@ -760,8 +758,7 @@ msgstr "μπόνους καλωσορίσματος"
 #: apps/loyalty/models.py:52
 msgid "Extra points with a customer's first completed order. 0 = none."
 msgstr ""
-"Επιπλέον πόντοι με την πρώτη ολοκληρωμένη παραγγελία του πελάτη. 0 = "
-"κανένας."
+"Επιπλέον πόντοι με την πρώτη ολοκληρωμένη παραγγελία του πελάτη. 0 = κανένας."
 
 #: apps/loyalty/models.py:57 apps/loyalty/models.py:180
 #: apps/loyalty/models.py:209
@@ -789,8 +786,8 @@ msgid ""
 "On: points are used 70, 140, 210… at a time and the rest stays. Off: any "
 "number of points, each worth its share."
 msgstr ""
-"Ενεργό: οι πόντοι χρησιμοποιούνται ανά 70, 140, 210… και τα υπόλοιπα μένουν."
-" Ανενεργό: οποιοσδήποτε αριθμός πόντων, ο καθένας με την αξία του."
+"Ενεργό: οι πόντοι χρησιμοποιούνται ανά 70, 140, 210… και τα υπόλοιπα μένουν. "
+"Ανενεργό: οποιοσδήποτε αριθμός πόντων, ο καθένας με την αξία του."
 
 #: apps/loyalty/models.py:79
 msgid "minimum points to use"
@@ -857,8 +854,8 @@ msgstr "κωδικός μέλους"
 #: apps/loyalty/models.py:178
 msgid "Shown as a QR code; random, so it reveals nothing about the customer."
 msgstr ""
-"Εμφανίζεται ως κωδικός QR· είναι τυχαίος, άρα δεν αποκαλύπτει τίποτα για τον"
-" πελάτη."
+"Εμφανίζεται ως κωδικός QR· είναι τυχαίος, άρα δεν αποκαλύπτει τίποτα για τον "
+"πελάτη."
 
 #: apps/loyalty/models.py:182
 msgid "last completed order"
@@ -913,14 +910,14 @@ msgid "+ added, - taken."
 msgstr "+ προστέθηκαν, - αφαιρέθηκαν."
 
 #: apps/loyalty/models.py:216 apps/loyalty/models.py:366
-#: apps/notifications/models.py:25 apps/orders/models.py:159
-#: apps/orders/models.py:179 apps/orders/models.py:240
-#: apps/orders/models.py:276 apps/promotions/models.py:157
+#: apps/notifications/models.py:25 apps/orders/models.py:160
+#: apps/orders/models.py:180 apps/orders/models.py:241
+#: apps/orders/models.py:277 apps/promotions/models.py:157
 msgid "order"
 msgstr "παραγγελία"
 
 #: apps/loyalty/models.py:224 apps/loyalty/models.py:374
-#: apps/orders/models.py:290
+#: apps/orders/models.py:291
 msgid "by"
 msgstr "από"
 
@@ -929,12 +926,12 @@ msgid "For corrections made in admin."
 msgstr "Για διορθώσεις από τη διαχείριση."
 
 #: apps/loyalty/models.py:227 apps/loyalty/models.py:376
-#: apps/orders/models.py:293
+#: apps/orders/models.py:294 apps/orders/models.py:315
 msgid "note"
 msgstr "σημείωση"
 
 #: apps/loyalty/models.py:228 apps/loyalty/models.py:377
-#: apps/orders/models.py:294
+#: apps/orders/models.py:295
 msgid "time"
 msgstr "ώρα"
 
@@ -1069,7 +1066,7 @@ msgstr "Σε αναμονή"
 msgid "Sent"
 msgstr "Στάλθηκε"
 
-#: apps/notifications/models.py:17 apps/orders/models.py:56
+#: apps/notifications/models.py:17 apps/orders/models.py:57
 msgid "Failed"
 msgstr "Απέτυχε"
 
@@ -1078,8 +1075,8 @@ msgid "recipient"
 msgstr "παραλήπτης"
 
 #: apps/notifications/models.py:28 apps/notifications/models.py:38
-#: apps/promotions/models.py:167 apps/stores/models.py:35
-#: apps/website/models.py:139
+#: apps/orders/models.py:313 apps/promotions/models.py:167
+#: apps/stores/models.py:35 apps/website/models.py:139
 msgid "email"
 msgstr "email"
 
@@ -1087,7 +1084,7 @@ msgstr "email"
 msgid "e.g. order_accepted"
 msgstr "π.χ. order_accepted"
 
-#: apps/notifications/models.py:29 apps/orders/models.py:109
+#: apps/notifications/models.py:29 apps/orders/models.py:110
 #: apps/website/models.py:145
 msgid "language"
 msgstr "γλώσσα"
@@ -1119,7 +1116,7 @@ msgstr "Δείτε την παραγγελία σας"
 
 #: apps/notifications/templates/emails/orders/_summary.html:14
 #: apps/notifications/templates/emails/orders/_summary.txt:3
-#: apps/orders/models.py:235
+#: apps/orders/models.py:236
 msgid "Coupon"
 msgstr "Κουπόνι"
 
@@ -1169,8 +1166,8 @@ msgid ""
 "%(store)s is preparing your order. It will be ready for pickup around "
 "%(time)s."
 msgstr ""
-"Το %(store)s ετοιμάζει την παραγγελία σας. Θα είναι έτοιμη για παραλαβή γύρω"
-" στις %(time)s."
+"Το %(store)s ετοιμάζει την παραγγελία σας. Θα είναι έτοιμη για παραλαβή γύρω "
+"στις %(time)s."
 
 #: apps/notifications/templates/emails/orders/order_accepted_subject.txt:1
 #, python-format
@@ -1220,8 +1217,7 @@ msgstr "Το κατάστημα δεν απάντησε"
 #, python-format
 msgid ""
 "%(store)s didn't respond in time, so order #%(number)s was cancelled. You "
-"have not been charged. We're sorry, please try again or choose another "
-"store."
+"have not been charged. We're sorry, please try again or choose another store."
 msgstr ""
 "Το %(store)s δεν απάντησε εγκαίρως, οπότε η παραγγελία #%(number)s "
 "ακυρώθηκε. Δεν έχετε χρεωθεί. Λυπούμαστε· δοκιμάστε ξανά ή επιλέξτε άλλο "
@@ -1295,329 +1291,341 @@ msgstr "Η παραγγελία ενημερώθηκε."
 msgid "Orders"
 msgstr "Παραγγελίες"
 
-#: apps/orders/models.py:29
+#: apps/orders/models.py:30
 msgid "Waiting for the store"
 msgstr "Αναμονή καταστήματος"
 
-#: apps/orders/models.py:30
+#: apps/orders/models.py:31
 msgid "Accepted"
 msgstr "Έγινε αποδεκτή"
 
-#: apps/orders/models.py:31
+#: apps/orders/models.py:32
 #: apps/orders/templates/admin/orders/order/change_form.html:30
 msgid "Ready for pickup"
 msgstr "Έτοιμη για παραλαβή"
 
-#: apps/orders/models.py:32
+#: apps/orders/models.py:33
 #: apps/orders/templates/admin/orders/order/change_form.html:35
 msgid "Out for delivery"
 msgstr "Καθ' οδόν"
 
-#: apps/orders/models.py:33
+#: apps/orders/models.py:34
 #: apps/orders/templates/admin/orders/order/change_form.html:40
 msgid "Completed"
 msgstr "Ολοκληρώθηκε"
 
-#: apps/orders/models.py:34
+#: apps/orders/models.py:35
 msgid "Rejected"
 msgstr "Απορρίφθηκε"
 
-#: apps/orders/models.py:35
+#: apps/orders/models.py:36
 msgid "Store did not respond"
 msgstr "Το κατάστημα δεν απάντησε"
 
-#: apps/orders/models.py:36
+#: apps/orders/models.py:37
 msgid "Cancelled"
 msgstr "Ακυρώθηκε"
 
-#: apps/orders/models.py:40
+#: apps/orders/models.py:41
 msgid "Cash"
 msgstr "Μετρητά"
 
-#: apps/orders/models.py:41
+#: apps/orders/models.py:42
 msgid "Card on delivery"
 msgstr "Κάρτα κατά την παράδοση"
 
-#: apps/orders/models.py:42
+#: apps/orders/models.py:43
 msgid "Pay at the store"
 msgstr "Πληρωμή στο κατάστημα"
 
-#: apps/orders/models.py:54
+#: apps/orders/models.py:55
 msgid "Pending"
 msgstr "Εκκρεμεί"
 
-#: apps/orders/models.py:55
+#: apps/orders/models.py:56
 msgid "Paid"
 msgstr "Πληρώθηκε"
 
-#: apps/orders/models.py:57
+#: apps/orders/models.py:58
 msgid "Refunded"
 msgstr "Επιστράφηκαν"
 
-#: apps/orders/models.py:67
+#: apps/orders/models.py:68
 msgid "tracking ID"
 msgstr "κωδικός παρακολούθησης"
 
-#: apps/orders/models.py:71
+#: apps/orders/models.py:72
 msgid "In tracking links: long and random, so links can't be guessed."
 msgstr ""
 "Στους συνδέσμους παρακολούθησης: μακρύς και τυχαίος, ώστε να μην μαντεύεται."
 
-#: apps/orders/models.py:74
+#: apps/orders/models.py:75
 msgid "order number"
 msgstr "αριθμός παραγγελίας"
 
-#: apps/orders/models.py:78
+#: apps/orders/models.py:79
 msgid "Short number for people: 100245. From a database sequence."
 msgstr ""
 "Σύντομος αριθμός για ανθρώπους: 100245. Από ακολουθία της βάσης δεδομένων."
 
-#: apps/orders/models.py:81
+#: apps/orders/models.py:82
 msgid "idempotency key"
 msgstr "κλειδί μοναδικότητας"
 
-#: apps/orders/models.py:85
+#: apps/orders/models.py:86
 msgid ""
 "Sent by the app with each checkout, so a double click creates one order."
 msgstr ""
 "Το στέλνει η εφαρμογή σε κάθε ολοκλήρωση, ώστε ένα διπλό κλικ να δημιουργεί "
 "μία παραγγελία."
 
-#: apps/orders/models.py:95
+#: apps/orders/models.py:96
 msgid "customer account"
 msgstr "λογαριασμός πελάτη"
 
-#: apps/orders/models.py:96
+#: apps/orders/models.py:97
 msgid "Empty for guests."
 msgstr "Κενό για επισκέπτες."
 
-#: apps/orders/models.py:101
+#: apps/orders/models.py:102
 msgid "fulfilment"
 msgstr "τρόπος παραλαβής"
 
-#: apps/orders/models.py:112
+#: apps/orders/models.py:113
 msgid "customer name"
 msgstr "όνομα πελάτη"
 
-#: apps/orders/models.py:113
+#: apps/orders/models.py:114
 msgid "customer email"
 msgstr "email πελάτη"
 
-#: apps/orders/models.py:114
+#: apps/orders/models.py:115
 msgid "customer phone"
 msgstr "τηλέφωνο πελάτη"
 
-#: apps/orders/models.py:124
+#: apps/orders/models.py:125
 msgid "delivery location"
 msgstr "τοποθεσία παράδοσης"
 
-#: apps/orders/models.py:125
+#: apps/orders/models.py:126
 msgid "order notes"
 msgstr "σημειώσεις παραγγελίας"
 
-#: apps/orders/models.py:129
+#: apps/orders/models.py:130
 msgid "requested for"
 msgstr "ζητήθηκε για"
 
-#: apps/orders/models.py:129
+#: apps/orders/models.py:130
 msgid "Empty = as soon as possible."
 msgstr "Κενό = το συντομότερο δυνατό."
 
-#: apps/orders/models.py:131
+#: apps/orders/models.py:132
 msgid "placed at"
 msgstr "υποβλήθηκε"
 
-#: apps/orders/models.py:133
+#: apps/orders/models.py:134
 msgid "accept by"
 msgstr "αποδοχή έως"
 
-#: apps/orders/models.py:133
+#: apps/orders/models.py:134
 msgid "The store must answer by then, or the order is cancelled."
 msgstr ""
 "Το κατάστημα πρέπει να απαντήσει έως τότε, αλλιώς η παραγγελία ακυρώνεται."
 
-#: apps/orders/models.py:135
+#: apps/orders/models.py:136
 msgid "accepted at"
 msgstr "έγινε αποδεκτή"
 
-#: apps/orders/models.py:137 apps/orders/models.py:283
+#: apps/orders/models.py:138 apps/orders/models.py:284
 msgid "estimated time"
 msgstr "εκτιμώμενη ώρα"
 
-#: apps/orders/models.py:137
+#: apps/orders/models.py:138
 msgid "Ready (pickup) or arrival time."
 msgstr "Ώρα που θα είναι έτοιμη (παραλαβή) ή ώρα άφιξης."
 
-#: apps/orders/models.py:139
+#: apps/orders/models.py:140
 msgid "completed at"
 msgstr "ολοκληρώθηκε"
 
-#: apps/orders/models.py:140
+#: apps/orders/models.py:141
 msgid "rejection reason"
 msgstr "λόγος απόρριψης"
 
-#: apps/orders/models.py:144
+#: apps/orders/models.py:145
 msgid "subtotal"
 msgstr "υποσύνολο"
 
-#: apps/orders/models.py:145 apps/orders/models.py:261
+#: apps/orders/models.py:146 apps/orders/models.py:262
 msgid "discounts"
 msgstr "εκπτώσεις"
 
-#: apps/orders/models.py:146 apps/stores/models.py:57
+#: apps/orders/models.py:147 apps/stores/models.py:57
 msgid "delivery fee"
 msgstr "κόστος παράδοσης"
 
-#: apps/orders/models.py:147
+#: apps/orders/models.py:148
 msgid "total"
 msgstr "σύνολο"
 
-#: apps/orders/models.py:149
+#: apps/orders/models.py:150
 msgid "payment method"
 msgstr "τρόπος πληρωμής"
 
-#: apps/orders/models.py:152
+#: apps/orders/models.py:153
 msgid "payment status"
 msgstr "κατάσταση πληρωμής"
 
-#: apps/orders/models.py:160
+#: apps/orders/models.py:161
 msgid "orders"
 msgstr "παραγγελίες"
 
-#: apps/orders/models.py:186
+#: apps/orders/models.py:187
 msgid "unit price"
 msgstr "τιμή μονάδας"
 
-#: apps/orders/models.py:186
+#: apps/orders/models.py:187
 msgid "Including options."
 msgstr "Μαζί με τις επιλογές."
 
-#: apps/orders/models.py:187
+#: apps/orders/models.py:188
 msgid "quantity"
 msgstr "ποσότητα"
 
-#: apps/orders/models.py:189
+#: apps/orders/models.py:190
 msgid "line total"
 msgstr "σύνολο γραμμής"
 
-#: apps/orders/models.py:190
+#: apps/orders/models.py:191
 msgid "notes"
 msgstr "σημειώσεις"
 
-#: apps/orders/models.py:193
+#: apps/orders/models.py:194
 msgid "order item"
 msgstr "προϊόν παραγγελίας"
 
-#: apps/orders/models.py:194
+#: apps/orders/models.py:195
 msgid "order items"
 msgstr "προϊόντα παραγγελίας"
 
-#: apps/orders/models.py:203
+#: apps/orders/models.py:204
 msgid "item"
 msgstr "προϊόν"
 
-#: apps/orders/models.py:211
+#: apps/orders/models.py:212
 msgid "chosen under"
 msgstr "επιλέχθηκε κάτω από"
 
-#: apps/orders/models.py:212
+#: apps/orders/models.py:213
 msgid "For nested choices: Syrup -> Caramel."
 msgstr "Για εμφωλευμένες επιλογές: Σιρόπι -> Καραμέλα."
 
-#: apps/orders/models.py:219
+#: apps/orders/models.py:220
 msgid "option"
 msgstr "επιλογή"
 
-#: apps/orders/models.py:223
+#: apps/orders/models.py:224
 msgid "item option"
 msgstr "επιλογή προϊόντος"
 
-#: apps/orders/models.py:224
+#: apps/orders/models.py:225
 msgid "item options"
 msgstr "επιλογές προϊόντος"
 
-#: apps/orders/models.py:236
+#: apps/orders/models.py:237
 msgid "Points"
 msgstr "Πόντοι"
 
-#: apps/orders/models.py:237
+#: apps/orders/models.py:238
 msgid "Stamp card reward"
 msgstr "Δώρο κάρτας σφραγίδων"
 
-#: apps/orders/models.py:242
+#: apps/orders/models.py:243
 msgid "source"
 msgstr "προέλευση"
 
-#: apps/orders/models.py:243 apps/promotions/models.py:42
+#: apps/orders/models.py:244 apps/promotions/models.py:42
 msgid "code"
 msgstr "κωδικός"
 
-#: apps/orders/models.py:243
+#: apps/orders/models.py:244
 msgid "Coupon code."
 msgstr "Κωδικός κουπονιού."
 
-#: apps/orders/models.py:245
+#: apps/orders/models.py:246
 msgid "amount"
 msgstr "ποσό"
 
-#: apps/orders/models.py:247
+#: apps/orders/models.py:248
 msgid "on the delivery fee"
 msgstr "στο κόστος παράδοσης"
 
-#: apps/orders/models.py:247
+#: apps/orders/models.py:248
 msgid "Free delivery, not the items."
 msgstr "Δωρεάν παράδοση, όχι τα προϊόντα."
 
-#: apps/orders/models.py:255
+#: apps/orders/models.py:256
 msgid "free item"
 msgstr "δωρεάν προϊόν"
 
-#: apps/orders/models.py:256
+#: apps/orders/models.py:257
 msgid "The product made free (free-product coupons, stamp card rewards)."
 msgstr ""
 "Το προϊόν που έγινε δωρεάν (κουπόνια δωρεάν προϊόντος, δώρα κάρτας "
 "σφραγίδων)."
 
-#: apps/orders/models.py:260 apps/promotions/models.py:54
+#: apps/orders/models.py:261 apps/promotions/models.py:54
 #: apps/promotions/models.py:168
 msgid "discount"
 msgstr "έκπτωση"
 
-#: apps/orders/models.py:271
+#: apps/orders/models.py:272
 msgid "Placed"
 msgstr "Υποβλήθηκε"
 
-#: apps/orders/models.py:272
+#: apps/orders/models.py:273
 msgid "Status changed"
 msgstr "Αλλαγή κατάστασης"
 
-#: apps/orders/models.py:273
+#: apps/orders/models.py:274
 msgid "Estimate changed"
 msgstr "Αλλαγή εκτιμώμενης ώρας"
 
-#: apps/orders/models.py:278
+#: apps/orders/models.py:279
 msgid "event"
 msgstr "συμβάν"
 
-#: apps/orders/models.py:280
+#: apps/orders/models.py:281
 msgid "from"
 msgstr "από"
 
-#: apps/orders/models.py:282
+#: apps/orders/models.py:283
 msgid "to"
 msgstr "σε"
 
-#: apps/orders/models.py:291
+#: apps/orders/models.py:292
 msgid "Empty = the customer or the system."
 msgstr "Κενό = ο πελάτης ή το σύστημα."
 
-#: apps/orders/models.py:297
+#: apps/orders/models.py:298
 msgid "order event"
 msgstr "συμβάν παραγγελίας"
 
-#: apps/orders/models.py:298
+#: apps/orders/models.py:299
 msgid "order history"
 msgstr "ιστορικό παραγγελίας"
+
+#: apps/orders/models.py:315
+msgid "Why, e.g. «3 fake orders, 6/12»"
+msgstr "Γιατί, π.χ. «3 ψεύτικες παραγγελίες, 6/12»"
+
+#: apps/orders/models.py:319
+msgid "blocked customer"
+msgstr "αποκλεισμένος πελάτης"
+
+#: apps/orders/models.py:320
+msgid "blocked customers"
+msgstr "αποκλεισμένοι πελάτες"
 
 #: apps/orders/quote.py:180
 msgid "This coupon can't be combined with points. Turn off points to use it."
@@ -1630,25 +1638,35 @@ msgstr ""
 msgid "%(points)s points"
 msgstr "%(points)s πόντοι"
 
-#: apps/orders/serializers.py:80 apps/website/serializers.py:42
+#: apps/orders/serializers.py:95 apps/website/serializers.py:42
 msgid "This field is required."
 msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
 
-#: apps/orders/services.py:157
+#: apps/orders/services.py:160
 msgid "Your cart can't be ordered as it is. Please check it and try again."
 msgstr ""
-"Το καλάθι σας δεν μπορεί να παραγγελθεί όπως είναι. Ελέγξτε το και δοκιμάστε"
-" ξανά."
+"Το καλάθι σας δεν μπορεί να παραγγελθεί όπως είναι. Ελέγξτε το και δοκιμάστε "
+"ξανά."
 
-#: apps/orders/services.py:204
+#: apps/orders/services.py:223
+msgid "We can't accept this order online. Please call the store."
+msgstr "Δεν μπορούμε να δεχτούμε αυτή την παραγγελία online. Παρακαλούμε καλέστε το κατάστημα."
+
+#: apps/orders/services.py:230
+msgid ""
+"You already have orders waiting for the store's answer. Please wait for them "
+"to be answered before ordering again."
+msgstr "Έχετε ήδη παραγγελίες που περιμένουν απάντηση από το κατάστημα. Περιμένετε να απαντηθούν πριν παραγγείλετε ξανά."
+
+#: apps/orders/services.py:239
 msgid "This payment method isn't available for this order."
 msgstr "Αυτός ο τρόπος πληρωμής δεν είναι διαθέσιμος για αυτή την παραγγελία."
 
-#: apps/orders/services.py:209
+#: apps/orders/services.py:244
 msgid "Please add a delivery address."
 msgstr "Προσθέστε διεύθυνση παράδοσης."
 
-#: apps/orders/services.py:214
+#: apps/orders/services.py:249
 msgid "This store doesn't deliver to this address."
 msgstr "Το κατάστημα δεν κάνει παράδοση σε αυτή τη διεύθυνση."
 
@@ -1688,6 +1706,14 @@ msgstr "Ακύρωση παραγγελίας"
 #: apps/orders/templates/admin/orders/order/change_form.html:57
 msgid "No actions: the order is finished."
 msgstr "Καμία ενέργεια: η παραγγελία έχει ολοκληρωθεί."
+
+#: apps/orders/views.py:64
+msgid "Something went wrong. Please try again."
+msgstr "Κάτι πήγε στραβά. Δοκιμάστε ξανά."
+
+#: apps/orders/views.py:69
+msgid "Please confirm that you're not a robot and try again."
+msgstr "Επιβεβαιώστε ότι δεν είστε ρομπότ και δοκιμάστε ξανά."
 
 #: apps/orders/workflow.py:62 apps/orders/workflow.py:99
 msgid "The estimate must be between 1 and 240 minutes."
@@ -1738,13 +1764,13 @@ msgstr "Προϊόντα και κατηγορίες"
 
 #: apps/promotions/admin.py:61
 msgid ""
-"Free product: the cheapest of these in the cart becomes free. Percentage and"
-" fixed amount: the discount counts only these. Leave both empty for the "
-"whole cart."
+"Free product: the cheapest of these in the cart becomes free. Percentage and "
+"fixed amount: the discount counts only these. Leave both empty for the whole "
+"cart."
 msgstr ""
 "Δωρεάν προϊόν: το φθηνότερο από αυτά στο καλάθι γίνεται δωρεάν. Ποσοστό και "
-"σταθερό ποσό: η έκπτωση υπολογίζεται μόνο σε αυτά. Αφήστε τα κενά για όλο το"
-" καλάθι."
+"σταθερό ποσό: η έκπτωση υπολογίζεται μόνο σε αυτά. Αφήστε τα κενά για όλο το "
+"καλάθι."
 
 #: apps/promotions/admin.py:68
 msgid "Conditions"
@@ -1801,8 +1827,8 @@ msgstr "Μόνο γράμματα, αριθμοί και παύλες (π.χ. SU
 #: apps/promotions/models.py:46
 msgid "What customers type. Saved in capitals; typing is case-insensitive."
 msgstr ""
-"Αυτό που πληκτρολογούν οι πελάτες. Αποθηκεύεται με κεφαλαία· πεζά ή κεφαλαία"
-" δεν έχουν σημασία."
+"Αυτό που πληκτρολογούν οι πελάτες. Αποθηκεύεται με κεφαλαία· πεζά ή κεφαλαία "
+"δεν έχουν σημασία."
 
 #: apps/promotions/models.py:49
 msgid "title"
@@ -1832,8 +1858,7 @@ msgstr "μέγιστη έκπτωση"
 #: apps/promotions/models.py:69
 msgid "Optional cap in euros, for percentage and free-product coupons."
 msgstr ""
-"Προαιρετικό ανώτατο όριο σε ευρώ, για κουπόνια ποσοστού και δωρεάν "
-"προϊόντος."
+"Προαιρετικό ανώτατο όριο σε ευρώ, για κουπόνια ποσοστού και δωρεάν προϊόντος."
 
 #: apps/promotions/models.py:72
 msgid "minimum order"
@@ -1882,8 +1907,8 @@ msgstr "ισχύει και για επισκέπτες"
 msgid ""
 "Off: customers must log in (stops one person using it with many emails)."
 msgstr ""
-"Απενεργοποιημένο: οι πελάτες πρέπει να συνδεθούν (ώστε να μη χρησιμοποιείται"
-" από ένα άτομο με πολλά email)."
+"Απενεργοποιημένο: οι πελάτες πρέπει να συνδεθούν (ώστε να μη χρησιμοποιείται "
+"από ένα άτομο με πολλά email)."
 
 #: apps/promotions/models.py:117
 msgid "combine with points and stamps"
@@ -2012,8 +2037,8 @@ msgstr "αρχείο χάρτη"
 
 #: apps/stores/forms.py:15
 msgid ""
-"GeoJSON, KML or KMZ, e.g. exported from Google My Maps. Every polygon in the"
-" file becomes one zone."
+"GeoJSON, KML or KMZ, e.g. exported from Google My Maps. Every polygon in the "
+"file becomes one zone."
 msgstr ""
 "GeoJSON, KML ή KMZ, π.χ. εξαγωγή από το Google My Maps. Κάθε πολύγωνο του "
 "αρχείου γίνεται μία ζώνη."
@@ -2151,8 +2176,7 @@ msgid "special hours"
 msgstr "έκτακτο ωράριο"
 
 #: apps/stores/models.py:162
-msgid ""
-"Either tick 'closed all day', or fill in both opening and closing time."
+msgid "Either tick 'closed all day', or fill in both opening and closing time."
 msgstr ""
 "Είτε τσεκάρετε «κλειστό όλη μέρα», είτε συμπληρώστε ώρα ανοίγματος και "
 "κλεισίματος."
@@ -2417,8 +2441,8 @@ msgid ""
 "Reply to this email to answer them. The message is also saved in admin, "
 "under Website → Messages from the site."
 msgstr ""
-"Απαντήστε σε αυτό το email για να απαντήσετε στον αποστολέα. Το μήνυμα είναι"
-" αποθηκευμένο και στο admin, στο Website → Μηνύματα από το site."
+"Απαντήστε σε αυτό το email για να απαντήσετε στον αποστολέα. Το μήνυμα είναι "
+"αποθηκευμένο και στο admin, στο Website → Μηνύματα από το site."
 
 #: apps/website/templates/emails/website/inquiry_subject.txt:1
 #, python-format
@@ -2453,8 +2477,8 @@ msgid ""
 "Someone tried to sign up with %(email)s, but an account with this email "
 "already exists."
 msgstr ""
-"Κάποιος προσπάθησε να εγγραφεί με το %(email)s, αλλά υπάρχει ήδη λογαριασμός"
-" με αυτό το email."
+"Κάποιος προσπάθησε να εγγραφεί με το %(email)s, αλλά υπάρχει ήδη λογαριασμός "
+"με αυτό το email."
 
 #: templates/account/email/account_already_exists_message.txt:5
 msgid "Forgot your password? Reset it here:"
@@ -2512,8 +2536,8 @@ msgstr "Αίτημα αλλαγής κωδικού πρόσβασης"
 #: templates/account/email/unknown_account_message.html:5
 #, python-format
 msgid ""
-"Someone asked to reset the password of <strong>%(email)s</strong>, but there"
-" is no Monday's account with this email."
+"Someone asked to reset the password of <strong>%(email)s</strong>, but there "
+"is no Monday's account with this email."
 msgstr ""
 "Κάποιος ζήτησε αλλαγή κωδικού πρόσβασης για το <strong>%(email)s</strong>, "
 "αλλά δεν υπάρχει λογαριασμός Monday's με αυτό το email."

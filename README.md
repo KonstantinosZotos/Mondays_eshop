@@ -123,6 +123,15 @@ Logged-in customers find their orders under **My account → My orders**, with
 **Order this again**. After ordering, a "your order" bar follows the customer
 on every page until the order is finished.
 
+**Bot protection** ([ADR 0020](docs/adr/0020-bot-protection-for-orders.md)):
+at most 5 orders an hour from one address, at most 2 orders waiting per phone
+or email, a hidden trap field, and Cloudflare Turnstile when its keys are set
+(`VITE_TURNSTILE_SITE_KEY` for the app, `TURNSTILE_SECRET_KEY` for Django;
+without them, no check). Phone numbers and emails that send fake orders can be
+blocked in admin: **Orders → Blocked customers**. While testing locally, many
+orders in a row hit the hourly limit; clear it with
+`docker compose exec backend python manage.py shell -c "from django.core.cache import cache; cache.clear()"`.
+
 ## Coupons
 
 HQ creates coupons in admin (**Promotions → Coupons**): percentage or fixed

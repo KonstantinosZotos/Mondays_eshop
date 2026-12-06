@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.db import IntegrityError, connection, transaction
+from django.db.models import Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
@@ -29,6 +30,7 @@ from apps.stores.selectors import store_delivers_to
 
 from .models import (
     PAYMENT_METHODS_FOR,
+    BlockedCustomer,
     Order,
     OrderDiscount,
     OrderEvent,
@@ -107,6 +109,7 @@ def order_place(*, checkout: Checkout, now: datetime | None = None) -> tuple[Ord
         return existing, False
 
     now = now or timezone.now()
+    _check_customer(checkout)
     _check_fulfilment(checkout)
     # Checked in the customer's language, so error messages are in their language...
     _quote_or_error(checkout, now)
@@ -196,6 +199,38 @@ def _redeem_stamp_cards(checkout: Checkout, quote: CheckoutQuote, order: Order) 
 def _customer_email(checkout: Checkout) -> str:
     # Logged-in customers always use their account's (verified) email.
     return checkout.user.email if checkout.user else checkout.customer.email
+
+
+# At most this many orders waiting for the store's answer per phone or email:
+# enough for a real customer, a wall for a script (see protection.py).
+MAX_PENDING_PER_CUSTOMER = 2
+
+
+def _check_customer(checkout: Checkout) -> None:
+    """Refuse blocked customers, and new orders while too many are waiting."""
+    phone, email = checkout.customer.phone, _customer_email(checkout)
+    # Empty values never match (a block list entry may have only a phone or an email).
+    blocked = Q(pk__in=[])
+    same_customer = Q(pk__in=[])
+    if phone:
+        blocked |= Q(phone=phone)
+        same_customer |= Q(customer_phone=phone)
+    if email:
+        blocked |= Q(email__iexact=email)
+        same_customer |= Q(customer_email__iexact=email)
+    if BlockedCustomer.objects.filter(blocked).exists():
+        raise CheckoutError(
+            "customer_blocked", _("We can't accept this order online. Please call the store.")
+        )
+    pending = Order.objects.filter(same_customer, status=OrderStatus.PENDING).count()
+    if pending >= MAX_PENDING_PER_CUSTOMER:
+        raise CheckoutError(
+            "too_many_pending",
+            _(
+                "You already have orders waiting for the store's answer. Please wait for "
+                "them to be answered before ordering again."
+            ),
+        )
 
 
 def _check_fulfilment(checkout: Checkout) -> None:

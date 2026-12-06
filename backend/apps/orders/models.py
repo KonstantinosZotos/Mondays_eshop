@@ -18,6 +18,7 @@ from django.contrib.gis.db import models as gis_models
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from phonenumber_field.modelfields import PhoneNumberField
 
 from apps.catalog.cart import Fulfilment
 from apps.catalog.models import Modifier, Product
@@ -300,3 +301,29 @@ class OrderEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.order} {self.get_event_type_display()}"
+
+
+class BlockedCustomer(TimeStampedModel):
+    """
+    A phone number or email whose online orders are refused (someone sending
+    fake orders). Set by HQ in admin; the customer is asked to call the store.
+    """
+
+    phone = PhoneNumberField(_("phone"), blank=True)
+    email = models.EmailField(_("email"), blank=True)
+    note = models.CharField(
+        _("note"), max_length=255, blank=True, help_text=_("Why, e.g. «3 fake orders, 6/12»")
+    )
+
+    class Meta:
+        verbose_name = _("blocked customer")
+        verbose_name_plural = _("blocked customers")
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(phone="") | ~Q(email=""), name="blocked_customer_phone_or_email"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return " · ".join(str(value) for value in (self.phone, self.email) if value)

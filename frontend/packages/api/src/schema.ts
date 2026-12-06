@@ -723,6 +723,16 @@ export interface components {
             use_points?: boolean;
             /** @description Full stamp cards (program ids) to keep for later instead of using now. */
             save_stamp_cards?: number[];
+            /**
+             * @description The Cloudflare Turnstile token the checkout page received.
+             * @default
+             */
+            turnstile_token?: string;
+            /**
+             * @description Leave empty: a hidden field only bots fill in.
+             * @default
+             */
+            website?: string;
         };
         CheckoutLineError: {
             /** @description Position of the line in the request. */
@@ -2029,6 +2039,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckoutError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

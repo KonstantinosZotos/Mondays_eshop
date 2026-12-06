@@ -135,9 +135,14 @@ def test_the_same_checkout_twice_creates_one_order(api_client, freddo):
 
 @time_machine.travel(NOON, tick=False)
 def test_order_numbers_increase(api_client, freddo):
+    # Three customers: one may only have 2 orders waiting (test_bot_protection.py).
+    customers = [
+        {"name": "Maria", "email": f"maria{n}@example.com", "phone": f"691234567{n}"}
+        for n in range(3)
+    ]
     numbers = [
-        int(api_client.post(URL, checkout(freddo), format="json").json()["number"])
-        for _ in range(3)
+        int(api_client.post(URL, checkout(freddo, customer=c), format="json").json()["number"])
+        for c in customers
     ]
     # Consecutive here. In general a sequence may skip numbers (a failed checkout
     # uses one up, and test rollbacks don't return them), but never repeats one.

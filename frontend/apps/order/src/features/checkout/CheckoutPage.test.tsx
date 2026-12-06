@@ -166,6 +166,9 @@ describe('checkout', () => {
       },
       notes: 'No ice',
       lines: [{ product_id: 1, quantity: 3, choices: [{ modifier_id: 102, children: [] }] }],
+      // Bot protection: the hidden field stays empty; no Turnstile key in tests.
+      website: '',
+      turnstile_token: '',
     })
     expect(sent.idempotency_key).toMatch(/^[0-9a-f-]{36}$/)
     expect(JSON.stringify(sent)).not.toContain('"price') // prices are never sent
@@ -214,6 +217,25 @@ describe('checkout', () => {
     await user.click(screen.getByRole('button', { name: /Place order/ }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Oat milk is out of stock.')
+    expect(useCart.getState().lines).toHaveLength(1)
+  })
+
+  it('explains when too many orders came from this connection', async () => {
+    const user = userEvent.setup()
+    fakeApi(() =>
+      HttpResponse.json(
+        { detail: 'Request was throttled. Expected available in 3600 seconds.' },
+        { status: 429 },
+      ),
+    )
+    renderApp('/syntagma/checkout')
+
+    await fillGuestDelivery(user)
+    await user.click(screen.getByRole('button', { name: /Place order/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many orders from this connection. Please try again later or call the store.',
+    )
     expect(useCart.getState().lines).toHaveLength(1)
   })
 

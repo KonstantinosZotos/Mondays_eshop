@@ -25,5 +25,6 @@ the code looks the way it does, long after the decision was made.
 | [0017](0017-closing-pickup-or-delivery.md) | Stores can close pickup or delivery | Accepted |
 | [0018](0018-marketing-site.md) | The marketing site: pre-rendered React pages | Accepted |
 | [0019](0019-deployment.md) | Deployment: one Hetzner server with Docker Compose and Caddy | Accepted |
+| [0020](0020-bot-protection-for-orders.md) | Protecting checkout against automated orders | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

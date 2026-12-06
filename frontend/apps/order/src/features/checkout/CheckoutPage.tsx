@@ -5,7 +5,7 @@
  */
 import { ApiError, type CheckoutError, type Profile, type Store, unwrap } from '@mondays/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 
@@ -28,6 +28,7 @@ import { useOrderSetup } from '../stores/orderSetup'
 import { useStore } from '../stores/queries'
 import { SetupBar } from '../stores/SetupBar'
 import { useCheckoutQuote, useCouponCode } from './coupon'
+import { Turnstile, type TurnstileHandle, TURNSTILE_SITE_KEY } from './Turnstile'
 import { CouponField } from './CouponField'
 import { discountLabel } from '../loyalty/discountLabel'
 import { PointsBox } from '../loyalty/PointsBox'
@@ -130,6 +131,10 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const [errors, setErrors] = useState<FieldError[]>([])
   const [checkoutError, setCheckoutError] = useState<CheckoutError | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // Bot protection: Cloudflare's token, and a hidden field only bots fill in.
+  const turnstile = useRef<TurnstileHandle>(null)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [website, setWebsite] = useState('')
   const money = (price: string) => formatPrice(toCents(price), cart.currency, i18n.language)
 
   async function onSubmit(event: FormEvent) {
@@ -166,6 +171,8 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
             coupon_code: couponApplied ? coupon.code : '',
             use_points: quote.data?.points?.using ?? false,
             save_stamp_cards: savedCards,
+            turnstile_token: turnstileToken,
+            website,
             lines: cart.lines.map((line) => ({
               product_id: line.productId,
               quantity: line.quantity,
@@ -180,7 +187,15 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
       cart.clear()
       void navigate(`/order/${order.public_id}`, { replace: true })
     } catch (error) {
-      if (error instanceof ApiError && isCheckoutError(error.body)) {
+      turnstile.current?.reset() // each token works once: get a new one for the next try
+      if (error instanceof ApiError && error.status === 429) {
+        setCheckoutError({
+          code: 'too_many_orders',
+          detail: t('checkout.tooManyOrders'),
+          problems: [],
+          lines: [],
+        })
+      } else if (error instanceof ApiError && isCheckoutError(error.body)) {
         setCheckoutError(error.body)
         void queryClient.invalidateQueries({ queryKey: ['cart-quote'] }) // show what changed
       } else {
@@ -212,6 +227,19 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
       <h1 className="mt-2 mb-5 text-2xl font-bold">{t('checkout.title')}</h1>
 
       <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        {/* The honeypot: off-screen, so people never see or fill it; bots do. */}
+        <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+          <label>
+            Website
+            <input
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </label>
+        </div>
         <div className="space-y-6">
           <FormErrors
             errors={errors}
@@ -431,10 +459,15 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                 />
               </div>
             )}
+            <Turnstile ref={turnstile} onToken={setTurnstileToken} language={i18n.language} />
             <div className="mt-4">
               <PrimaryButton
                 pending={submitting}
-                disabled={!quote.data?.can_checkout || (fulfilment === 'delivery' && !address)}
+                disabled={
+                  !quote.data?.can_checkout ||
+                  (fulfilment === 'delivery' && !address) ||
+                  (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken) // the check hasn't finished
+                }
               >
                 {quote.data
                   ? t('checkout.placeOrder', { total: money(quote.data.total) })

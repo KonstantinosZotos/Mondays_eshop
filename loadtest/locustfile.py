@@ -143,7 +143,12 @@ class Customer(Visitor):
             "store": store,
             "fulfilment": fulfilment,
             "payment_method": payment,
-            "customer": {"name": f"Load test {number}", "email": email, "phone": "+306912345678"},
+            "customer": {
+                "name": f"Load test {number}",
+                "email": email,
+                # A phone per customer too: one may have at most 2 orders waiting.
+                "phone": f"+30694{number:07d}",
+            },
             "lines": lines,
             "notes": "LOAD TEST - not a real order",
         }

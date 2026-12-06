@@ -72,6 +72,21 @@ class CheckoutInputSerializer(serializers.Serializer):
         max_length=20,
         help_text="Full stamp cards (program ids) to keep for later instead of using now.",
     )
+    # Bot protection (see protection.py).
+    turnstile_token = serializers.CharField(
+        max_length=2048,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="The Cloudflare Turnstile token the checkout page received.",
+    )
+    website = serializers.CharField(
+        max_length=200,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Leave empty: a hidden field only bots fill in.",
+    )
 
     def validate(self, attrs: dict) -> dict:
         user = self.context["request"].user

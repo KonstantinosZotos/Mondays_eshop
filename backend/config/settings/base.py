@@ -272,14 +272,34 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    # Limits for endpoints anyone can use, per visitor address. Only views that
-    # name a scope are limited (the site's forms: "inquiries").
-    "DEFAULT_THROTTLE_RATES": {"inquiries": "10/hour"},
+    # Limits for endpoints anyone can use, per visitor address (or account).
+    # Only views that name a scope are limited: the site's forms ("inquiries")
+    # and placing orders ("orders", counted only for orders actually placed).
+    "DEFAULT_THROTTLE_RATES": {
+        "inquiries": "10/hour",
+        "orders": env("ORDER_RATE_LIMIT", default="5/hour"),  # the load test raises it
+    },
     # How many proxies (e.g. nginx) stand in front of Django. The visitor's
     # address is then read from the X-Forwarded-For header they add; with 0 it
     # is the connection's address. Wrong values let anyone fake their address.
     "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
 }
+
+# The cache keeps the rate limits' counters (ours and allauth's login limits).
+# In the database, so every Django process counts together: a per-process
+# memory cache would let each gunicorn worker allow its own 5 orders an hour.
+# The table is created by a migration (apps/core/migrations/0001).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+    }
+}
+
+# Cloudflare Turnstile, the invisible "are you human?" check at checkout
+# (https://dash.cloudflare.com → Turnstile). The secret key stays on the
+# server; empty = no check (development, tests).
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
 
 # OpenAPI description of the API, shown at /api/docs/
 SPECTACULAR_SETTINGS = {

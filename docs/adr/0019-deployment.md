@@ -91,6 +91,6 @@ from GitHub can come later.
 - Builds happen on the server and need about 1-1.5 GB of memory for a minute;
   with 4 GB plus swap that's fine next to the running apps. If it ever isn't,
   the images can be built by GitHub Actions instead.
-- The form rate limit is counted per gunicorn process (see ADR 0018).
+- Rate limits are counted in the database cache, shared by all processes (ADR 0020).
 - Uploaded files are in a Docker volume on the server's disk. If they grow
   large (many videos), they can move to a Hetzner Volume.

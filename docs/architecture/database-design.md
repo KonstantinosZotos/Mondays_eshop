@@ -772,6 +772,13 @@ erDiagram
         datetime created_at
     }
     PRODUCT ||--o| FEATURED_PRODUCT : "picked for the home page"
+    BLOCKED_CUSTOMER {
+        bigint id PK
+        string phone "or empty"
+        string email "or empty"
+        string note "why"
+        datetime created_at
+    }
 ```
 
 - Camera photos (up to 15 MB) are made web-sized when saved, so the site never
@@ -787,6 +794,8 @@ erDiagram
   the menus. Deleting a product removes its pick.
 - INQUIRY rows are the site's form messages, kept until HQ deletes them. They
   hold personal data (name, email, phone), so they are only visible in admin.
+- BLOCKED_CUSTOMER (orders module) lists phone numbers and emails whose online
+  orders are refused (fake orders, ADR 0020); at least one of the two is set.
 
 ---
 

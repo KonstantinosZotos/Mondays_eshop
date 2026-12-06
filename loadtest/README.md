@@ -7,9 +7,11 @@ It uses [Locust](https://locust.io); the visitors are described in
 
 **Only against the test addresses, never the live shop.** The test places real
 orders, so the server's email is switched off while it runs, and the orders
-are deleted afterwards (before email goes back on).
+are deleted afterwards (before email goes back on). The bot protection
+(5 orders an hour per address, the Turnstile check) is switched off with it,
+since one computer placing hundreds of orders is exactly what it blocks.
 
-## 1. On the server: email off
+## 1. On the server: email and bot protection off
 
 ```sh
 ssh mondays@<server>
@@ -39,7 +41,7 @@ What the numbers mean:
 If responses slow down while the server's CPU stays low, the limit is your
 internet connection (upload), not the server.
 
-## 3. On the server: clean up, then email back on
+## 3. On the server: clean up, then everything back on
 
 In this order: the test orders' queued emails then find no order and send
 nothing.

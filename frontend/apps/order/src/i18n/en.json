@@ -178,7 +178,8 @@
     "couponCode": "Coupon code",
     "applyCoupon": "Apply",
     "removeCoupon": "Remove coupon",
-    "couponSaves": "You save {{amount}}"
+    "couponSaves": "You save {{amount}}",
+    "tooManyOrders": "Too many orders from this connection. Please try again later or call the store."
   },
   "order": {
     "number": "Order #{{number}}",

@@ -326,6 +326,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckoutError'
           description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/orders/{public_id}/:
     get:
       operationId: v1_orders_retrieve
@@ -1265,6 +1272,16 @@ components:
           description: Full stamp cards (program ids) to keep for later instead of
             using now.
           maxItems: 20
+        turnstile_token:
+          type: string
+          default: ''
+          description: The Cloudflare Turnstile token the checkout page received.
+          maxLength: 2048
+        website:
+          type: string
+          default: ''
+          description: 'Leave empty: a hidden field only bots fill in.'
+          maxLength: 200
       required:
       - customer
       - fulfilment

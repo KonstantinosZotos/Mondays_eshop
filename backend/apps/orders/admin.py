@@ -14,7 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from . import workflow
-from .models import Order, OrderEvent, OrderItem
+from .models import BlockedCustomer, Order, OrderEvent, OrderItem
 from .workflow import OrderStatusError
 
 
@@ -198,3 +198,12 @@ class OrderAdmin(admin.ModelAdmin):
                 "default_minutes": default_minutes,
             }
         return super().change_view(request, object_id, form_url, extra_context)
+
+
+@admin.register(BlockedCustomer)
+class BlockedCustomerAdmin(admin.ModelAdmin):
+    """Phone numbers and emails whose online orders are refused (fake orders)."""
+
+    list_display = ["phone", "email", "note", "created_at"]
+    search_fields = ["phone", "email", "note"]
+    fields = ["phone", "email", "note"]

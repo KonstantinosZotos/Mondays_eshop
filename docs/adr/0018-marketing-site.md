@@ -163,8 +163,8 @@ Franchise, Gallery, Επικοινωνία and the three legal pages.
   04:00, see ADR 0019). Store status is live.
 - How it runs in production (Caddy, the rebuild schedule, `NUM_PROXIES=1`,
   100 MB uploads) is in [ADR 0019](0019-deployment.md).
-- The hourly form limit is counted in Django's cache, which is per process;
-  with gunicorn's 2 processes the real limit is up to twice as high.
+- The hourly form limit is counted in Django's cache, which is in the
+  database since ADR 0020, so all gunicorn processes count together.
 - Large libraries (three.js, GSAP, Lenis) load only on the site, and three.js
   only after the page appears.
 - The production build must set `VITE_GA_ID` (and `VITE_GOOGLE_ADS_ID` if

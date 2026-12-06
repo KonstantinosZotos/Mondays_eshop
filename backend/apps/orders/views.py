@@ -8,6 +8,7 @@ from uuid import UUID
 
 from django.db.models import QuerySet
 from django.utils.translation import get_language
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -23,6 +24,7 @@ from apps.stores.selectors import store_get
 
 from . import selectors, workflow
 from .models import Order
+from .protection import PlacedOrdersThrottle, turnstile_passed
 from .quote import checkout_quote
 from .serializers import (
     CheckoutErrorSerializer,
@@ -47,12 +49,25 @@ class OrderCreateView(APIView):
             201: OrderSerializer,
             200: OrderSerializer,  # the same checkout sent again (same idempotency key)
             400: CheckoutErrorSerializer,
+            429: OpenApiTypes.OBJECT,  # too many orders from this address in an hour
         },
     )
     def post(self, request: Request) -> Response:
         data = CheckoutInputSerializer(data=request.data, context={"request": request})
         data.is_valid(raise_exception=True)
         values = data.validated_data
+        # Bot protection (protection.py), for new checkouts only: the same checkout
+        # sent again (a double click, a retry) just gets its order back below.
+        throttle = PlacedOrdersThrottle()
+        if not Order.objects.filter(idempotency_key=values["idempotency_key"]).exists():
+            if values["website"]:  # the honeypot: only bots fill it in
+                return _refused("rejected", _("Something went wrong. Please try again."))
+            if not throttle.allow_request(request, self):
+                self.throttled(request, throttle.wait())  # 429, with when to try again
+            if not turnstile_passed(values["turnstile_token"], throttle.get_ident(request)):
+                return _refused(
+                    "bot_check_failed", _("Please confirm that you're not a robot and try again.")
+                )
         user = request.user if request.user.is_authenticated else None
         customer = values["customer"]
         address = values.get("delivery_address")
@@ -91,11 +106,21 @@ class OrderCreateView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if created:
+            throttle.record()  # only placed orders count towards the hourly limit
         order = selectors.order_get(public_id=order.public_id)
         return Response(
             OrderSerializer(order).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+def _refused(code: str, detail: str) -> Response:
+    """A checkout refused before it was looked at (the same shape as CheckoutError)."""
+    return Response(
+        {"code": code, "detail": detail, "problems": [], "lines": []},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
 
 
 class CheckoutQuoteView(APIView):
