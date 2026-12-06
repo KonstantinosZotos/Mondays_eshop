@@ -4,15 +4,17 @@ import { Link } from 'react-router'
 import logo from '../assets/logo.png'
 import { useProfile, useSession } from '../features/account/session'
 import { LANGUAGES } from '../i18n'
+import { sitePage } from '../lib/site'
 
 export function Header() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2">
-        <Link to="/" aria-label={t('app.home')}>
+        {/* The logo leads to the marketing site; the cart stays saved in the browser. */}
+        <a href={sitePage('', i18n.language)} aria-label={t('app.toSite')}>
           <img src={logo} alt="Monday's" className="h-12 w-auto" width={92} height={48} />
-        </Link>
+        </a>
         <div className="flex items-center gap-3">
           <AccountLink />
           <LanguageSwitch />

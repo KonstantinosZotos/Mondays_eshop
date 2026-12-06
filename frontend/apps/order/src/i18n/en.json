@@ -1,13 +1,13 @@
 {
   "app": {
     "title": "Monday's · Order",
-    "home": "Home",
     "language": "Language",
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
     "retry": "Try again",
     "notFound": "Page not found.",
-    "backHome": "Back to the home page"
+    "backHome": "Back to the home page",
+    "toSite": "Monday's: home page"
   },
   "stores": {
     "change": "Change",
@@ -321,5 +321,16 @@
     "cardsTitle": "Stamp cards",
     "signupToCollect": "Sign up to start collecting",
     "signupAfterOrder": "Sign up with the same email and collect stamps from your next order."
+  },
+  "footer": {
+    "site": "Monday's",
+    "legal": "Legal",
+    "home": "Home",
+    "stores": "Stores",
+    "rewards": "Rewards",
+    "contact": "Contact",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "cookies": "Cookies"
   }
 }
