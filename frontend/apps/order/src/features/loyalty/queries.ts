@@ -21,3 +21,12 @@ export function useMyPointsHistory(page: number, enabled: boolean) {
     placeholderData: keepPreviousData,
   })
 }
+
+/** How the loyalty schemes work right now (public: shown to guests too). */
+export function useLoyaltyInfo() {
+  return useQuery({
+    queryKey: ['loyalty-info'],
+    queryFn: async ({ signal }) => unwrap(await api.GET('/api/v1/loyalty/program/', { signal })),
+    staleTime: 5 * 60_000,
+  })
+}

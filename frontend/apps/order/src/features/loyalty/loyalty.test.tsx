@@ -411,3 +411,108 @@ describe('stamp cards', () => {
     expect(await screen.findByText('+3 stamps on your card!')).toBeInTheDocument()
   })
 })
+
+describe('stamp cards for guests', () => {
+  const coffeeCard = {
+    name: 'Coffee card',
+    stamps_required: 6,
+    stamps_per_item: 1,
+    earn_with: ['Coffee'],
+    rewards: ['Coffee'],
+  }
+
+  function withStampCards(stamp_cards = [coffeeCard]) {
+    server.use(
+      http.get('*/api/v1/loyalty/program/', () =>
+        HttpResponse.json({ program: null, stamp_cards }),
+      ),
+      http.get('*/api/v1/stores/', () => HttpResponse.json([store])),
+    )
+  }
+
+  beforeEach(() => {
+    useOrderSetup.setState({ fulfilment: 'pickup', storeSlug: null, address: null })
+  })
+
+  it('shows the empty cards and an invitation to sign up on the first page', async () => {
+    fakeApi({ loggedIn: false })
+    withStampCards()
+    renderApp('/')
+
+    const section = await screen.findByRole('region', { name: 'Stamp cards' })
+    expect(within(section).getByRole('img', { name: '0 of 6 stamps' })).toBeInTheDocument()
+    expect(section).toHaveTextContent('6 more for free: Coffee')
+    expect(
+      within(section).getByRole('link', { name: 'Sign up to start collecting' }),
+    ).toHaveAttribute('href', '/account/signup?next=%2F')
+    expect(within(section).getByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/account/login?next=%2F',
+    )
+  })
+
+  it('shows nothing to logged-in customers', async () => {
+    fakeApi({ loggedIn: true })
+    withStampCards()
+    renderApp('/')
+
+    expect(await screen.findByText('How would you like to order?')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Stamp cards' })).not.toBeInTheDocument()
+  })
+
+  it('shows nothing when no stamp card is running', async () => {
+    fakeApi({ loggedIn: false })
+    let asked = false
+    server.use(
+      http.get('*/api/v1/loyalty/program/', () => {
+        asked = true
+        return HttpResponse.json({ program: null, stamp_cards: [] })
+      }),
+      http.get('*/api/v1/stores/', () => HttpResponse.json([store])),
+    )
+    renderApp('/')
+
+    expect(await screen.findByText('How would you like to order?')).toBeInTheDocument()
+    await waitFor(() => expect(asked).toBe(true))
+    expect(screen.queryByRole('region', { name: 'Stamp cards' })).not.toBeInTheDocument()
+  })
+
+  it("invites a guest to sign up on the order's page", async () => {
+    fakeApi({ loggedIn: false })
+    withStampCards()
+    renderApp(`/order/${placedOrder.public_id}`)
+
+    expect(
+      await screen.findByText(
+        'Sign up with the same email and collect stamps from your next order.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
+      'href',
+      `/account/signup?next=${encodeURIComponent(`/order/${placedOrder.public_id}`)}`,
+    )
+  })
+
+  it("doesn't invite anyone to sign up on a member's order", async () => {
+    fakeApi({ loggedIn: false })
+    withStampCards()
+    server.use(
+      http.get('*/api/v1/orders/:id/', () =>
+        HttpResponse.json({ ...placedOrder, status: 'completed', stamps_earned: 1 }),
+      ),
+    )
+    renderApp(`/order/${placedOrder.public_id}`)
+
+    expect(await screen.findByText('+1 stamp on your card!')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Create account' })).not.toBeInTheDocument()
+  })
+
+  it("doesn't invite logged-in customers on the order's page", async () => {
+    fakeApi({ loggedIn: true })
+    withStampCards()
+    renderApp(`/order/${placedOrder.public_id}`)
+
+    expect(await screen.findByText(`Order #${placedOrder.number}`)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Create account' })).toBeNull())
+  })
+})

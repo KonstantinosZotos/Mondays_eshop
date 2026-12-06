@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import { LoadingState } from '../../components/states'
+import { GuestStampCards } from '../loyalty/GuestStampCards'
 import { toPickedAddress, useAddresses, useSession } from '../account/session'
 import { useOrderSetup } from './orderSetup'
 import { useDeliveryCheck } from './queries'
@@ -14,6 +15,7 @@ import { StoreSelector } from './StoreSelector'
  * - Logged-in customers with a default address that a store delivers to skip
  *   the question: that store's menu opens with delivery to that address.
  * - ?tab=pickup or ?tab=delivery opens that tab (the marketing site's buttons).
+ * - Guests see the stamp cards under it, with an invitation to sign up.
  */
 export function StartPage() {
   const storeSlug = useOrderSetup((state) => state.storeSlug)
@@ -58,6 +60,7 @@ function FirstVisit() {
       <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200">
         <StoreSelector initialTab={initialTab} />
       </div>
+      <GuestStampCards />
     </main>
   )
 }

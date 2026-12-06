@@ -16,6 +16,10 @@ const defaults = [
   http.get('*/_allauth/browser/v1/auth/session', () =>
     HttpResponse.json(anonymousSession, { status: 401 }),
   ),
+  // No loyalty scheme running, unless a test says otherwise.
+  http.get('*/api/v1/loyalty/program/', () =>
+    HttpResponse.json({ program: null, stamp_cards: [] }),
+  ),
   // No recent orders and no order history, unless a test says otherwise.
   http.get('*/api/v1/orders/recent/', () => HttpResponse.json([])),
   http.get('*/api/v1/orders/mine/', () =>

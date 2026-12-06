@@ -13,6 +13,7 @@ import { formatTime } from '@mondays/web'
 import { ACTIVE, useCancelOrder, useOrder } from './queries'
 import { useStartReorder } from './useReorder'
 import { discountLabel } from '../loyalty/discountLabel'
+import { GuestSignupAfterOrder } from '../loyalty/GuestStampCards'
 
 export function OrderPage() {
   const { t } = useTranslation()
@@ -51,6 +52,11 @@ function OrderDetails({ order }: { order: Order }) {
           </p>
         )}
       </section>
+
+      {/* An order that collected stamps or points was already a member's. */}
+      {order.stamps_earned === 0 && order.points_earned === 0 && (
+        <GuestSignupAfterOrder next={`/order/${order.public_id}`} />
+      )}
 
       <Timeline order={order} />
 

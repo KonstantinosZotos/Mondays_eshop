@@ -317,6 +317,9 @@
     "loginToCollect_other": "Log in to get {{count}} stamps on the “{{name}}”.",
     "earned_one": "+{{count}} stamp on your card!",
     "earned_other": "+{{count}} stamps on your card!",
-    "progressWithUpcoming": "{{stamps}} of {{required}} stamps, +{{upcoming}} with this order"
+    "progressWithUpcoming": "{{stamps}} of {{required}} stamps, +{{upcoming}} with this order",
+    "cardsTitle": "Stamp cards",
+    "signupToCollect": "Sign up to start collecting",
+    "signupAfterOrder": "Sign up with the same email and collect stamps from your next order."
   }
 }

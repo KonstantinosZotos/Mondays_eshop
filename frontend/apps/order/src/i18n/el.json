@@ -317,6 +317,9 @@
     "loginToCollect_other": "Συνδεθείτε για να πάρετε {{count}} σφραγίδες στην «{{name}}».",
     "earned_one": "+{{count}} σφραγίδα στην κάρτα σας!",
     "earned_other": "+{{count}} σφραγίδες στην κάρτα σας!",
-    "progressWithUpcoming": "{{stamps}} από {{required}} σφραγίδες, +{{upcoming}} με αυτή την παραγγελία"
+    "progressWithUpcoming": "{{stamps}} από {{required}} σφραγίδες, +{{upcoming}} με αυτή την παραγγελία",
+    "cardsTitle": "Κάρτες σφραγίδων",
+    "signupToCollect": "Κάνε εγγραφή για να αρχίσεις να συλλέγεις",
+    "signupAfterOrder": "Κάνε εγγραφή με το ίδιο email για να συλλέγεις σφραγίδες από την επόμενη παραγγελία σου."
   }
 }
