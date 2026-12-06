@@ -23,7 +23,7 @@ def make_order(*, store: Store | None = None, fulfilment: str = "delivery", **fi
         fulfilment=fulfilment,
         language=fields.pop("language", "el"),
         customer_name="Maria P",
-        customer_email="maria@example.com",
+        customer_email=fields.pop("customer_email", "maria@example.com"),
         customer_phone="+306912345678",
         delivery_street="Ermou" if fulfilment == "delivery" else "",
         delivery_street_number="10" if fulfilment == "delivery" else "",

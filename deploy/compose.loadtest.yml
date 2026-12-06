@@ -1,0 +1,18 @@
+# Email off, for the load test only (see loadtest/README.md). Layered on top of
+# the normal file, it makes Django print emails to its log instead of sending
+# them through the mondayscafe.gr mailbox:
+#   docker compose -f docker-compose.yml -f compose.loadtest.yml up -d backend worker
+# Back to normal (email on) with a plain "docker compose up -d", but only after
+# "manage.py delete_load_test_orders".
+
+x-email-off: &email-off
+  EMAIL_URL: consolemail://
+  # The mailbox login from .env must go too: the console backend accepts no login.
+  EMAIL_HOST_USER: ""
+  EMAIL_HOST_PASSWORD: ""
+
+services:
+  backend:
+    environment: *email-off
+  worker:
+    environment: *email-off
