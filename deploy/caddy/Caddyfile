@@ -48,9 +48,12 @@
 }
 
 # --- the addresses -------------------------------------------------------------------------
+# Each app can also answer on an extra address (*_ALIAS in deploy/.env, empty =
+# none): while the DNS switch spreads, the old server sends visitors to the
+# test addresses, which already point here.
 
 # The marketing site: a file per page, built ahead
-{$SITE_HOST} {
+{$SITE_HOST} {$SITE_ALIAS} {
 	import common
 	import api_and_media
 	handle {
@@ -68,20 +71,21 @@ www.{$SITE_HOST} {
 	redir https://{$SITE_HOST}{uri} permanent
 }
 
-{$ORDER_HOST} {
+{$ORDER_HOST} {$ORDER_ALIAS} {
 	import common
+	import /etc/caddy/order-redirects.caddy
 	import api_and_media
 	import react_app order
 }
 
-{$PORTAL_HOST} {
+{$PORTAL_HOST} {$PORTAL_ALIAS} {
 	import common
 	import api_and_media
 	import react_app portal
 }
 
 # Django's admin (and the API documentation)
-{$ADMIN_HOST} {
+{$ADMIN_HOST} {$ADMIN_ALIAS} {
 	import common
 	request_body {
 		max_size 110MB # gallery videos are up to 100 MB

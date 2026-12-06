@@ -22,8 +22,9 @@ x-django: &django
     DJANGO_SETTINGS_MODULE: config.settings.prod
     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     # "backend": the marketing site's build asks Django directly, by this name
-    DJANGO_ALLOWED_HOSTS: ${SITE_HOST},${ORDER_HOST},${PORTAL_HOST},${ADMIN_HOST},backend
-    DJANGO_CSRF_TRUSTED_ORIGINS: https://${ORDER_HOST},https://${PORTAL_HOST},https://${ADMIN_HOST}
+    # The *_ALIAS addresses (optional) answer too; empty ones repeat the main address.
+    DJANGO_ALLOWED_HOSTS: ${SITE_HOST},${ORDER_HOST},${PORTAL_HOST},${ADMIN_HOST},${SITE_ALIAS:-${SITE_HOST}},${ORDER_ALIAS:-${ORDER_HOST}},${PORTAL_ALIAS:-${PORTAL_HOST}},${ADMIN_ALIAS:-${ADMIN_HOST}},backend
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://${ORDER_HOST},https://${PORTAL_HOST},https://${ADMIN_HOST},https://${ORDER_ALIAS:-${ORDER_HOST}},https://${PORTAL_ALIAS:-${PORTAL_HOST}},https://${ADMIN_ALIAS:-${ADMIN_HOST}}
     DJANGO_MEDIA_URL: https://${SITE_HOST}/media/
     FRONTEND_URL: https://${ORDER_HOST}
     NUM_PROXIES: 1 # Caddy
@@ -91,6 +92,10 @@ services:
       ORDER_HOST: ${ORDER_HOST}
       PORTAL_HOST: ${PORTAL_HOST}
       ADMIN_HOST: ${ADMIN_HOST}
+      SITE_ALIAS: ${SITE_ALIAS:-}
+      ORDER_ALIAS: ${ORDER_ALIAS:-}
+      PORTAL_ALIAS: ${PORTAL_ALIAS:-}
+      ADMIN_ALIAS: ${ADMIN_ALIAS:-}
       ACME_EMAIL: ${ACME_EMAIL}
     volumes:
       - ./caddy:/etc/caddy:ro

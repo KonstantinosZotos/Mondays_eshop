@@ -1,0 +1,21 @@
+# Old order.mondayscafe.gr (WooCommerce) addresses: bookmarks, old links and
+# search results land on the right page of the new ordering app instead of
+# "not found". (The new app's own /order/<tracking ID> pages are not matched:
+# only the bare /order/ page of the old site is.)
+
+@old_shop path /order /order/ /shop /shop/* /product/* /product-category/* /shopping-cart /shopping-cart/ /cart /cart/* /checkout /checkout/* /compare /compare/
+redir @old_shop / permanent
+
+@old_account path /my-account /my-account/* /order-tracking /order-tracking/
+redir @old_account /account permanent
+
+@old_terms path /οροι-χρησησ /οροι-χρησησ/ /οροι-χρησης /οροι-χρησης/
+redir @old_terms https://{$SITE_HOST}/legal/terms permanent
+@old_privacy path /δηλωση-προστασιας /δηλωση-προστασιας/
+redir @old_privacy https://{$SITE_HOST}/legal/privacy permanent
+@old_cookies path /πολιτικη-cookies /πολιτικη-cookies/
+redir @old_cookies https://{$SITE_HOST}/legal/cookies permanent
+
+# WordPress's own files and feeds
+@old_wordpress path /wp-* /xmlrpc.php /feed /feed/*
+redir @old_wordpress / permanent
