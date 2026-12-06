@@ -233,6 +233,7 @@ class OrderDiscount(models.Model):
     """One discount on an order (coupon, points, stamp reward). Used from step 9."""
 
     class Source(models.TextChoices):
+        AUTOMATIC = "automatic", _("Automatic discount")
         COUPON = "coupon", _("Coupon")
         POINTS = "points", _("Points")
         STAMP_REWARD = "stamp_reward", _("Stamp card reward")

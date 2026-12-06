@@ -42,13 +42,22 @@ class RedemptionInline(admin.TabularInline):
 @admin.register(Coupon)
 class CouponAdmin(TranslationAdmin):
     form = CouponForm
-    list_display = ["code", "title", "discount_type", "value", "valid_until", "uses", "is_active"]
-    list_filter = ["is_active", "discount_type", "fulfilment"]
+    list_display = [
+        "code",
+        "title",
+        "is_automatic",
+        "discount_type",
+        "value",
+        "valid_until",
+        "uses",
+        "is_active",
+    ]
+    list_filter = ["is_active", "is_automatic", "discount_type", "fulfilment"]
     search_fields = ["code", "title", "internal_note"]
     filter_horizontal = ["stores", "products", "categories"]
     inlines = [RedemptionInline]
     fieldsets = [
-        (None, {"fields": ["code", "title", "internal_note", "is_active"]}),
+        (None, {"fields": ["is_automatic", "code", "title", "internal_note", "is_active"]}),
         (
             _("Discount"),
             {"fields": ["discount_type", "value", "max_discount"]},

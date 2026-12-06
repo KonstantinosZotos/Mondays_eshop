@@ -8,7 +8,7 @@ server's cart quote, never from the app.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal
 
@@ -20,7 +20,7 @@ from apps.accounts.models import User
 from apps.catalog.models import Product
 from apps.stores.models import Store
 
-from .discounts import ZERO, CartItem, CouponRules, discount_amount, free_unit
+from .discounts import ZERO, CartItem, CouponRules, discount_amount, free_unit, items_after
 from .models import Coupon, CouponRedemption, DiscountType
 
 # Statuses of orders that never happened: their coupon uses don't count, and
@@ -56,6 +56,7 @@ class PricedItem:
     product_id: int
     unit_price: Decimal
     quantity: int
+    fee: Decimal = ZERO  # environmental tax inside unit_price, per unit (never discounted)
 
 
 def coupon_apply(
@@ -73,12 +74,72 @@ def coupon_apply(
     """The coupon and its discount on this cart, or CouponError explaining why not."""
     now = now or timezone.now()
     coupon = (
-        Coupon.objects.filter(code__iexact=code.strip(), is_active=True)
+        # Automatic coupons apply by themselves; typing their code must not add them twice.
+        Coupon.objects.filter(code__iexact=code.strip(), is_active=True, is_automatic=False)
         .prefetch_related("stores", "products", "categories")
         .first()
     )
     if coupon is None:
         raise CouponError("not_found", _("This coupon doesn't exist."))
+    return _applied(coupon, store, fulfilment, items, subtotal, delivery_fee, user, email, now)
+
+
+def automatic_coupon_apply(
+    *,
+    store: Store,
+    fulfilment: str,
+    items: Sequence[PricedItem],
+    subtotal: Decimal,
+    delivery_fee: Decimal,
+    user: User | None,
+    email: str = "",
+    now: datetime | None = None,
+) -> AppliedCoupon | None:
+    """The biggest automatic coupon this cart qualifies for, or None."""
+    now = now or timezone.now()
+    best = None
+    for coupon in Coupon.objects.filter(is_active=True, is_automatic=True).prefetch_related(
+        "stores", "products", "categories"
+    ):
+        try:
+            applied = _applied(
+                coupon, store, fulfilment, items, subtotal, delivery_fee, user, email, now
+            )
+        except CouponError:
+            continue  # its conditions aren't met: it simply doesn't apply
+        if best is None or applied.amount > best.amount:
+            best = applied
+    return best
+
+
+def prices_after(applied: AppliedCoupon, items: Sequence[PricedItem]) -> list[PricedItem]:
+    """
+    The items with a percentage or amount coupon taken off their prices: what a
+    coupon code (after the automatic discount) and card rewards are worked out on.
+    Free delivery leaves the items as they are.
+    """
+    coupon = applied.coupon
+    if coupon.discount_type not in (DiscountType.PERCENTAGE, DiscountType.FIXED_AMOUNT):
+        return list(items)
+    after = items_after(_rules(coupon), _cart_items(coupon, items), applied.amount)
+    return [
+        replace(item, unit_price=reduced.unit_price)
+        for item, reduced in zip(items, after, strict=True)
+    ]
+
+
+def _applied(
+    coupon: Coupon,
+    store: Store,
+    fulfilment: str,
+    items: Sequence[PricedItem],
+    subtotal: Decimal,
+    delivery_fee: Decimal,
+    user: User | None,
+    email: str,
+    now: datetime,
+) -> AppliedCoupon:
+    """The coupon's discount on this cart, after checking every condition."""
     _check_dates(coupon, now)
     _check_store_and_fulfilment(coupon, store, fulfilment)
     _check_customer(coupon, user, email)
@@ -209,6 +270,7 @@ def _cart_items(coupon: Coupon, items: Sequence[PricedItem]) -> list[CartItem]:
             category_id=categories.get(item.product_id, 0),
             unit_price=item.unit_price,
             quantity=item.quantity,
+            fee=item.fee,
         )
         for item in items
     ]

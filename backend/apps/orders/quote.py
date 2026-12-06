@@ -5,7 +5,12 @@ the order will earn. It is shown on the checkout page as the customer types
 a coupon or turns on points, and order_place() uses the same function, so
 the price shown is the price charged.
 
-Discounts are applied in this order: coupon, stamp card rewards, points.
+Discounts are applied in this order: the automatic discount (an automatic
+coupon, e.g. a permanent 10%), the coupon code, stamp card rewards, points.
+Each is worked out on the prices left after the ones before, so together
+they never take more than an item costs.
+The environmental tax inside some prices is never discounted (see
+promotions.discounts).
 Items made free (free-product coupon, card reward) are taken out one unit at
 a time, so a unit can't be free twice and doesn't earn a stamp.
 
@@ -16,8 +21,9 @@ coupon is a €9 order. Free delivery lowers only the fee.
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import User
@@ -29,12 +35,20 @@ from apps.loyalty.models import PointsProgram
 from apps.loyalty.rules import EarnItem
 from apps.loyalty.services import account_for, item_rules, program_active
 from apps.loyalty.stamp_services import active_programs, balances, card_rules
-from apps.promotions.services import AppliedCoupon, CouponError, PricedItem, coupon_apply
+from apps.promotions.services import (
+    AppliedCoupon,
+    CouponError,
+    PricedItem,
+    automatic_coupon_apply,
+    coupon_apply,
+    prices_after,
+)
 from apps.stores.models import Store
 
 from .models import OrderDiscount
 
 ZERO = Decimal("0.00")
+CENT = Decimal("0.01")
 
 
 @dataclass(frozen=True)
@@ -90,6 +104,7 @@ class StampCardInfo:
 class CheckoutQuote:
     cart: CartQuote
     discounts: list[Discount] = field(default_factory=list)
+    automatic: AppliedCoupon | None = None  # the automatic discount, if one applies
     coupon: AppliedCoupon | None = None
     coupon_error: CouponError | None = None
     points: PointsInfo | None = None
@@ -165,7 +180,23 @@ def checkout_quote(
     way when the customer turns on points, and blocks card rewards otherwise.
     """
     cart = quote_cart(store=store, fulfilment=fulfilment, lines=lines, at=at)
-    coupon, coupon_error = _apply_coupon(cart, coupon_code, store, fulfilment, user, email, at)
+    items = _priced_items(cart)
+    fee = cart.delivery_fee if fulfilment == Fulfilment.DELIVERY else ZERO
+    automatic = automatic_coupon_apply(
+        store=store,
+        fulfilment=fulfilment,
+        items=items,
+        subtotal=cart.subtotal,
+        delivery_fee=fee,
+        user=user,
+        email=email,
+        now=at,
+    )
+    after_automatic = prices_after(automatic, items) if automatic else items
+    fee_left = ZERO if automatic and automatic.on_delivery else fee
+    coupon, coupon_error = _apply_coupon(
+        cart, after_automatic, fee_left, coupon_code, store, fulfilment, user, email, at
+    )
     program = program_active()
     account = account_for(user) if user and program else None
     balance = account.points_balance if account else 0
@@ -173,21 +204,30 @@ def checkout_quote(
     # Turning on points is an explicit choice: a coupon that doesn't combine gives way.
     if program and use_points and coupon and not coupon.coupon.combinable_with_loyalty:
         if points_rules.redeemable(
-            program, balance, _items_after(cart, _coupon_discounts(coupon))
+            program, balance, _items_after(cart, _coupon_discounts(automatic, coupon))
         ).points:
             coupon_error = CouponError(
                 "not_combinable",
                 _("This coupon can't be combined with points. Turn off points to use it."),
             )
             coupon = None
+    # ...and so does an automatic discount that doesn't combine with loyalty.
+    if program and use_points and automatic and not automatic.coupon.combinable_with_loyalty:
+        if points_rules.redeemable(program, balance, cart.subtotal).points:
+            automatic = None
+            after_automatic = items
 
-    discounts = _coupon_discounts(coupon)
-    units = _units(cart)
+    discounts = _coupon_discounts(automatic, coupon)
+    after_coupon = prices_after(coupon, after_automatic) if coupon else after_automatic
+    units = _units(cart, after_coupon)
     paid = units
     if coupon and coupon.free_product_id:
         paid = _without_cheapest(paid, coupon.free_product_id)
 
-    blocked = coupon is not None and not coupon.coupon.combinable_with_loyalty
+    blocked = any(
+        applied is not None and not applied.coupon.combinable_with_loyalty
+        for applied in (automatic, coupon)
+    )
     stamp_cards, card_discounts = _stamp_cards(user, paid, blocked, save_stamp_cards, at)
     discounts += card_discounts
 
@@ -195,6 +235,7 @@ def checkout_quote(
         return CheckoutQuote(
             cart=cart,
             discounts=discounts,
+            automatic=automatic,
             coupon=coupon,
             coupon_error=coupon_error,
             stamp_cards=stamp_cards,
@@ -231,6 +272,7 @@ def checkout_quote(
     return CheckoutQuote(
         cart=cart,
         discounts=discounts,
+        automatic=automatic,
         coupon=coupon,
         coupon_error=coupon_error,
         points=info,
@@ -259,7 +301,8 @@ def _stamp_cards(
             if unit is None:
                 reward = Reward.NO_ITEM
             else:
-                amount, product = stamp_rules.reward_amount(rules, unit), unit.name
+                amount = stamp_rules.reward_amount(rules, unit).quantize(CENT, ROUND_HALF_UP)
+                product = unit.name
                 if blocked:
                     reward = Reward.BLOCKED
                 elif program.pk in save:
@@ -297,8 +340,31 @@ def _stamp_cards(
     return infos, discounts
 
 
-def _units(cart: CartQuote) -> list[stamp_rules.Unit]:
-    """The cart's priced lines as single units, with each product's category (one query)."""
+def _priced_items(cart: CartQuote) -> list[PricedItem]:
+    """The cart's priced lines, with the environmental tax inside each price (one query)."""
+    priced = [line for line in cart.lines if line.priced]
+    taxed = set(
+        Product.objects.filter(
+            pk__in=[line.product_id for line in priced], includes_environmental_tax=True
+        ).values_list("pk", flat=True)
+    )
+    return [
+        PricedItem(
+            line.product_id,
+            line.priced.unit_price,
+            line.priced.quantity,
+            fee=settings.ENVIRONMENTAL_TAX if line.product_id in taxed else ZERO,
+        )
+        for line in priced
+    ]
+
+
+def _units(cart: CartQuote, items: Sequence[PricedItem]) -> list[stamp_rules.Unit]:
+    """
+    The cart's priced lines as single units, at the prices left after the
+    automatic discount and the coupon (items, in the same order), with each
+    product's category (one query).
+    """
     priced = [line for line in cart.lines if line.priced]
     categories = dict(
         Product.objects.filter(pk__in=[line.product_id for line in priced]).values_list(
@@ -310,11 +376,11 @@ def _units(cart: CartQuote) -> list[stamp_rules.Unit]:
             (
                 line.product_id,
                 categories.get(line.product_id, 0),
-                line.priced.unit_price,
+                item.unit_price,
                 line.priced.quantity,
                 line.priced.name,
             )
-            for line in priced
+            for line, item in zip(priced, items, strict=True)
         ]
     )
 
@@ -329,7 +395,8 @@ def _without_cheapest(
     return stamp_rules.without(units, free) if free else units
 
 
-def _apply_coupon(cart, code, store, fulfilment, user, email, at):
+def _apply_coupon(cart, items, delivery_fee, code, store, fulfilment, user, email, at):
+    """The coupon code, worked out on the prices left after the automatic discount."""
     if not code.strip():
         return None, None
     try:
@@ -337,13 +404,9 @@ def _apply_coupon(cart, code, store, fulfilment, user, email, at):
             code=code,
             store=store,
             fulfilment=fulfilment,
-            items=[
-                PricedItem(line.product_id, line.priced.unit_price, line.priced.quantity)
-                for line in cart.lines
-                if line.priced
-            ],
-            subtotal=cart.subtotal,
-            delivery_fee=cart.delivery_fee if fulfilment == Fulfilment.DELIVERY else ZERO,
+            items=items,
+            subtotal=cart.subtotal,  # its minimum is checked before discounts
+            delivery_fee=delivery_fee,
             user=user,
             email=email,
             now=at,
@@ -353,19 +416,32 @@ def _apply_coupon(cart, code, store, fulfilment, user, email, at):
     return applied, None
 
 
-def _coupon_discounts(coupon: AppliedCoupon | None) -> list[Discount]:
-    if coupon is None:
-        return []
-    return [
-        Discount(
-            source=OrderDiscount.Source.COUPON,
-            code=coupon.code,
-            description=f"{coupon.code} · {coupon.coupon.title}",
-            amount=coupon.amount,
-            on_delivery=coupon.on_delivery,
-            product_id=coupon.free_product_id,
+def _coupon_discounts(
+    automatic: AppliedCoupon | None, coupon: AppliedCoupon | None
+) -> list[Discount]:
+    discounts = []
+    if automatic is not None:
+        discounts.append(
+            Discount(
+                source=OrderDiscount.Source.AUTOMATIC,
+                code="",
+                description=automatic.coupon.title,
+                amount=automatic.amount,
+                on_delivery=automatic.on_delivery,
+            )
         )
-    ]
+    if coupon is not None:
+        discounts.append(
+            Discount(
+                source=OrderDiscount.Source.COUPON,
+                code=coupon.code,
+                description=f"{coupon.code} · {coupon.coupon.title}",
+                amount=coupon.amount,
+                on_delivery=coupon.on_delivery,
+                product_id=coupon.free_product_id,
+            )
+        )
+    return discounts
 
 
 def _items_after(cart: CartQuote, discounts: list[Discount]) -> Decimal:

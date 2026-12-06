@@ -142,6 +142,13 @@ that applies it, e.g. http://localhost:5173/?coupon=SUMMER10. Each coupon's
 uses are listed on its admin page; uses of failed orders are marked void and
 don't count.
 
+**Automatic coupons** (tick **automatic (no code)**) need no code: they apply
+by themselves to every order that meets their conditions, e.g. a permanent
+10% e-shop discount. They show in the cart and at checkout; a customer's code
+applies on top, on what's left. The environmental tax inside some prices
+(`ENVIRONMENTAL_TAX`, e.g. the Freddo's €0.10) is never discounted: 10% off a
+€2.30 Freddo is €0.22. See [ADR 0021](docs/adr/0021-automatic-discounts.md).
+
 ## Loyalty points
 
 The points program is set up in admin (**Loyalty → Points programs**) and is

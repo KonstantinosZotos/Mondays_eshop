@@ -24,7 +24,7 @@ from apps.catalog.pricing import PricedModifier
 from apps.loyalty.models import StampCardProgram
 from apps.loyalty.services import PointsError, points_redeem
 from apps.loyalty.stamp_services import StampsError, stamps_redeem
-from apps.promotions.services import CouponError, coupon_redeem
+from apps.promotions.services import AppliedCoupon, CouponError, coupon_redeem
 from apps.stores.models import Store
 from apps.stores.selectors import store_delivers_to
 
@@ -120,8 +120,9 @@ def order_place(*, checkout: Checkout, now: datetime | None = None) -> tuple[Ord
     try:
         with transaction.atomic():
             order = _create_order(checkout, quote, now)
-            if quote.coupon:
-                _redeem_coupon(checkout, quote, order)
+            for applied in (quote.automatic, quote.coupon):
+                if applied:
+                    _redeem_coupon(checkout, applied, order)
             if quote.points_used:
                 _redeem_points(checkout, quote, order)
             _redeem_stamp_cards(checkout, quote, order)
@@ -168,12 +169,13 @@ def _quote_or_error(checkout: Checkout, now: datetime) -> CheckoutQuote:
     return quote
 
 
-def _redeem_coupon(checkout: Checkout, quote: CheckoutQuote, order: Order) -> None:
-    """Save the coupon's use; if the last use went meanwhile, nothing is saved."""
+def _redeem_coupon(checkout: Checkout, applied: AppliedCoupon, order: Order) -> None:
+    """
+    Save a coupon's use (the code's, or the automatic discount's, so its limits
+    count too); if the last use went meanwhile, nothing is saved.
+    """
     try:
-        coupon_redeem(
-            applied=quote.coupon, order=order, user=checkout.user, email=order.customer_email
-        )
+        coupon_redeem(applied=applied, order=order, user=checkout.user, email=order.customer_email)
     except CouponError as error:
         raise CheckoutError("coupon_invalid", error.message) from error
 

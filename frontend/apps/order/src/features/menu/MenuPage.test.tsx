@@ -6,7 +6,7 @@ import i18n from 'i18next'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { freddo, menu, quoteFor, store } from '../../test/fixtures'
+import { freddo, menu, checkoutQuoteFor, store } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 import { server } from '../../test/server'
 import { useCart } from '../cart/cartStore'
@@ -25,9 +25,9 @@ function fakeApi({
         : HttpResponse.json({ detail: 'Not found.' }, { status: 404 })
     }),
     http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menuData)),
-    http.post('*/api/v1/stores/:slug/cart/quote/', () => {
+    http.post('*/api/v1/orders/quote/', () => {
       quotes.count += 1
-      return HttpResponse.json(quoteFor([]))
+      return HttpResponse.json(checkoutQuoteFor([]))
     }),
   )
   return { languages, quotes }

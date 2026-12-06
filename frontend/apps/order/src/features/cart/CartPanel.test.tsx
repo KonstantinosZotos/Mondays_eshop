@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { quoteFor } from '../../test/fixtures'
+import { checkoutQuoteFor } from '../../test/fixtures'
 import { server } from '../../test/server'
 import { useOrderSetup } from '../stores/orderSetup'
 import { CartPanel } from './CartPanel'
@@ -35,7 +35,7 @@ function renderCart() {
 function fakeQuote(respond: (body: { lines: unknown[] }) => object) {
   const requests: Array<{ fulfilment: string; lines: unknown[] }> = []
   server.use(
-    http.post('*/api/v1/stores/syntagma/cart/quote/', async ({ request }) => {
+    http.post('*/api/v1/orders/quote/', async ({ request }) => {
       const body = (await request.json()) as { fulfilment: string; lines: unknown[] }
       requests.push(body)
       return HttpResponse.json(respond(body))
@@ -54,7 +54,7 @@ describe('CartPanel', () => {
   it('shows the server totals and how far the cart is from the delivery minimum', async () => {
     useCart.getState().addLine('syntagma', 'EUR', freddoLine)
     const requests = fakeQuote(() =>
-      quoteFor([{ total: '3.00' }], {
+      checkoutQuoteFor([{ total: '3.00' }], {
         delivery_fee: '1.50',
         total: '4.50',
         min_order_for_delivery: '8.00',
@@ -70,17 +70,39 @@ describe('CartPanel', () => {
       screen.getByText('Add €5.00 more for delivery (minimum order €8.00).'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled()
-    expect(requests[0]).toEqual({
+    expect(requests[0]).toMatchObject({
+      store: 'syntagma',
       fulfilment: 'delivery',
+      coupon_code: '', // a coupon code is only applied at checkout
       lines: [{ product_id: 1, quantity: 1, choices: [{ modifier_id: 102, children: [] }] }],
     })
+  })
+
+  it('shows the automatic discount in the totals', async () => {
+    useCart.getState().addLine('syntagma', 'EUR', freddoLine)
+    fakeQuote(() =>
+      checkoutQuoteFor([{ total: '3.00' }], {
+        discounts: [
+          { source: 'automatic', code: '', description: 'E-shop discount', amount: '0.30' },
+        ],
+        discount_total: '0.30',
+        total: '2.70',
+      }),
+    )
+    renderCart()
+
+    expect(await screen.findByText('E-shop discount')).toBeInTheDocument()
+    expect(screen.getByText('−€0.30')).toBeInTheDocument()
+    expect(screen.getByText('€2.70')).toBeInTheDocument()
   })
 
   it('flags a line that can no longer be ordered, and removes it', async () => {
     const user = userEvent.setup()
     useCart.getState().addLine('syntagma', 'EUR', freddoLine)
     fakeQuote((body) =>
-      body.lines.length ? quoteFor([{ error: 'Freddo Espresso is out of stock.' }]) : quoteFor([]),
+      body.lines.length
+        ? checkoutQuoteFor([{ error: 'Freddo Espresso is out of stock.' }])
+        : checkoutQuoteFor([]),
     )
     renderCart()
 
@@ -93,7 +115,7 @@ describe('CartPanel', () => {
   it('asks for a new quote when the quantity changes', async () => {
     const user = userEvent.setup()
     useCart.getState().addLine('syntagma', 'EUR', freddoLine)
-    const requests = fakeQuote(() => quoteFor([{ total: '3.00' }]))
+    const requests = fakeQuote(() => checkoutQuoteFor([{ total: '3.00' }]))
     renderCart()
 
     await screen.findByRole('button', { name: 'Checkout' })

@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PickedAddress } from '../../lib/places'
-import { menu, otherStore, quoteFor, store } from '../../test/fixtures'
+import { menu, otherStore, checkoutQuoteFor, store } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 import { server } from '../../test/server'
 import { useCart } from '../cart/cartStore'
@@ -48,7 +48,7 @@ function fakeApi({
     http.get('*/api/v1/stores/', () => HttpResponse.json(stores)),
     http.get('*/api/v1/stores/:slug/', () => HttpResponse.json(store)),
     http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menu)),
-    http.post('*/api/v1/stores/:slug/cart/quote/', () => HttpResponse.json(quoteFor([]))),
+    http.post('*/api/v1/orders/quote/', () => HttpResponse.json(checkoutQuoteFor([]))),
   )
 }
 

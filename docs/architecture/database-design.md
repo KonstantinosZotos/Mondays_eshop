@@ -528,7 +528,8 @@ erDiagram
 
     COUPON {
         bigint id PK
-        string code UK "saved in capitals, typed in any case: SUMMER10"
+        string code UK "saved in capitals, typed in any case: SUMMER10 (made up for automatic ones)"
+        bool is_automatic "applies by itself, without a code"
         string title "translated, shown to customers"
         string internal_note "admin only"
         string discount_type "percentage, fixed_amount, free_product, free_delivery"

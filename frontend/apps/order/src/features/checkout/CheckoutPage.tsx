@@ -13,7 +13,7 @@ import { FormErrors, PrimaryButton, TextField } from '../../components/forms'
 import { ErrorState, LoadingState } from '../../components/states'
 import { api } from '../../lib/api'
 import type { FieldError } from '../../lib/auth'
-import { errorFor, fieldErrors } from '@mondays/web'
+import { errorFor, fieldErrors, randomId } from '@mondays/web'
 import { formatPrice, toCents } from '@mondays/web'
 import {
   matchSavedAddress,
@@ -111,7 +111,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
   const couponApplied = quote.data?.discounts.some((d) => d.source === 'coupon') ?? false
 
   // Created once per visit: sending the same key twice returns the same order.
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const [idempotencyKey] = useState(randomId)
   const [contact, setContact] = useState({
     name: profile ? `${profile.first_name} ${profile.last_name}`.trim() : '',
     email: '',

@@ -3105,11 +3105,13 @@ components:
         * `blocked` - blocked
     SourceEnum:
       enum:
+      - automatic
       - coupon
       - points
       - stamp_reward
       type: string
       description: |-
+        * `automatic` - Automatic discount
         * `coupon` - Coupon
         * `points` - Points
         * `stamp_reward` - Stamp card reward

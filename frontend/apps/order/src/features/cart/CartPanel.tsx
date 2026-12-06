@@ -2,6 +2,10 @@
  * The cart: lines with quantities, the server's totals, the delivery fee and
  * how far the cart is from the delivery minimum. Shown beside the menu on
  * large screens and as a bottom sheet on phones.
+ *
+ * Priced by the same calculation as checkout (POST /orders/quote/, without a
+ * coupon code), so the automatic discount and a full stamp card's reward show
+ * here too, and the cart and checkout always agree.
  */
 import type { components } from '@mondays/api'
 import { useTranslation } from 'react-i18next'
@@ -10,8 +14,8 @@ import { useNavigate } from 'react-router'
 import { formatPrice, toCents } from '@mondays/web'
 import { type Fulfilment, useOrderSetup } from '../stores/orderSetup'
 import { type CartLine, cartSubtotal, MAX_QUANTITY, useCart } from './cartStore'
-import { useCouponCode } from '../checkout/coupon'
-import { useCartQuote } from './quote'
+import { useCheckoutQuote, useCouponCode } from '../checkout/coupon'
+import { discountLabel } from '../loyalty/discountLabel'
 
 type QuotedLine = components['schemas']['QuotedLine']
 
@@ -23,7 +27,7 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
   const fulfilment: Fulfilment =
     setup.storeSlug === storeSlug && setup.fulfilment ? setup.fulfilment : 'pickup'
   const lines = cart.storeSlug === storeSlug ? cart.lines : []
-  const quote = useCartQuote(storeSlug, fulfilment, lines)
+  const quote = useCheckoutQuote(storeSlug, fulfilment, lines, '')
   const couponCode = useCouponCode((state) => state.code)
   const money = (cents: number) => formatPrice(cents, cart.currency, i18n.language)
 
@@ -106,6 +110,14 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
         {fulfilment === 'delivery' && data && (
           <Row label={t('cart.deliveryFee')} value={money(toCents(data.delivery_fee))} />
         )}
+        {data?.discounts.map((discount) => (
+          <Row
+            key={`${discount.source}-${discount.description}`}
+            label={discountLabel(t, discount)}
+            value={`−${money(toCents(discount.amount))}`}
+            highlight
+          />
+        ))}
         {data && <Row label={t('cart.total')} value={money(toCents(data.total))} strong />}
 
         {fulfilment === 'delivery' && amountToMinimum > 0 && data && (
@@ -120,7 +132,8 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
               <div
                 className="h-full rounded-full bg-brand-500"
                 style={{
-                  width: `${Math.min(100, (toCents(data.subtotal) / toCents(data.min_order_for_delivery)) * 100)}%`,
+                  // how much of the minimum the cart reaches, after its discounts
+                  width: `${Math.min(100, (1 - amountToMinimum / toCents(data.min_order_for_delivery)) * 100)}%`,
                 }}
               />
             </div>
@@ -154,9 +167,21 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
   )
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Row({
+  label,
+  value,
+  strong,
+  highlight,
+}: {
+  label: string
+  value: string
+  strong?: boolean
+  highlight?: boolean
+}) {
   return (
-    <div className={`flex justify-between ${strong ? 'text-base font-bold' : ''}`}>
+    <div
+      className={`flex justify-between ${strong ? 'text-base font-bold' : ''} ${highlight ? 'text-brand-700' : ''}`}
+    >
       <span>{label}</span>
       <span>{value}</span>
     </div>

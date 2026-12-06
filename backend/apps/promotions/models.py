@@ -6,6 +6,7 @@ fails (rejected, no answer, cancelled), the use becomes void and no longer
 counts towards the coupon's limits: the customer can use the coupon again.
 """
 
+import secrets
 from decimal import Decimal
 
 from django.conf import settings
@@ -42,8 +43,21 @@ class Coupon(TimeStampedModel):
         _("code"),
         max_length=30,
         unique=True,
+        blank=True,  # automatic coupons get one made up (see save)
         validators=[code_validator],
-        help_text=_("What customers type. Saved in capitals; typing is case-insensitive."),
+        help_text=_(
+            "What customers type. Saved in capitals; typing is case-insensitive. "
+            "Automatic coupons need none."
+        ),
+    )
+    is_automatic = models.BooleanField(
+        _("automatic (no code)"),
+        default=False,
+        help_text=_(
+            "Applied by itself to every order that meets its conditions, without a code "
+            "(e.g. a permanent e-shop discount). A customer's coupon code applies on top. "
+            "If several automatic coupons fit, the customer gets the biggest."
+        ),
     )
     title = models.CharField(
         _("title"),
@@ -128,6 +142,9 @@ class Coupon(TimeStampedModel):
 
     def save(self, *args, **kwargs) -> None:
         self.code = self.code.strip().upper()
+        if not self.code and self.is_automatic:
+            # Only to keep codes unique: automatic coupons are never looked up by code.
+            self.code = f"AUTO-{secrets.token_hex(4).upper()}"
         super().save(*args, **kwargs)
 
     def clean(self) -> None:
@@ -140,6 +157,12 @@ class Coupon(TimeStampedModel):
             errors["fulfilment"] = _("Free delivery can't be for pickup only.")
         if self.valid_from and self.valid_until and self.valid_until <= self.valid_from:
             errors["valid_until"] = _("Must be after “valid from”.")
+        if not self.is_automatic and not self.code.strip():
+            errors["code"] = _("Enter the code customers type, or make the coupon automatic.")
+        if self.is_automatic and self.discount_type == DiscountType.FREE_PRODUCT:
+            errors["discount_type"] = _(
+                "An automatic coupon can take off a percentage or an amount, or make delivery free."
+            )
         if errors:
             raise ValidationError(errors)
 

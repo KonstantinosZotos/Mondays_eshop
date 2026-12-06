@@ -5,7 +5,7 @@ import i18n from 'i18next'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { menu, placedOrder, quoteFor, store } from '../../test/fixtures'
+import { menu, placedOrder, checkoutQuoteFor, store } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 import { server } from '../../test/server'
 import { useCart } from '../cart/cartStore'
@@ -42,7 +42,7 @@ function fakeApi({ recent = [] as OrderSummary[], loggedIn = false } = {}) {
     ),
     http.get('*/api/v1/stores/:slug/', () => HttpResponse.json(store)),
     http.get('*/api/v1/stores/:slug/menu/', () => HttpResponse.json(menu)),
-    http.post('*/api/v1/stores/:slug/cart/quote/', () => HttpResponse.json(quoteFor([]))),
+    http.post('*/api/v1/orders/quote/', () => HttpResponse.json(checkoutQuoteFor([]))),
     http.get('*/api/v1/orders/recent/', ({ request }) => {
       recentRequests.push(new URL(request.url).search)
       return HttpResponse.json(recent)

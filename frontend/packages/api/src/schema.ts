@@ -1575,12 +1575,13 @@ export interface components {
          */
         RewardEnum: "none" | "applied" | "saved" | "no_item" | "blocked";
         /**
-         * @description * `coupon` - Coupon
+         * @description * `automatic` - Automatic discount
+         *     * `coupon` - Coupon
          *     * `points` - Points
          *     * `stamp_reward` - Stamp card reward
          * @enum {string}
          */
-        SourceEnum: "coupon" | "points" | "stamp_reward";
+        SourceEnum: "automatic" | "coupon" | "points" | "stamp_reward";
         StampCardInfo: {
             program_id: number;
             name: string;

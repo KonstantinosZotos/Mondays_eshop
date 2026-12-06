@@ -2,10 +2,14 @@
 How much a coupon takes off a cart: a pure function (no queries), so every
 rule is easy to test. services.coupon_apply checks first whether the
 customer may use the coupon at all.
+
+The environmental tax (Περιβαλλοντικός φόρος, settings.ENVIRONMENTAL_TAX) is
+in some products' prices but is never discounted: 10% off a €2.30 Freddo is
+10% of €2.20. Items made free (free product, card rewards) stay fully free.
 """
 
 from collections.abc import Collection, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from .models import DiscountType
@@ -22,10 +26,16 @@ class CartItem:
     category_id: int
     unit_price: Decimal  # with options
     quantity: int
+    fee: Decimal = ZERO  # environmental tax inside unit_price, per unit: never discounted
 
     @property
     def total(self) -> Decimal:
         return self.unit_price * self.quantity
+
+    @property
+    def discountable(self) -> Decimal:
+        """What a percentage or amount discount may take from this line."""
+        return max(self.unit_price - self.fee, ZERO) * self.quantity
 
 
 @dataclass(frozen=True)
@@ -50,14 +60,34 @@ def discount_amount(
             unit = free_unit(rules, items)
             return _capped(rules, unit.unit_price) if unit else ZERO
         case DiscountType.PERCENTAGE:
-            total = sum((item.total for item in items if _matches(rules, item)), ZERO)
+            total = sum((item.discountable for item in items if _matches(rules, item)), ZERO)
             return _capped(
                 rules, (total * rules.value / 100).quantize(CENT, rounding=ROUND_HALF_UP)
             )
         case DiscountType.FIXED_AMOUNT:
-            total = sum((item.total for item in items if _matches(rules, item)), ZERO)
-            return min(rules.value, total)
+            total = sum((item.discountable for item in items if _matches(rules, item)), ZERO)
+            return min(rules.value, total).quantize(CENT, rounding=ROUND_HALF_UP)
     raise ValueError(f"Unknown discount type: {rules.discount_type}")
+
+
+def items_after(rules: CouponRules, items: Sequence[CartItem], amount: Decimal) -> list[CartItem]:
+    """
+    The items with a percentage or amount discount taken off their prices,
+    shared out by what each line could be discounted: what a coupon code or a
+    card reward that comes next is worked out on. (Unrounded: only sums of
+    these are shown, rounded then.)
+    """
+    base = sum((item.discountable for item in items if _matches(rules, item)), ZERO)
+    if not base or amount <= ZERO:
+        return list(items)
+    return [
+        replace(
+            item, unit_price=item.unit_price - amount * item.discountable / base / item.quantity
+        )
+        if _matches(rules, item)
+        else item
+        for item in items
+    ]
 
 
 def free_unit(rules: CouponRules, items: Sequence[CartItem]) -> CartItem | None:
