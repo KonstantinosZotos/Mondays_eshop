@@ -61,9 +61,16 @@
 		header /assets/* Cache-Control "public, max-age=31536000, immutable"
 		route {
 			import /etc/caddy/redirects.caddy
-			try_files {path} {path}/index.html /__spa-fallback.html
+			try_files {path} {path}/index.html
 			file_server
 		}
+	}
+	# An address that isn't a page: the site's "not found" page, with the 404
+	# status, so search engines drop it instead of keeping it as a page.
+	handle_errors 404 {
+		root * /srv/www/site
+		rewrite * /__spa-fallback.html
+		file_server
 	}
 }
 

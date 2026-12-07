@@ -26,6 +26,8 @@ export const OLD_SITE: Rule[] = [
   { from: '/οροι-χρησης', to: '/legal/terms' },
   { from: '/πολιτικη-cookies', to: '/legal/cookies' },
   { from: '/shop', to: 'order:/', prefix: true },
+  { from: '/product', to: 'order:/', prefix: true }, // WooCommerce product pages
+  { from: '/product-category', to: 'order:/', prefix: true },
   { from: '/order', to: 'order:/' },
   { from: '/shopping-cart', to: 'order:/' },
   { from: '/checkout', to: 'order:/', prefix: true },

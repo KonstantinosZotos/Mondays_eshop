@@ -20,6 +20,8 @@ describe('addresses of the old site', () => {
     ['/πολιτικη-cookies', '/legal/cookies'],
     ['/my-account/orders/', `${ORDER}/account`],
     ['/shop/', `${ORDER}/`],
+    ['/product/freddo-espresso/', `${ORDER}/`], // old shop product pages
+    ['/product-category/kafes/', `${ORDER}/`],
     ['/2017/09/27/fake-news-fashion/', 'gone'],
     ['/tag/beauty/', 'gone'],
     ['/about', null], // a new page: not an old address
@@ -34,8 +36,8 @@ describe('addresses of the old site', () => {
     expect(rules).toContain(
       '@old_0 path /σχετικά-με-εμάς /σχετικά-με-εμάς/\nredir @old_0 /about permanent',
     )
-    expect(rules).toContain('redir @old_12 https://{$ORDER_HOST}/account permanent')
-    expect(rules).toContain('@old_15 path /category /category/*\nrespond @old_15 410')
+    expect(rules).toContain('redir @old_14 https://{$ORDER_HOST}/account permanent')
+    expect(rules).toContain('@old_17 path /category /category/*\nrespond @old_17 410')
 
     // tests run from the site's folder (apps/site)
     const committed = readFileSync(

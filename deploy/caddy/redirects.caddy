@@ -18,27 +18,31 @@ redir @old_4 /legal/terms permanent
 redir @old_5 /legal/cookies permanent
 @old_6 path /shop /shop/*
 redir @old_6 https://{$ORDER_HOST}/ permanent
-@old_7 path /order /order/
+@old_7 path /product /product/*
 redir @old_7 https://{$ORDER_HOST}/ permanent
-@old_8 path /shopping-cart /shopping-cart/
+@old_8 path /product-category /product-category/*
 redir @old_8 https://{$ORDER_HOST}/ permanent
-@old_9 path /checkout /checkout/*
+@old_9 path /order /order/
 redir @old_9 https://{$ORDER_HOST}/ permanent
-@old_10 path /compare /compare/
+@old_10 path /shopping-cart /shopping-cart/
 redir @old_10 https://{$ORDER_HOST}/ permanent
-@old_11 path /order-tracking /order-tracking/
-redir @old_11 https://{$ORDER_HOST}/account permanent
-@old_12 path /my-account /my-account/*
-redir @old_12 https://{$ORDER_HOST}/account permanent
-@old_13 path /blog /blog/
-respond @old_13 410
-@old_14 path /feed /feed/*
-respond @old_14 410
-@old_15 path /category /category/*
+@old_11 path /checkout /checkout/*
+redir @old_11 https://{$ORDER_HOST}/ permanent
+@old_12 path /compare /compare/
+redir @old_12 https://{$ORDER_HOST}/ permanent
+@old_13 path /order-tracking /order-tracking/
+redir @old_13 https://{$ORDER_HOST}/account permanent
+@old_14 path /my-account /my-account/*
+redir @old_14 https://{$ORDER_HOST}/account permanent
+@old_15 path /blog /blog/
 respond @old_15 410
-@old_16 path /tag /tag/*
+@old_16 path /feed /feed/*
 respond @old_16 410
-@old_17 path /author /author/*
+@old_17 path /category /category/*
 respond @old_17 410
-@old_18 path /elementor-hf /elementor-hf/*
+@old_18 path /tag /tag/*
 respond @old_18 410
+@old_19 path /author /author/*
+respond @old_19 410
+@old_20 path /elementor-hf /elementor-hf/*
+respond @old_20 410
