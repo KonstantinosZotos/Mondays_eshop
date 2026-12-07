@@ -89,6 +89,7 @@ services:
     environment:
       DEPLOY_ENV: ${DEPLOY_ENV}
       SITE_HOST: ${SITE_HOST}
+      SITE_REDIRECT_FROM: ${SITE_REDIRECT_FROM:-www.${SITE_HOST}}
       ORDER_HOST: ${ORDER_HOST}
       PORTAL_HOST: ${PORTAL_HOST}
       ADMIN_HOST: ${ADMIN_HOST}

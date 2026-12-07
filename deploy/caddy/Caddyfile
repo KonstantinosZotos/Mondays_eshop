@@ -74,7 +74,11 @@
 	}
 }
 
-www.{$SITE_HOST} {
+# Another address for the site that redirects to it (SITE_REDIRECT_FROM). In
+# production the site is www.mondayscafe.gr and the bare mondayscafe.gr stays on
+# the mail server (Plesk), which redirects visitors itself; this block catches
+# whoever still reaches us under the bare name while DNS updates.
+{$SITE_REDIRECT_FROM} {
 	redir https://{$SITE_HOST}{uri} permanent
 }
 

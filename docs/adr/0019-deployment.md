@@ -56,6 +56,17 @@ site (`DJANGO_MEDIA_URL`), so API links are the same however Django was asked.
 `X-Robots-Tag: noindex`; no analytics IDs). Going live means new addresses
 in `.env`, `DEPLOY_ENV=production`, the analytics ID, and a rebuild.
 
+**The website lives at www.mondayscafe.gr; the bare mondayscafe.gr stays on
+the mail server.** (Changed on 2026-12-07, the day after launch.) The stores'
+phones and computers were set up with "mondayscafe.gr" as their mail server,
+so when that name moved to the new server their email stopped working. DNS
+gives one address per name, so the bare name went back to Plesk (email), which
+redirects website visitors to https://www.mondayscafe.gr (about 0.15 s, once:
+browsers remember the permanent redirect). The new server redirects the bare
+name too (`SITE_REDIRECT_FROM`) for whoever still reaches it while DNS updates.
+Moving the mailboxes to this server later would allow going back to the bare
+name.
+
 **DNS: change A records, not nameservers.** At launch, `mondayscafe.gr`,
 `www`, `order`, `portal` and `admin` get A records pointing at the server, at
 the current provider. Email and every other record stay untouched, and going

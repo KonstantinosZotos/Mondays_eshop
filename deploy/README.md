@@ -64,7 +64,8 @@ docker compose start backend worker
 
 1. The day before: in Plesk, lower the TTL of `mondayscafe.gr`, `www` and
    `order` to 300 seconds.
-2. In `.env`: the real addresses (`SITE_HOST=mondayscafe.gr`,
+2. In `.env`: the real addresses (`SITE_HOST=www.mondayscafe.gr` with
+   `SITE_REDIRECT_FROM=mondayscafe.gr`, see ADR 0019 on why the bare name stays on the mail server;
    `ORDER_HOST=order.mondayscafe.gr`, `PORTAL_HOST=portal.mondayscafe.gr`,
    `ADMIN_HOST=admin.mondayscafe.gr`), `DEPLOY_ENV=production`,
    `VITE_GA_ID=G-H9FEG6CR1T`.
