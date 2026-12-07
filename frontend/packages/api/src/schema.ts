@@ -288,7 +288,8 @@ export interface paths {
         put?: never;
         /**
          * @description Staff answer an order: accept (minutes), reject (reason), ready,
-         *     out_for_delivery, complete, estimate (minutes), cancel (reason).
+         *     out_for_delivery, complete, estimate (minutes), cancel (reason); and
+         *     pos_retry: send it to xqpos again after it failed.
          */
         post: operations["v1_portal_orders_actions_create"];
         delete?: never;
@@ -308,6 +309,23 @@ export interface paths {
         get: operations["v1_portal_stores_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/stores/{slug}/auto-accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accept new orders automatically with the default time, or stop: {"enabled": true}. */
+        post: operations["v1_portal_stores_auto_accept_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -645,6 +663,10 @@ export interface components {
             readonly longitude: number | null;
             /** Default address */
             readonly is_default: boolean;
+        };
+        AutoAcceptInputRequest: {
+            /** @description Accept new orders automatically (or stop). */
+            enabled: boolean;
         };
         AvailabilityInputRequest: {
             /** @description false = out of stock until the store closes today; true = back in stock. */
@@ -1367,9 +1389,10 @@ export interface components {
          *     * `complete` - complete
          *     * `cancel` - cancel
          *     * `estimate` - estimate
+         *     * `pos_retry` - pos_retry
          * @enum {string}
          */
-        PortalActionEnum: "accept" | "reject" | "ready" | "out_for_delivery" | "complete" | "cancel" | "estimate";
+        PortalActionEnum: "accept" | "reject" | "ready" | "out_for_delivery" | "complete" | "cancel" | "estimate" | "pos_retry";
         /** @description An order as staff need it: customer contact, address and what they can do next. */
         PortalOrder: {
             /**
@@ -1435,6 +1458,9 @@ export interface components {
             readonly discounts: components["schemas"]["OrderDiscount"][];
             /** @description What staff can do with it now. */
             readonly actions: components["schemas"]["PortalActionEnum"][];
+            readonly pos: components["schemas"]["Pos"] | null;
+            /** @description Accepted automatically (the store accepts orders by itself). */
+            readonly auto_accepted: boolean;
         };
         PortalStore: {
             /** @description Used in web addresses. */
@@ -1463,7 +1489,35 @@ export interface components {
              * @description Suggested estimate when staff accept a delivery order.
              */
             readonly default_delivery_minutes: number;
+            /**
+             * Accept orders automatically
+             * @description New orders are accepted at once with the default pickup or delivery time. Store staff can also switch this from the portal.
+             */
+            readonly auto_accept: boolean;
+            /**
+             * Send orders to xqpos
+             * @description Accepted orders go to the store's xqpos POS. The store's xqpos keys must be in the server's .env: XQPOS_<NAME>_X4ID and XQPOS_<NAME>_APIKEY, where <NAME> is the slug without “mondays-”, in capitals with _ (mondays-agia-paraskevi → AGIA_PARASKEVI).
+             */
+            readonly sends_to_xqpos: boolean;
         };
+        /** @description Sending the order to the store's xqpos POS (only for stores that send). */
+        Pos: {
+            status: components["schemas"]["PosStatusEnum"];
+            /** @description failed: what went wrong; manual: the products xqpos can't take yet. */
+            error: string;
+            /** @description The POS's number for the order. */
+            xqpos_number: string;
+            readonly can_retry: boolean;
+        };
+        /**
+         * @description * `queued` - Waiting to be sent
+         *     * `sending` - Sending
+         *     * `sent` - Sent
+         *     * `failed` - Not sent
+         *     * `manual` - Enter by hand
+         * @enum {string}
+         */
+        PosStatusEnum: "queued" | "sending" | "sent" | "failed" | "manual";
         /**
          * @description * `el` - Ελληνικά
          *     * `en` - English
@@ -2215,6 +2269,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalStore"][];
+                };
+            };
+        };
+    };
+    v1_portal_stores_auto_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoAcceptInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AutoAcceptInputRequest"];
+                "multipart/form-data": components["schemas"]["AutoAcceptInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalStore"];
                 };
             };
         };

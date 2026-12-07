@@ -40,5 +40,5 @@ export function renderPortal(path: string) {
       </PrintProvider>
     </QueryClientProvider>,
   )
-  return router
+  return { router, queryClient }
 }

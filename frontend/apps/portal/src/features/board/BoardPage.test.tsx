@@ -109,4 +109,38 @@ describe('orders board', () => {
     )
     expect(window.print).not.toHaveBeenCalled()
   })
+
+  it('shows whether the order reached the POS and lets staff send it again', async () => {
+    const user = userEvent.setup()
+    const failed: PortalOrder = {
+      ...acceptedOrder,
+      actions: [...acceptedOrder.actions, 'pos_retry'],
+      pos: { status: 'failed', error: 'HTTP 502', xqpos_number: '', can_retry: true },
+    }
+    const sent: PortalOrder = {
+      ...acceptedOrder,
+      public_id: '11111111-0000-4000-8000-000000000002',
+      number: '100246',
+      pos: { status: 'sent', error: '', xqpos_number: '17', can_retry: false },
+    }
+    const manual: PortalOrder = {
+      ...acceptedOrder,
+      public_id: '11111111-0000-4000-8000-000000000003',
+      number: '100247',
+      pos: { status: 'manual', error: 'Cappuccino', xqpos_number: '', can_retry: false },
+    }
+    const actions = fakeBoard([failed, sent, manual])
+    renderPortal('/stores/kallithea')
+
+    const failedCard = await screen.findByRole('article', { name: '#100245' })
+    expect(failedCard).toHaveTextContent('Δεν στάλθηκε στο POS')
+    expect(screen.getByRole('article', { name: '#100246' })).toHaveTextContent(
+      '✓ Στάλθηκε στο POS · #17 στο POS',
+    )
+    expect(screen.getByRole('article', { name: '#100247' })).toHaveTextContent(
+      'Δεν στέλνονται ακόμη αυτόματα: Cappuccino',
+    )
+    await user.click(within(failedCard).getByRole('button', { name: 'Αποστολή ξανά' }))
+    await waitFor(() => expect(actions.map((a) => a.action)).toEqual(['pos_retry']))
+  })
 })

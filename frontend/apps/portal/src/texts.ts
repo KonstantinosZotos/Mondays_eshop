@@ -39,6 +39,13 @@ export const T = {
   },
   confirmClose: 'Ναι, κλείσιμο',
   reopen: 'Άνοιγμα',
+  autoAcceptOff: 'Αυτόματη αποδοχή: όχι',
+  autoAcceptOn: (pickup: number, delivery: number) =>
+    `⚡ Αυτόματη αποδοχή (παραλαβή ${pickup}′ · παράδοση ${delivery}′)`,
+  autoAcceptQuestion:
+    'Να γίνονται δεκτές όλες οι νέες παραγγελίες αμέσως, με τον προεπιλεγμένο χρόνο;',
+  confirmAutoAccept: 'Ναι, αυτόματα',
+  stopAutoAccept: 'Διακοπή',
   enableSound: 'Ενεργοποίηση ήχου',
   soundOn: 'Ήχος ενεργός',
   testSound: 'Δοκιμή ήχου',
@@ -77,6 +84,18 @@ export const T = {
   complete: 'Ολοκληρώθηκε',
   changeTime: 'Αλλαγή χρόνου',
   print: 'Εκτύπωση',
+  acceptedAutomatically: 'Αυτόματη αποδοχή',
+  pos: {
+    queued: 'POS: αναμονή αποστολής…',
+    sending: 'POS: αποστολή…',
+    sent: '✓ Στάλθηκε στο POS',
+    failed: '⚠ Δεν στάλθηκε στο POS',
+    manual: '✍ Περάστε την στο POS με το χέρι',
+  },
+  posNumber: (nr: string) => `#${nr} στο POS`,
+  posManualReason: (names: string) => `Δεν στέλνονται ακόμη αυτόματα: ${names}`,
+  posRetry: 'Αποστολή ξανά',
+  posCancelToo: 'Ακυρώστε την και στο POS',
   status: {
     pending: 'Νέα',
     accepted: 'Σε προετοιμασία',

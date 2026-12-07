@@ -13,6 +13,7 @@ from apps.orders.signals import order_status_changed
 from apps.orders.tasks import complete_order_if_overdue, expire_order_if_pending
 from apps.orders.tests.factories import make_order
 from apps.orders.workflow import OrderStatusError
+from apps.stores.tests.factories import make_store
 
 pytestmark = pytest.mark.django_db
 
@@ -281,3 +282,58 @@ def test_admin_actions_require_post(admin_client):
     order = make_order()
     response = admin_client.get(reverse("admin:orders_order_action", args=[order.pk, "accept"]))
     assert response.status_code == 405
+
+
+# --- Automatic acceptance ---------------------------------------------------------------
+
+
+def test_placing_an_order_at_a_store_that_accepts_automatically_queues_the_acceptance(
+    api_client, django_capture_on_commit_callbacks
+):
+    from apps.catalog.tests.factories import make_freddo
+    from apps.orders.tests.test_place_order import checkout, line
+    from apps.stores.tests.factories import make_zone
+
+    store = make_store(auto_accept=True)
+    make_zone(store)
+    freddo = make_freddo(store)
+    default_task_backend.clear()
+
+    with django_capture_on_commit_callbacks(execute=True):
+        api_client.post(
+            reverse("orders:create"),
+            checkout(freddo, lines=[line(freddo, "Medium")]),
+            format="json",
+        )
+
+    names = [r.task.name for r in default_task_backend.results]
+    assert names.count("accept_order_automatically") == 1
+
+
+@pytest.mark.parametrize("fulfilment, minutes", [("delivery", 40), ("pickup", 12)])
+def test_automatic_acceptance_uses_the_default_time(fulfilment, minutes):
+    store = make_store(
+        slug=f"auto-{fulfilment}",
+        auto_accept=True,
+        default_delivery_minutes=40,
+        default_pickup_minutes=12,
+    )
+    order = make_order(store=store, fulfilment=fulfilment)
+
+    accepted = workflow.order_accept_automatically(order_id=order.id)
+
+    assert accepted.status == OrderStatus.ACCEPTED
+    assert accepted.estimated_at - accepted.accepted_at == timedelta(minutes=minutes)
+    event = accepted.events.last()
+    assert event.actor is None and event.note
+
+
+def test_automatic_acceptance_does_nothing_if_switched_off_or_already_answered():
+    store = make_store(slug="manual-store")
+    switched_off = make_order(store=store)
+    assert workflow.order_accept_automatically(order_id=switched_off.id) is None
+
+    store.auto_accept = True
+    store.save()
+    rejected = make_order(store=store, status=OrderStatus.REJECTED)
+    assert workflow.order_accept_automatically(order_id=rejected.id) is None

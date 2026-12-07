@@ -11,6 +11,8 @@ export const store: PortalStore = {
   offers_delivery: true,
   default_pickup_minutes: 15,
   default_delivery_minutes: 35,
+  auto_accept: false,
+  sends_to_xqpos: false,
 }
 
 export const pendingOrder: PortalOrder = {
@@ -67,6 +69,8 @@ export const pendingOrder: PortalOrder = {
   ],
   discounts: [],
   actions: ['accept', 'reject', 'cancel'],
+  pos: null,
+  auto_accepted: false,
 }
 
 export const acceptedOrder: PortalOrder = {

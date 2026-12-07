@@ -6,6 +6,8 @@ from apps.orders.models import Order, OrderStatus
 from apps.orders.serializers import OrderDiscountSerializer, OrderItemSerializer
 from apps.stores.models import Store
 from apps.stores.selectors import StoreState, store_status
+from apps.xqpos.models import PosOrder
+from apps.xqpos.services import can_retry
 
 # Portal action name -> the status it moves the order to.
 ACTION_STATUS = {
@@ -16,7 +18,7 @@ ACTION_STATUS = {
     "complete": OrderStatus.COMPLETED,
     "cancel": OrderStatus.CANCELLED,
 }
-ACTIONS = [*ACTION_STATUS, "estimate"]
+ACTIONS = [*ACTION_STATUS, "estimate", "pos_retry"]
 
 
 class PortalStoreSerializer(serializers.ModelSerializer):
@@ -35,11 +37,27 @@ class PortalStoreSerializer(serializers.ModelSerializer):
             "offers_delivery",
             "default_pickup_minutes",
             "default_delivery_minutes",
+            "auto_accept",
+            "sends_to_xqpos",
         ]
         read_only_fields = fields
 
     def get_status(self, store: Store) -> StoreState:
         return store_status(store).state
+
+
+class PosSerializer(serializers.Serializer):
+    """Sending the order to the store's xqpos POS (only for stores that send)."""
+
+    status = serializers.ChoiceField(choices=PosOrder.Status.choices)
+    error = serializers.CharField(
+        help_text="failed: what went wrong; manual: the products xqpos can't take yet."
+    )
+    xqpos_number = serializers.CharField(help_text="The POS's number for the order.")
+    can_retry = serializers.SerializerMethodField()
+
+    def get_can_retry(self, pos: PosOrder) -> bool:
+        return can_retry(pos)
 
 
 class PortalOrderSerializer(serializers.ModelSerializer):
@@ -48,6 +66,10 @@ class PortalOrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     discounts = OrderDiscountSerializer(many=True, read_only=True)
     actions = serializers.SerializerMethodField(help_text="What staff can do with it now.")
+    pos = serializers.SerializerMethodField()
+    auto_accepted = serializers.SerializerMethodField(
+        help_text="Accepted automatically (the store accepts orders by itself)."
+    )
 
     class Meta:
         model = Order
@@ -79,14 +101,27 @@ class PortalOrderSerializer(serializers.ModelSerializer):
             "items",
             "discounts",
             "actions",
+            "pos",
+            "auto_accepted",
         ]
         read_only_fields = fields
+
+    def get_auto_accepted(self, order: Order) -> bool:
+        return getattr(order, "auto_accepted", False)  # annotated by selectors.board_orders
+
+    @extend_schema_field(PosSerializer(allow_null=True))
+    def get_pos(self, order: Order) -> dict | None:
+        pos = getattr(order, "pos", None)  # no row: the store doesn't send this order
+        return PosSerializer(pos).data if pos else None
 
     @extend_schema_field(serializers.ListField(child=serializers.ChoiceField(choices=ACTIONS)))
     def get_actions(self, order: Order) -> list[str]:
         allowed = [name for name, to in ACTION_STATUS.items() if workflow.can_change(order, to)]
         if order.status in {OrderStatus.ACCEPTED, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY}:
             allowed.append("estimate")
+        pos = getattr(order, "pos", None)
+        if pos and can_retry(pos):
+            allowed.append("pos_retry")
         return allowed
 
 
@@ -105,6 +140,10 @@ class OrderActionInputSerializer(serializers.Serializer):
     reason = serializers.CharField(
         required=False, allow_blank=True, max_length=200, default="", help_text="reject, cancel"
     )
+
+
+class AutoAcceptInputSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField(help_text="Accept new orders automatically (or stop).")
 
 
 class PauseInputSerializer(serializers.Serializer):

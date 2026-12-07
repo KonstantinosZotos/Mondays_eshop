@@ -185,6 +185,67 @@ def test_closing_needs_a_choice_and_only_for_your_store(staff_client, kallithea,
     assert tavros.offers_delivery
 
 
+# --- Automatic acceptance and the xqpos POS --------------------------------------------------
+
+
+def test_board_tells_which_orders_were_accepted_automatically(staff_client, kallithea):
+    from apps.orders import workflow
+
+    kallithea.auto_accept = True
+    kallithea.save()
+    automatic = make_order(store=kallithea)
+    workflow.order_accept_automatically(order_id=automatic.id)
+    by_staff = make_order(store=kallithea)
+    workflow.order_accept(order=by_staff, actor=staff_client.user, minutes=10)
+
+    board = staff_client.get(reverse("portal:board", args=["kallithea"])).json()
+
+    flags = {order["number"]: order["auto_accepted"] for order in board["orders"]}
+    assert flags == {automatic.number: True, by_staff.number: False}
+
+
+def test_staff_switch_automatic_acceptance_on_and_off(staff_client, kallithea, tavros):
+    url = reverse("portal:auto-accept", args=["kallithea"])
+
+    assert staff_client.post(url, {"enabled": True}, format="json").json()["auto_accept"] is True
+    kallithea.refresh_from_db()
+    assert kallithea.auto_accept
+    assert staff_client.post(url, {"enabled": False}, format="json").json()["auto_accept"] is False
+    assert staff_client.post(url, {}, format="json").status_code == 400
+    other = reverse("portal:auto-accept", args=["tavros"])
+    assert staff_client.post(other, {"enabled": True}, format="json").status_code == 403
+
+
+def test_board_shows_the_pos_sending_and_staff_send_again(
+    staff_client, kallithea, django_capture_on_commit_callbacks
+):
+    from apps.xqpos.models import PosOrder
+
+    not_sent = make_order(store=kallithea, status="accepted")
+    PosOrder.objects.create(order=not_sent, status="failed", error="HTTP 502", attempts=5)
+    make_order(store=kallithea)  # pending: not sent yet, no POS row
+    board = staff_client.get(reverse("portal:board", args=["kallithea"])).json()
+
+    by_number = {order["number"]: order for order in board["orders"]}
+    shown = by_number[not_sent.number]
+    assert shown["pos"]["status"] == "failed" and shown["pos"]["can_retry"] is True
+    assert "pos_retry" in shown["actions"]
+    assert [o["pos"] for o in board["orders"] if o["number"] != not_sent.number] == [None]
+
+    with django_capture_on_commit_callbacks(execute=True):
+        again = staff_client.post(
+            reverse("portal:order-action", args=[not_sent.public_id, "pos_retry"]), format="json"
+        )
+    assert again.status_code == 200
+    assert again.json()["pos"]["status"] == "queued"
+    assert "pos_retry" not in again.json()["actions"]
+    # Pressing again while it is queued does nothing.
+    twice = staff_client.post(
+        reverse("portal:order-action", args=[not_sent.public_id, "pos_retry"]), format="json"
+    )
+    assert twice.status_code == 400
+
+
 # --- Stock ---------------------------------------------------------------------------------
 
 

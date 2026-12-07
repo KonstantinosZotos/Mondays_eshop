@@ -56,7 +56,7 @@ def can_change(order: Order, to_status: str) -> bool:
 # --- Store staff --------------------------------------------------------------------
 
 
-def order_accept(*, order: Order, actor: User, minutes: int) -> Order:
+def order_accept(*, order: Order, actor: User | None, minutes: int, note: str = "") -> Order:
     """Accept and promise a time: ready for pickup, or arriving, in `minutes`."""
     if not 1 <= minutes <= 240:
         raise OrderStatusError(_("The estimate must be between 1 and 240 minutes."))
@@ -65,11 +65,39 @@ def order_accept(*, order: Order, actor: User, minutes: int) -> Order:
         order,
         S.ACCEPTED,
         actor=actor,
+        note=note,
         accepted_at=now,
         estimated_at=now + timedelta(minutes=minutes),
     )
     _schedule_auto_complete(order)
     return order
+
+
+def order_accept_automatically(*, order_id: int) -> Order | None:
+    """
+    Run by a background task right after an order is placed, for stores that
+    accept orders automatically: accepted with the store's default time.
+    Does nothing if the store switched it off meanwhile, or someone already
+    answered the order.
+    """
+    order = Order.objects.select_related("store").filter(pk=order_id, status=S.PENDING).first()
+    if order is None or not order.store.auto_accept:
+        return None
+    store = order.store
+    minutes = (
+        store.default_delivery_minutes
+        if order.fulfilment == Fulfilment.DELIVERY
+        else store.default_pickup_minutes
+    )
+    try:
+        return order_accept(
+            order=order,
+            actor=None,
+            minutes=max(1, min(minutes, 240)),
+            note=_("Accepted automatically."),
+        )
+    except OrderStatusError:
+        return None  # answered (or cancelled) at the same moment
 
 
 def order_reject(*, order: Order, actor: User, reason: str) -> Order:

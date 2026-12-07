@@ -77,6 +77,23 @@ class Store(TimeStampedModel):
         default=35,
         help_text=_("Suggested estimate when staff accept a delivery order."),
     )
+    auto_accept = models.BooleanField(
+        _("accept orders automatically"),
+        default=False,
+        help_text=_(
+            "New orders are accepted at once with the default pickup or delivery time. Store "
+            "staff can also switch this from the portal."
+        ),
+    )
+    sends_to_xqpos = models.BooleanField(
+        _("send orders to xqpos"),
+        default=False,
+        help_text=_(
+            "Accepted orders go to the store's xqpos POS. The store's xqpos keys must be in the "
+            "server's .env: XQPOS_<NAME>_X4ID and XQPOS_<NAME>_APIKEY, where <NAME> is the slug "
+            "without “mondays-”, in capitals with _ (mondays-agia-paraskevi → AGIA_PARASKEVI)."
+        ),
+    )
     paused_until = models.DateTimeField(
         _("online orders paused until"),
         null=True,

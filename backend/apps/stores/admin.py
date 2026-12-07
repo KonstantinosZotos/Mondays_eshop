@@ -76,9 +76,11 @@ class StoreAdmin(TranslationAdmin, GISModelAdmin):
                     ("offers_pickup", "default_pickup_minutes"),
                     ("offers_delivery", "default_delivery_minutes"),
                     ("delivery_fee", "min_order_for_delivery"),
+                    "auto_accept",
                 ]
             },
         ),
+        (_("xqpos POS"), {"fields": ["sends_to_xqpos"]}),
     ]
 
 

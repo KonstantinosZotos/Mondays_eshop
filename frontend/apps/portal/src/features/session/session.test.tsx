@@ -6,7 +6,7 @@ import { loggedInAs, renderPortal } from '../../test/render'
 
 describe('portal access', () => {
   it('sends visitors who are not logged in to the login page', async () => {
-    const router = renderPortal('/stores/kallithea')
+    const { router } = renderPortal('/stores/kallithea')
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
   })
 
@@ -18,7 +18,7 @@ describe('portal access', () => {
 
   it('takes staff of one store straight to its board', async () => {
     loggedInAs([store])
-    const router = renderPortal('/')
+    const { router } = renderPortal('/')
     await waitFor(() => expect(router.state.location.pathname).toBe('/stores/kallithea'))
   })
 })

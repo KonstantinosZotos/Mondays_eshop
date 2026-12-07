@@ -78,6 +78,13 @@ def store_set_fulfilment(
     return store
 
 
+def store_set_auto_accept(*, store: Store, enabled: bool) -> Store:
+    """Accept new orders by themselves, with the default pickup/delivery time (or stop)."""
+    store.auto_accept = enabled
+    store.save(update_fields=["auto_accept", "updated_at"])
+    return store
+
+
 # --- Delivery zones ----------------------------------------------------------------------
 
 

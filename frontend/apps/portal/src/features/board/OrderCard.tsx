@@ -50,6 +50,13 @@ export function OrderCard({ order, now, defaultMinutes, busy, onAction, onPrint 
         </p>
       )}
 
+      {order.auto_accepted && order.status === 'accepted' && (
+        <p className="text-sm font-semibold text-brand-700">⚡ {T.acceptedAutomatically}</p>
+      )}
+      {order.pos && (
+        <PosStatus pos={order.pos} canRetry={can('pos_retry')} busy={busy} onAction={onAction} />
+      )}
+
       <ul className="mt-3 space-y-1">
         {order.items.map((item, index) => (
           <li key={index}>
@@ -184,6 +191,48 @@ export function OrderCard({ order, now, defaultMinutes, busy, onAction, onPrint 
         )}
       </div>
     </article>
+  )
+}
+
+/** Sending to the store's xqpos POS: sent (with its number), not sent (send again), by hand. */
+function PosStatus(props: {
+  pos: NonNullable<PortalOrder['pos']>
+  canRetry: boolean
+  busy: boolean
+  onAction: Props['onAction']
+}) {
+  const { pos } = props
+  const color = {
+    queued: 'text-stone-600',
+    sending: 'text-stone-600',
+    sent: 'text-brand-700',
+    failed: 'bg-red-50 text-red-800',
+    manual: 'bg-amber-100 text-amber-900',
+  }[pos.status]
+  return (
+    <div
+      role="status"
+      className={`mt-2 rounded-lg text-sm ${color} ${pos.status === 'failed' || pos.status === 'manual' ? 'p-2' : ''}`}
+    >
+      <p className="font-semibold">
+        {T.pos[pos.status]}
+        {pos.status === 'sent' && pos.xqpos_number && ` · ${T.posNumber(pos.xqpos_number)}`}
+      </p>
+      {pos.status === 'manual' && pos.error && <p>{T.posManualReason(pos.error)}</p>}
+      {pos.status === 'failed' && pos.error && (
+        <p className="line-clamp-2 text-xs break-all opacity-80">{pos.error}</p>
+      )}
+      {props.canRetry && (
+        <button
+          type="button"
+          disabled={props.busy}
+          onClick={() => props.onAction('pos_retry')}
+          className="mt-1 rounded-full bg-red-700 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+        >
+          {T.posRetry}
+        </button>
+      )}
+    </div>
   )
 }
 

@@ -17,10 +17,12 @@ from apps.catalog.models import Modifier, Product
 from apps.catalog.selectors import store_stock
 from apps.orders import workflow
 from apps.stores import services as store_services
+from apps.xqpos import services as xqpos_services
 
 from . import access, selectors
 from .serializers import (
     ACTIONS,
+    AutoAcceptInputSerializer,
     AvailabilityInputSerializer,
     BoardSerializer,
     FulfilmentInputSerializer,
@@ -65,7 +67,8 @@ class BoardView(APIView):
 class OrderActionView(APIView):
     """
     Staff answer an order: accept (minutes), reject (reason), ready,
-    out_for_delivery, complete, estimate (minutes), cancel (reason).
+    out_for_delivery, complete, estimate (minutes), cancel (reason); and
+    pos_retry: send it to xqpos again after it failed.
     """
 
     @extend_schema(request=OrderActionInputSerializer, responses=PortalOrderSerializer)
@@ -99,7 +102,9 @@ class OrderActionView(APIView):
                     order = workflow.order_mark_out_for_delivery(order=order, actor=user)
                 case "complete":
                     order = workflow.order_complete(order=order, actor=user)
-        except workflow.OrderStatusError as error:
+                case "pos_retry":
+                    xqpos_services.pos_order_retry(order=order)
+        except (workflow.OrderStatusError, xqpos_services.PosRetryError) as error:
             return _error(str(error))
         order = selectors.board_orders(store=order.store).get(pk=order.pk)
         return Response(PortalOrderSerializer(order).data)
@@ -141,6 +146,20 @@ class FulfilmentView(APIView):
         data = FulfilmentInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         store = store_services.store_set_fulfilment(store=store, **data.validated_data)
+        return Response(PortalStoreSerializer(store).data)
+
+
+class AutoAcceptView(APIView):
+    """Accept new orders automatically with the default time, or stop: {"enabled": true}."""
+
+    @extend_schema(request=AutoAcceptInputSerializer, responses=PortalStoreSerializer)
+    def post(self, request: Request, slug: str) -> Response:
+        store = access.store_for(request.user, slug)
+        data = AutoAcceptInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        store = store_services.store_set_auto_accept(
+            store=store, enabled=data.validated_data["enabled"]
+        )
         return Response(PortalStoreSerializer(store).data)
 
 

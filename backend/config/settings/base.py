@@ -65,6 +65,7 @@ LOCAL_APPS = [
     "apps.loyalty",
     "apps.notifications",
     "apps.portal",
+    "apps.xqpos",
     "apps.website",
 ]
 
@@ -239,6 +240,11 @@ ORDER_AUTO_COMPLETE_MINUTES = 60
 # old site's "foros"). Our prices include it; xqpos adds it by itself, so it is
 # taken off the prices sent to xqpos (step 10).
 ENVIRONMENTAL_TAX = Decimal("0.10")
+
+# The xqpos POS (apps.xqpos): accepted orders of stores marked "send orders to
+# xqpos" go to this API. Each store's keys are read from the environment:
+# XQPOS_<NAME>_X4ID and XQPOS_<NAME>_APIKEY (see apps/xqpos/client.py).
+XQPOS_URL = env("XQPOS_URL", default="https://api.xqpos.io/eds/06/")
 
 # ---------------------------------------------------------------------------
 # Background tasks (Django's Tasks framework)

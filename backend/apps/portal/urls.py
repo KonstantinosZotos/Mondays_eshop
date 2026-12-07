@@ -10,6 +10,7 @@ urlpatterns = [
     path("stores/<slug:slug>/pause/", views.PauseView.as_view(), name="pause"),
     path("stores/<slug:slug>/resume/", views.ResumeView.as_view(), name="resume"),
     path("stores/<slug:slug>/fulfilment/", views.FulfilmentView.as_view(), name="fulfilment"),
+    path("stores/<slug:slug>/auto-accept/", views.AutoAcceptView.as_view(), name="auto-accept"),
     path("stores/<slug:slug>/stock/", views.StockView.as_view(), name="stock"),
     path(
         "stores/<slug:slug>/stock/products/<int:product_id>/",

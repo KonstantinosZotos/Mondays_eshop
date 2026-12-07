@@ -95,6 +95,9 @@ export function BoardPage() {
                 <span className="font-bold">#{order.number}</span>
                 <span>{T.status[order.status]}</span>
                 <span>{order.customer_name}</span>
+                {order.status === 'cancelled' && order.pos?.status === 'sent' && (
+                  <span className="font-semibold text-red-700">{T.posCancelToo}</span>
+                )}
                 <button
                   type="button"
                   onClick={() => print({ order, storeName: store.name })}

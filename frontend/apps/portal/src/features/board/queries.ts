@@ -89,3 +89,18 @@ export function useFulfilment(slug: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['board', slug] }),
   })
 }
+
+/** Accept new orders automatically with the default time, or stop. */
+export function useAutoAccept(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (enabled: boolean) =>
+      unwrap(
+        await api.POST('/api/v1/portal/stores/{slug}/auto-accept/', {
+          params: { path: { slug } },
+          body: { enabled },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['board', slug] }),
+  })
+}

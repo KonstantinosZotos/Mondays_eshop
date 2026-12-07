@@ -27,5 +27,6 @@ the code looks the way it does, long after the decision was made.
 | [0019](0019-deployment.md) | Deployment: one Hetzner server with Docker Compose and Caddy | Accepted |
 | [0020](0020-bot-protection-for-orders.md) | Protecting checkout against automated orders | Accepted |
 | [0021](0021-automatic-discounts.md) | Automatic discounts, and no discount on the environmental tax | Accepted |
+| [0022](0022-xqpos-pos.md) | Sending accepted orders to the xqpos POS; automatic acceptance | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

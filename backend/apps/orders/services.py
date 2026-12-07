@@ -40,7 +40,7 @@ from .models import (
 )
 from .quote import CheckoutQuote, checkout_quote
 from .signals import order_placed
-from .tasks import expire_order_if_pending
+from .tasks import accept_order_automatically, expire_order_if_pending
 
 # --- Input --------------------------------------------------------------------------
 
@@ -138,6 +138,9 @@ def _after_placing(order: Order) -> None:
     # If the store hasn't answered by accept_by, the worker cancels the order.
     expire_order_if_pending.using(run_after=order.accept_by).enqueue(order.id)
     order_placed.send(sender=Order, order=order)
+    # After order_placed, so the "order received" email is queued before "accepted".
+    if order.store.auto_accept:
+        accept_order_automatically.enqueue(order.id)
 
 
 def _quote_or_error(checkout: Checkout, now: datetime) -> CheckoutQuote:

@@ -1,16 +1,29 @@
 /**
  * The frame of a store's pages: header (store, tabs, pause, closing delivery
- * or pickup, sound, auto-print, logout) above the orders board or the stock page. The board data and the
- * new-order alarm (ring + flashing screen edge) live here, so they work on
- * every tab.
+ * or pickup, automatic acceptance, sound, auto-print, logout) above the
+ * orders board or the stock page. The board data, the new-order alarm (ring +
+ * flashing screen edge) and the ring + print of automatically accepted
+ * orders live here, so they work on every tab.
  */
 import { formatTime } from '@mondays/web'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useParams } from 'react-router'
 
 import { playChime, unlockSound, useAlarm, useSoundReady } from '../features/board/alarm'
-import { useDeviceSetting, useNow, useWakeLock } from '../features/board/hooks'
-import { type FulfilmentKind, useBoard, useFulfilment, usePause } from '../features/board/queries'
+import {
+  useAutoAcceptedArrivals,
+  useDeviceSetting,
+  useNow,
+  useWakeLock,
+} from '../features/board/hooks'
+import {
+  type FulfilmentKind,
+  useAutoAccept,
+  useBoard,
+  useFulfilment,
+  usePause,
+} from '../features/board/queries'
+import { usePrint } from '../features/printing/context'
 import { logoutAndRestart } from '../features/session/queries'
 import { T } from '../texts'
 import { Spinner } from './Spinner'
@@ -21,7 +34,12 @@ export function StoreLayout() {
   const [autoPrint, setAutoPrint] = useDeviceSetting('autoPrint', true)
   const soundReady = useSoundReady()
   const now = useNow(board.data?.clockOffset)
+  const print = usePrint()
   useWakeLock()
+  useAutoAcceptedArrivals(board.data?.orders, (order) => {
+    if (soundReady) playChime()
+    if (autoPrint && board.data) print({ order, storeName: board.data.store.name })
+  })
 
   const pendingCount = board.data?.orders.filter((order) => order.status === 'pending').length ?? 0
   useAlarm(pendingCount > 0, soundReady)
@@ -72,6 +90,12 @@ export function StoreLayout() {
             <PauseControl slug={slug} pausedUntil={store.paused_until} now={now} />
             <FulfilmentControl slug={slug} kind="delivery" open={store.offers_delivery} />
             <FulfilmentControl slug={slug} kind="pickup" open={store.offers_pickup} />
+            <AutoAcceptControl
+              slug={slug}
+              enabled={store.auto_accept}
+              pickupMinutes={store.default_pickup_minutes}
+              deliveryMinutes={store.default_delivery_minutes}
+            />
             {soundReady ? (
               <span className="flex items-center gap-2 text-sm text-brand-700">
                 🔔 {T.soundOn}
@@ -242,6 +266,74 @@ function FulfilmentControl(props: { slug: string; kind: FulfilmentKind; open: bo
         className="rounded-full bg-red-700 px-3 py-2 font-semibold text-white"
       >
         {T.confirmClose}
+      </button>
+      <button
+        type="button"
+        onClick={() => setAsking(false)}
+        className="px-2 text-stone-600 underline"
+      >
+        {T.back}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * "Αυτόματη αποδοχή: όχι" -> asks first -> on. While on, every new order is
+ * accepted at once with the default time (and rings and prints on arrival).
+ */
+function AutoAcceptControl(props: {
+  slug: string
+  enabled: boolean
+  pickupMinutes: number
+  deliveryMinutes: number
+}) {
+  const { slug, enabled } = props
+  const autoAccept = useAutoAccept(slug)
+  const [asking, setAsking] = useState(false)
+  const set = (value: boolean) => {
+    autoAccept.mutate(value)
+    setAsking(false)
+  }
+
+  if (enabled) {
+    return (
+      <div
+        role="status"
+        className="flex items-center gap-2 rounded-full bg-brand-100 px-3 py-1.5 text-sm font-semibold text-brand-800"
+      >
+        {T.autoAcceptOn(props.pickupMinutes, props.deliveryMinutes)}
+        <button
+          type="button"
+          onClick={() => set(false)}
+          disabled={autoAccept.isPending}
+          className="rounded-full bg-white px-3 py-1 ring-1 ring-brand-500 disabled:opacity-60"
+        >
+          {T.stopAutoAccept}
+        </button>
+      </div>
+    )
+  }
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="rounded-full px-3 py-2 text-sm font-semibold ring-1 ring-stone-300 hover:bg-stone-100"
+      >
+        {T.autoAcceptOff}
+      </button>
+    )
+  }
+  return (
+    <div role="group" aria-label={T.autoAcceptQuestion} className="flex items-center gap-2 text-sm">
+      <span className="font-semibold">{T.autoAcceptQuestion}</span>
+      <button
+        type="button"
+        onClick={() => set(true)}
+        className="rounded-full bg-brand-700 px-3 py-2 font-semibold text-white"
+      >
+        {T.confirmAutoAccept}
       </button>
       <button
         type="button"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 22:24+0200\n"
+"POT-Creation-Date: 2026-12-07 18:51+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,7 +73,7 @@ msgid "The user agreed to receive marketing emails."
 msgstr "Ο χρήστης συμφώνησε να λαμβάνει διαφημιστικά email."
 
 #: apps/accounts/models.py:49 apps/accounts/models.py:63
-#: apps/stores/models.py:203
+#: apps/stores/models.py:220
 msgid "user"
 msgstr "χρήστης"
 
@@ -184,7 +184,7 @@ msgid "Modifier prices that differ from the default"
 msgstr "Τιμές επιλογών διαφορετικές από την προεπιλογή"
 
 #: apps/catalog/admin.py:197 apps/catalog/models.py:136
-#: apps/promotions/models.py:99 apps/stores/models.py:95
+#: apps/promotions/models.py:99 apps/stores/models.py:112
 msgid "stores"
 msgstr "καταστήματα"
 
@@ -208,7 +208,7 @@ msgstr[1] ""
 "Ορίστε τιμές και τσεκάρετε «διαθέσιμο»."
 
 #: apps/catalog/admin.py:223 apps/notifications/models.py:32
-#: apps/orders/models.py:104
+#: apps/orders/models.py:104 apps/xqpos/models.py:26
 msgid "status"
 msgstr "κατάσταση"
 
@@ -270,7 +270,7 @@ msgstr "Οι μικρότεροι αριθμοί εμφανίζονται πρώ
 #: apps/catalog/models.py:133 apps/catalog/models.py:211
 #: apps/catalog/models.py:264 apps/loyalty/models.py:25
 #: apps/loyalty/models.py:140 apps/loyalty/models.py:255
-#: apps/stores/models.py:32 apps/stores/models.py:179
+#: apps/stores/models.py:32 apps/stores/models.py:196
 #: apps/website/models.py:138
 msgid "name"
 msgstr "όνομα"
@@ -286,8 +286,8 @@ msgstr "εικόνα"
 #: apps/catalog/models.py:66 apps/catalog/models.py:117
 #: apps/catalog/models.py:139 apps/catalog/models.py:284
 #: apps/loyalty/models.py:27 apps/loyalty/models.py:257
-#: apps/promotions/models.py:133 apps/stores/models.py:90
-#: apps/stores/models.py:181
+#: apps/promotions/models.py:133 apps/stores/models.py:107
+#: apps/stores/models.py:198
 msgid "active"
 msgstr "ενεργό"
 
@@ -381,8 +381,9 @@ msgstr "κατάλογοι"
 
 #: apps/catalog/models.py:161 apps/catalog/models.py:387
 #: apps/catalog/models.py:418 apps/orders/models.py:100 apps/stores/forms.py:11
-#: apps/stores/models.py:94 apps/stores/models.py:113 apps/stores/models.py:142
-#: apps/stores/models.py:177 apps/stores/models.py:206
+#: apps/stores/models.py:111 apps/stores/models.py:130
+#: apps/stores/models.py:159 apps/stores/models.py:194
+#: apps/stores/models.py:223 apps/xqpos/admin.py:17
 msgid "store"
 msgstr "κατάστημα"
 
@@ -913,6 +914,7 @@ msgstr "+ προστέθηκαν, - αφαιρέθηκαν."
 #: apps/notifications/models.py:25 apps/orders/models.py:160
 #: apps/orders/models.py:180 apps/orders/models.py:242
 #: apps/orders/models.py:278 apps/promotions/models.py:180
+#: apps/xqpos/models.py:23
 msgid "order"
 msgstr "παραγγελία"
 
@@ -1062,7 +1064,7 @@ msgstr "Ειδοποιήσεις"
 msgid "Queued"
 msgstr "Σε αναμονή"
 
-#: apps/notifications/models.py:16
+#: apps/notifications/models.py:16 apps/xqpos/models.py:18
 msgid "Sent"
 msgstr "Στάλθηκε"
 
@@ -1097,7 +1099,7 @@ msgstr "θέμα"
 msgid "error"
 msgstr "σφάλμα"
 
-#: apps/notifications/models.py:35
+#: apps/notifications/models.py:35 apps/xqpos/models.py:38
 msgid "sent at"
 msgstr "στάλθηκε"
 
@@ -1646,19 +1648,19 @@ msgstr "%(points)s πόντοι"
 msgid "This field is required."
 msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
 
-#: apps/orders/services.py:161
+#: apps/orders/services.py:164
 msgid "Your cart can't be ordered as it is. Please check it and try again."
 msgstr ""
 "Το καλάθι σας δεν μπορεί να παραγγελθεί όπως είναι. Ελέγξτε το και δοκιμάστε "
 "ξανά."
 
-#: apps/orders/services.py:225
+#: apps/orders/services.py:228
 msgid "We can't accept this order online. Please call the store."
 msgstr ""
 "Δεν μπορούμε να δεχτούμε αυτή την παραγγελία online. Παρακαλούμε καλέστε το "
 "κατάστημα."
 
-#: apps/orders/services.py:232
+#: apps/orders/services.py:235
 msgid ""
 "You already have orders waiting for the store's answer. Please wait for them "
 "to be answered before ordering again."
@@ -1666,15 +1668,15 @@ msgstr ""
 "Έχετε ήδη παραγγελίες που περιμένουν απάντηση από το κατάστημα. Περιμένετε "
 "να απαντηθούν πριν παραγγείλετε ξανά."
 
-#: apps/orders/services.py:241
+#: apps/orders/services.py:244
 msgid "This payment method isn't available for this order."
 msgstr "Αυτός ο τρόπος πληρωμής δεν είναι διαθέσιμος για αυτή την παραγγελία."
 
-#: apps/orders/services.py:246
+#: apps/orders/services.py:249
 msgid "Please add a delivery address."
 msgstr "Προσθέστε διεύθυνση παράδοσης."
 
-#: apps/orders/services.py:251
+#: apps/orders/services.py:254
 msgid "This store doesn't deliver to this address."
 msgstr "Το κατάστημα δεν κάνει παράδοση σε αυτή τη διεύθυνση."
 
@@ -1723,31 +1725,35 @@ msgstr "Κάτι πήγε στραβά. Δοκιμάστε ξανά."
 msgid "Please confirm that you're not a robot and try again."
 msgstr "Επιβεβαιώστε ότι δεν είστε ρομπότ και δοκιμάστε ξανά."
 
-#: apps/orders/workflow.py:62 apps/orders/workflow.py:99
+#: apps/orders/workflow.py:62 apps/orders/workflow.py:127
 msgid "The estimate must be between 1 and 240 minutes."
 msgstr "Ο χρόνος πρέπει να είναι από 1 έως 240 λεπτά."
 
-#: apps/orders/workflow.py:103
+#: apps/orders/workflow.py:97
+msgid "Accepted automatically."
+msgstr "Έγινε αποδοχή αυτόματα."
+
+#: apps/orders/workflow.py:131
 msgid "The time can only change after the order is accepted."
 msgstr "Ο χρόνος αλλάζει μόνο αφού γίνει δεκτή η παραγγελία."
 
-#: apps/orders/workflow.py:122
+#: apps/orders/workflow.py:150
 msgid "The order can't be cancelled any more. Please call the store."
 msgstr "Η παραγγελία δεν μπορεί πλέον να ακυρωθεί. Καλέστε το κατάστημα."
 
-#: apps/orders/workflow.py:123
+#: apps/orders/workflow.py:151
 msgid "Cancelled by the customer."
 msgstr "Ακυρώθηκε από τον πελάτη."
 
-#: apps/orders/workflow.py:137
+#: apps/orders/workflow.py:165
 msgid "No answer from the store in time."
 msgstr "Το κατάστημα δεν απάντησε εγκαίρως."
 
-#: apps/orders/workflow.py:169
+#: apps/orders/workflow.py:197
 msgid "Completed automatically."
 msgstr "Ολοκληρώθηκε αυτόματα."
 
-#: apps/orders/workflow.py:232
+#: apps/orders/workflow.py:260
 #, python-format
 msgid "This order can't go from “%(from)s” to “%(to)s”."
 msgstr "Η παραγγελία δεν μπορεί να περάσει από «%(from)s» σε «%(to)s»."
@@ -1849,7 +1855,11 @@ msgid ""
 "Applied by itself to every order that meets its conditions, without a code "
 "(e.g. a permanent e-shop discount). A customer's coupon code applies on top. "
 "If several automatic coupons fit, the customer gets the biggest."
-msgstr "Εφαρμόζεται μόνο του σε κάθε παραγγελία που πληροί τις προϋποθέσεις, χωρίς κωδικό (π.χ. μόνιμη έκπτωση στο e-shop). Ένας κωδικός κουπονιού του πελάτη εφαρμόζεται επιπλέον. Αν ταιριάζουν περισσότερα αυτόματα κουπόνια, ο πελάτης παίρνει το μεγαλύτερο."
+msgstr ""
+"Εφαρμόζεται μόνο του σε κάθε παραγγελία που πληροί τις προϋποθέσεις, χωρίς "
+"κωδικό (π.χ. μόνιμη έκπτωση στο e-shop). Ένας κωδικός κουπονιού του πελάτη "
+"εφαρμόζεται επιπλέον. Αν ταιριάζουν περισσότερα αυτόματα κουπόνια, ο πελάτης "
+"παίρνει το μεγαλύτερο."
 
 #: apps/promotions/models.py:63
 msgid "title"
@@ -2055,14 +2065,18 @@ msgstr "Επικοινωνία και τοποθεσία"
 msgid "Ordering"
 msgstr "Παραγγελίες"
 
-#: apps/stores/admin.py:119
+#: apps/stores/admin.py:83 apps/xqpos/apps.py:13
+msgid "xqpos POS"
+msgstr "POS xqpos"
+
+#: apps/stores/admin.py:121
 #, python-format
 msgid "Imported %(count)d zone."
 msgid_plural "Imported %(count)d zones."
 msgstr[0] "Εισήχθη %(count)d ζώνη."
 msgstr[1] "Εισήχθησαν %(count)d ζώνες."
 
-#: apps/stores/admin.py:128
+#: apps/stores/admin.py:130
 msgid "Import delivery zones"
 msgstr "Εισαγωγή ζωνών παράδοσης"
 
@@ -2163,10 +2177,32 @@ msgstr ""
 "Προτεινόμενος χρόνος όταν το προσωπικό αποδέχεται παραγγελία παράδοσης."
 
 #: apps/stores/models.py:81
+msgid "accept orders automatically"
+msgstr "αυτόματη αποδοχή παραγγελιών"
+
+#: apps/stores/models.py:84
+msgid ""
+"New orders are accepted at once with the default pickup or delivery time. "
+"Store staff can also switch this from the portal."
+msgstr "Οι νέες παραγγελίες γίνονται αποδεκτές αμέσως, με τον προεπιλεγμένο χρόνο παραλαβής ή παράδοσης. Το προσωπικό του καταστήματος μπορεί να το αλλάξει και από το portal."
+
+#: apps/stores/models.py:89
+msgid "send orders to xqpos"
+msgstr "αποστολή παραγγελιών στο xqpos"
+
+#: apps/stores/models.py:92
+msgid ""
+"Accepted orders go to the store's xqpos POS. The store's xqpos keys must be "
+"in the server's .env: XQPOS_<NAME>_X4ID and XQPOS_<NAME>_APIKEY, where "
+"<NAME> is the slug without “mondays-”, in capitals with _ (mondays-agia-"
+"paraskevi → AGIA_PARASKEVI)."
+msgstr "Οι αποδεκτές παραγγελίες πηγαίνουν στο POS xqpos του καταστήματος. Τα κλειδιά xqpos του καταστήματος πρέπει να υπάρχουν στο .env του server: XQPOS_<NAME>_X4ID και XQPOS_<NAME>_APIKEY, όπου <NAME> το slug χωρίς «mondays-», με κεφαλαία και _ (mondays-agia-paraskevi → AGIA_PARASKEVI)."
+
+#: apps/stores/models.py:98
 msgid "online orders paused until"
 msgstr "online παραγγελίες σε παύση έως"
 
-#: apps/stores/models.py:85
+#: apps/stores/models.py:102
 msgid ""
 "Staff pause online orders when overloaded (for some minutes, or until "
 "closing). Empty = taking orders."
@@ -2174,81 +2210,81 @@ msgstr ""
 "Το προσωπικό σταματά προσωρινά τις online παραγγελίες όταν έχει φόρτο (για "
 "λίγα λεπτά ή μέχρι το κλείσιμο). Κενό = δέχεται παραγγελίες."
 
-#: apps/stores/models.py:90
+#: apps/stores/models.py:107
 msgid "Inactive stores are hidden everywhere."
 msgstr "Τα ανενεργά καταστήματα κρύβονται παντού."
 
-#: apps/stores/models.py:115
+#: apps/stores/models.py:132
 msgid "weekday"
 msgstr "ημέρα"
 
-#: apps/stores/models.py:116 apps/stores/models.py:146
+#: apps/stores/models.py:133 apps/stores/models.py:163
 msgid "opens at"
 msgstr "ανοίγει"
 
-#: apps/stores/models.py:117 apps/stores/models.py:147
+#: apps/stores/models.py:134 apps/stores/models.py:164
 msgid "closes at"
 msgstr "κλείνει"
 
-#: apps/stores/models.py:120 apps/stores/models.py:121
+#: apps/stores/models.py:137 apps/stores/models.py:138
 msgid "opening hours"
 msgstr "ωράριο"
 
-#: apps/stores/models.py:127
+#: apps/stores/models.py:144
 msgid "Opening and closing time can't be the same."
 msgstr "Η ώρα ανοίγματος και κλεισίματος δεν μπορεί να είναι ίδια."
 
-#: apps/stores/models.py:144
+#: apps/stores/models.py:161
 msgid "date"
 msgstr "ημερομηνία"
 
-#: apps/stores/models.py:145
+#: apps/stores/models.py:162
 msgid "closed all day"
 msgstr "κλειστό όλη μέρα"
 
-#: apps/stores/models.py:150 apps/stores/models.py:151
+#: apps/stores/models.py:167 apps/stores/models.py:168
 msgid "special hours"
 msgstr "έκτακτο ωράριο"
 
-#: apps/stores/models.py:162
+#: apps/stores/models.py:179
 msgid "Either tick 'closed all day', or fill in both opening and closing time."
 msgstr ""
 "Είτε τσεκάρετε «κλειστό όλη μέρα», είτε συμπληρώστε ώρα ανοίγματος και "
 "κλεισίματος."
 
-#: apps/stores/models.py:169
+#: apps/stores/models.py:186
 msgid "closed"
 msgstr "κλειστό"
 
-#: apps/stores/models.py:180
+#: apps/stores/models.py:197
 msgid "area"
 msgstr "περιοχή"
 
-#: apps/stores/models.py:184
+#: apps/stores/models.py:201
 msgid "delivery zone"
 msgstr "ζώνη παράδοσης"
 
-#: apps/stores/models.py:185
+#: apps/stores/models.py:202
 msgid "delivery zones"
 msgstr "ζώνες παράδοσης"
 
-#: apps/stores/models.py:196
+#: apps/stores/models.py:213
 msgid "Staff"
 msgstr "Προσωπικό"
 
-#: apps/stores/models.py:197
+#: apps/stores/models.py:214
 msgid "Manager"
 msgstr "Υπεύθυνος"
 
-#: apps/stores/models.py:208
+#: apps/stores/models.py:225
 msgid "role"
 msgstr "ρόλος"
 
-#: apps/stores/models.py:211
+#: apps/stores/models.py:228
 msgid "store staff member"
 msgstr "μέλος προσωπικού"
 
-#: apps/stores/models.py:212
+#: apps/stores/models.py:229
 msgid "store staff"
 msgstr "προσωπικό καταστήματος"
 
@@ -2268,29 +2304,29 @@ msgstr "Κλειστό"
 msgid "Pause for 1 to 240 minutes."
 msgstr "Παύση από 1 έως 240 λεπτά."
 
-#: apps/stores/services.py:119
+#: apps/stores/services.py:126
 msgid "The file contains no polygons."
 msgstr "Το αρχείο δεν περιέχει πολύγωνα."
 
-#: apps/stores/services.py:130
+#: apps/stores/services.py:137
 #, python-format
 msgid "Unsupported file type. Use one of: %(types)s"
 msgstr "Μη υποστηριζόμενος τύπος αρχείου. Χρησιμοποιήστε: %(types)s"
 
-#: apps/stores/services.py:143
+#: apps/stores/services.py:150
 msgid "The file could not be read as a map file."
 msgstr "Το αρχείο δεν διαβάστηκε ως αρχείο χάρτη."
 
-#: apps/stores/services.py:150
+#: apps/stores/services.py:157
 #, python-format
 msgid "Zone %(number)s"
 msgstr "Ζώνη %(number)s"
 
-#: apps/stores/services.py:162
+#: apps/stores/services.py:169
 msgid "The KMZ file contains no KML file."
 msgstr "Το αρχείο KMZ δεν περιέχει αρχείο KML."
 
-#: apps/stores/services.py:165
+#: apps/stores/services.py:172
 msgid "The KMZ file is damaged."
 msgstr "Το αρχείο KMZ είναι κατεστραμμένο."
 
@@ -2483,6 +2519,58 @@ msgstr ""
 #, python-format
 msgid "%(kind)s · %(name)s"
 msgstr "%(kind)s · %(name)s"
+
+#: apps/xqpos/models.py:16
+msgid "Waiting to be sent"
+msgstr "Αναμονή αποστολής"
+
+#: apps/xqpos/models.py:17
+msgid "Sending"
+msgstr "Αποστέλλεται"
+
+#: apps/xqpos/models.py:19
+msgid "Not sent"
+msgstr "Δεν στάλθηκε"
+
+#: apps/xqpos/models.py:20
+msgid "Enter by hand"
+msgstr "Καταχώριση με το χέρι"
+
+#: apps/xqpos/models.py:29
+msgid "attempts"
+msgstr "προσπάθειες"
+
+#: apps/xqpos/models.py:29
+msgid "Sending attempts that failed or may have failed."
+msgstr "Προσπάθειες αποστολής που απέτυχαν ή μπορεί να απέτυχαν."
+
+#: apps/xqpos/models.py:32
+msgid "problem"
+msgstr "πρόβλημα"
+
+#: apps/xqpos/models.py:32
+msgid "Why it wasn't sent, as shown in the portal."
+msgstr "Γιατί δεν στάλθηκε, όπως φαίνεται στο portal."
+
+#: apps/xqpos/models.py:34
+msgid "xqpos order ID"
+msgstr "κωδικός παραγγελίας xqpos"
+
+#: apps/xqpos/models.py:36
+msgid "POS number"
+msgstr "αριθμός POS"
+
+#: apps/xqpos/models.py:36
+msgid "The POS's daily number (nr)."
+msgstr "Ο ημερήσιος αριθμός του POS (nr)."
+
+#: apps/xqpos/models.py:41
+msgid "order sent to xqpos"
+msgstr "αποστολή στο xqpos"
+
+#: apps/xqpos/models.py:42
+msgid "orders sent to xqpos"
+msgstr "αποστολές στο xqpos"
 
 #: templates/account/email/account_already_exists_message.html:3
 #: templates/account/email/account_already_exists_subject.txt:1

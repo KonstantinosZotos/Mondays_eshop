@@ -475,7 +475,8 @@ paths:
       operationId: v1_portal_orders_actions_create
       description: |-
         Staff answer an order: accept (minutes), reject (reason), ready,
-        out_for_delivery, complete, estimate (minutes), cancel (reason).
+        out_for_delivery, complete, estimate (minutes), cancel (reason); and
+        pos_retry: send it to xqpos again after it failed.
       parameters:
       - in: path
         name: action
@@ -528,6 +529,41 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PortalStore'
+          description: ''
+  /api/v1/portal/stores/{slug}/auto-accept/:
+    post:
+      operationId: v1_portal_stores_auto_accept_create
+      description: 'Accept new orders automatically with the default time, or stop:
+        {"enabled": true}.'
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutoAcceptInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AutoAcceptInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AutoAcceptInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalStore'
           description: ''
   /api/v1/portal/stores/{slug}/board/:
     get:
@@ -1091,6 +1127,14 @@ components:
       - postal_code
       - street
       - street_number
+    AutoAcceptInputRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Accept new orders automatically (or stop).
+      required:
+      - enabled
     AvailabilityInputRequest:
       type: object
       properties:
@@ -2686,6 +2730,7 @@ components:
       - complete
       - cancel
       - estimate
+      - pos_retry
       type: string
       description: |-
         * `accept` - accept
@@ -2695,6 +2740,7 @@ components:
         * `complete` - complete
         * `cancel` - cancel
         * `estimate` - estimate
+        * `pos_retry` - pos_retry
     PortalOrder:
       type: object
       description: 'An order as staff need it: customer contact, address and what
@@ -2822,10 +2868,20 @@ components:
             $ref: '#/components/schemas/PortalActionEnum'
           readOnly: true
           description: What staff can do with it now.
+        pos:
+          allOf:
+          - $ref: '#/components/schemas/Pos'
+          nullable: true
+          readOnly: true
+        auto_accepted:
+          type: boolean
+          readOnly: true
+          description: Accepted automatically (the store accepts orders by itself).
       required:
       - accept_by
       - accepted_at
       - actions
+      - auto_accepted
       - customer_name
       - customer_notes
       - customer_phone
@@ -2845,6 +2901,7 @@ components:
       - number
       - payment_method
       - placed_at
+      - pos
       - public_id
       - rejection_reason
       - status
@@ -2899,8 +2956,23 @@ components:
           readOnly: true
           title: Default delivery time (minutes)
           description: Suggested estimate when staff accept a delivery order.
+        auto_accept:
+          type: boolean
+          readOnly: true
+          title: Accept orders automatically
+          description: New orders are accepted at once with the default pickup or
+            delivery time. Store staff can also switch this from the portal.
+        sends_to_xqpos:
+          type: boolean
+          readOnly: true
+          title: Send orders to xqpos
+          description: 'Accepted orders go to the store''s xqpos POS. The store''s
+            xqpos keys must be in the server''s .env: XQPOS_<NAME>_X4ID and XQPOS_<NAME>_APIKEY,
+            where <NAME> is the slug without “mondays-”, in capitals with _ (mondays-agia-paraskevi
+            → AGIA_PARASKEVI).'
       required:
       - address
+      - auto_accept
       - default_delivery_minutes
       - default_pickup_minutes
       - name
@@ -2908,8 +2980,45 @@ components:
       - offers_pickup
       - paused_until
       - phone
+      - sends_to_xqpos
       - slug
       - status
+    Pos:
+      type: object
+      description: Sending the order to the store's xqpos POS (only for stores that
+        send).
+      properties:
+        status:
+          $ref: '#/components/schemas/PosStatusEnum'
+        error:
+          type: string
+          description: 'failed: what went wrong; manual: the products xqpos can''t
+            take yet.'
+        xqpos_number:
+          type: string
+          description: The POS's number for the order.
+        can_retry:
+          type: boolean
+          readOnly: true
+      required:
+      - can_retry
+      - error
+      - status
+      - xqpos_number
+    PosStatusEnum:
+      enum:
+      - queued
+      - sending
+      - sent
+      - failed
+      - manual
+      type: string
+      description: |-
+        * `queued` - Waiting to be sent
+        * `sending` - Sending
+        * `sent` - Sent
+        * `failed` - Not sent
+        * `manual` - Enter by hand
     PreferredLanguageEnum:
       enum:
       - el
