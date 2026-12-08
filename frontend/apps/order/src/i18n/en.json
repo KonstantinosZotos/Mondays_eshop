@@ -108,6 +108,8 @@
     "password": "Password",
     "newPassword": "New password",
     "passwordHint": "At least 8 characters, not only numbers.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Mobile phone",

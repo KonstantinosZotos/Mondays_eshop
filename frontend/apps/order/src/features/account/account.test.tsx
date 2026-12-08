@@ -191,6 +191,23 @@ describe('accounts', () => {
     })
   })
 
+  it('shows the typed password with the eye button, and hides it again', async () => {
+    const u = userEvent.setup()
+    fakeAuth()
+    renderApp('/account/signup')
+
+    const password = await screen.findByLabelText('Password')
+    await u.type(password, 'Coffee-lover-2026')
+    expect(password).toHaveAttribute('type', 'password')
+
+    await u.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('Coffee-lover-2026')
+
+    await u.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(password).toHaveAttribute('type', 'password')
+  })
+
   it('resets the password with an emailed code', async () => {
     const u = userEvent.setup()
     const requests = fakeAuth()
