@@ -16,7 +16,9 @@ What tests with `calc` showed (2026-12-07):
 
 - Our own price per product (`v`) is accepted, so prices, offers and options
   stay the site's. A `total` lower than xqpos's sum adds a discount line; a
-  higher one is refused.
+  higher one is refused. But a real `send` with a lower total was refused
+  (`#1040 discount method "site_discount" undefined`, first test at Tavros,
+  2026-12-07), even though that discount exists in the POS.
 - xqpos adds the €0.10 environmental tax by itself, per unit, to the products
   it marks as taxed. The site's "environmental tax" ticks were aligned with
   xqpos (unticked for Frozen ×4, Monday's 750ml and the flavoured chocolates).
@@ -42,7 +44,11 @@ the code can be deployed and switched on per store after a test order.
 `AWAY`; customer as `custid` = `WEB<phone>`, name, phone; the address with
 GPS point, floor and doorbell; each product with its xqpos code (the order's
 `product_sku`), quantity and our unit price minus the environmental tax if
-the price includes it; each option and item note as a text line under it;
+the price includes it, **less its share of the discounts** (shared over
+the units in proportion to price, leftover cents to single units, a line
+split in two when a cent doesn't divide over its quantity), so the lines add
+up exactly and xqpos adds no discount line; the discounts are written in the
+notes; each option and item note as a text line under it;
 `total` = the products' total after discounts (the delivery fee has no item
 in xqpos, so it goes in the notes with the customer's total); `pay` = CASH,
 with "card on delivery" in the notes. `when` is not sent: scheduled orders
@@ -85,5 +91,9 @@ Never in the repository.
 - Product codes must stay right: a wrong code makes xqpos refuse the order
   (shown as "not sent" with xqpos's message), and a new product needs its
   xqpos code before it can be sent.
+- With discounts in the prices, the POS shows lower product prices instead
+  of a discount line, and its reports count the discount as lower sales. If
+  xqpos fixes #1040, `_discount_per_unit` can go and the lower `total` alone
+  does it.
 - Options aren't xqpos materials, so the POS doesn't count them (e.g. oat
   milk used); prices are still right because they're in our price.

@@ -10,9 +10,9 @@ from django.contrib.gis.geos import Point
 from django.tasks import default_task_backend
 from django.utils import timezone
 
-from apps.catalog.tests.factories import make_freddo
+from apps.catalog.tests.factories import make_freddo, make_product
 from apps.orders import workflow
-from apps.orders.models import OrderDiscount, OrderItemModifier
+from apps.orders.models import OrderDiscount, OrderItem, OrderItemModifier
 from apps.orders.tests.factories import make_order
 from apps.stores.tests.factories import make_store
 from apps.xqpos import client, services
@@ -150,27 +150,79 @@ def test_options_go_as_text_lines_under_their_product(store):
     assert all(line["kind"] == "M" for line in lines[1:])
 
 
-def test_discounts_lower_the_total_but_free_delivery_and_the_fee_stay_out(store):
+def discounted(order, amount, description="Έκπτωση 10%", **fields):
+    OrderDiscount.objects.create(
+        order=order, source="automatic", description=description, amount=Decimal(amount), **fields
+    )
+    return order
+
+
+def test_discounts_go_into_the_prices_but_free_delivery_and_the_fee_stay_out(store):
     order = sendable_order(
-        store, subtotal=Decimal("3.00"), delivery_fee=Decimal("1.50"), total=Decimal("2.50")
+        store, subtotal=Decimal("3.00"), delivery_fee=Decimal("1.50"), total=Decimal("2.40")
     )
-    OrderDiscount.objects.create(
-        order=order, source="coupon", description="-20%", amount=Decimal("0.60")
-    )
-    OrderDiscount.objects.create(
-        order=order,
-        source="coupon",
-        description="Free delivery",
-        amount=Decimal("1.50"),
-        applies_to_delivery=True,
-    )
-    order.total = Decimal("2.40")
-    order.save()
+    discounted(order, "0.60", description="-20%")
+    discounted(order, "1.50", description="Free delivery", applies_to_delivery=True)
 
     payload = order_payload(order)
 
-    assert payload["total"] == "2.40"  # 3.00 - 0.60; the fee and its discount aren't in xqpos
-    assert "Κόστος παράδοσης 1.50€ · Σύνολο 2.40€" in payload["inst"]
+    # 3.00 - 0.60; the fee and its discount aren't in xqpos. The lines add up to
+    # the total (2.30 + the 0.10 tax xqpos adds), so xqpos adds no discount line.
+    assert payload["total"] == "2.40"
+    assert payload["items"] == [{"kind": "I", "id": "FC016", "q": "1", "v": "2.30"}]
+    assert payload["inst"] == "-20% -0.60€ | Κόστος παράδοσης 1.50€ · Σύνολο 2.40€"
+
+
+def test_a_discount_is_shared_over_the_units_without_the_environmental_tax(store):
+    # Order 100006: 2 teas at €2.20 (with the €0.10 tax), 10% off = €0.42.
+    order = sendable_order(store, sku="FC075", subtotal=Decimal("4.40"), total=Decimal("3.98"))
+    order.items.update(unit_price=Decimal("2.20"), quantity=2, line_total=Decimal("4.40"))
+    discounted(order, "0.42")
+
+    payload = order_payload(order)
+
+    assert payload["items"] == [{"kind": "I", "id": "FC075", "q": "2", "v": "1.89"}]
+    assert payload["total"] == "3.98"  # 2 × (1.89 + 0.10)
+    assert payload["inst"] == "Έκπτωση 10% -0.42€"
+
+
+def test_a_cent_that_doesnt_divide_splits_the_line_keeping_its_texts(store):
+    order = sendable_order(store, subtotal=Decimal("4.40"), total=Decimal("3.97"))
+    order.items.update(
+        unit_price=Decimal("2.20"), quantity=2, line_total=Decimal("4.40"), notes="Χωρίς ζάχαρη"
+    )
+    discounted(order, "0.43")
+
+    lines = order_payload(order)["items"]
+
+    assert lines == [
+        {"kind": "I", "id": "FC016", "q": "1", "v": "1.89"},
+        {"kind": "M", "name": "Χωρίς ζάχαρη"},
+        {"kind": "I", "id": "FC016", "q": "1", "v": "1.88"},
+        {"kind": "M", "name": "Χωρίς ζάχαρη"},
+    ]
+
+
+def test_a_discount_is_shared_by_price_and_always_adds_up(store):
+    order = sendable_order(store, subtotal=Decimal("6.50"), total=Decimal("5.50"))
+    OrderItem.objects.create(  # €3.50, no environmental tax
+        order=order,
+        product=make_product(includes_environmental_tax=False),
+        product_sku="000075",
+        product_name="Σοκολάτα",
+        unit_price=Decimal("3.50"),
+        quantity=1,
+        vat_rate=13,
+        line_total=Decimal("3.50"),
+    )
+    discounted(order, "1.00", description="Κουπόνι")
+
+    payload = order_payload(order)
+
+    prices = [Decimal(line["v"]) * int(line["q"]) for line in payload["items"]]
+    # 2.90 and 3.50 share €1.00 as 0.45 and 0.55; with the 0.10 tax: 5.50.
+    assert prices == [Decimal("2.45"), Decimal("2.95")]
+    assert sum(prices) + Decimal("0.10") == Decimal(payload["total"])
 
 
 def test_card_on_delivery_is_written_in_the_notes(store):

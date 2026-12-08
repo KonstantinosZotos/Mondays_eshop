@@ -7,12 +7,15 @@ saved order, so every rule is easy to test without calling xqpos.
   environmental tax by itself, so it is taken off where our price includes it.
 - Options and item notes go as text lines under the product: the price
   already includes them, and the staff read them on the POS ticket.
-- "total" is what the customer pays for the products: when it is lower than
-  xqpos's sum (coupons, points, free items), xqpos adds a discount line.
+- Discounts (coupons, points, free items) are taken off the products' prices,
+  so the lines add up exactly to "total", what the customer pays for the
+  products. (A lower "total" would make xqpos add a discount line itself, and
+  xqpos refuses that with #1040.) The discount is written in the notes.
 - The delivery fee has no item in xqpos, so it goes in the notes.
 """
 
 import re
+from collections import Counter
 from decimal import Decimal
 
 from apps.catalog.cart import Fulfilment
@@ -58,7 +61,11 @@ def order_payload(order: Order) -> dict:
         "custphone": _phone(order.customer_phone),
         "pay": "CASH",  # no online payments yet: paid at the door or in the store
         "inst": _notes(order),
-        "items": [line for item in items for line in _item_lines(item)],
+        "items": [
+            line
+            for item, discounts in zip(items, _discount_per_unit(order, items), strict=True)
+            for line in _item_lines(item, discounts)
+        ],
     }
     if order.fulfilment == Fulfilment.DELIVERY:
         payload["addraddress"] = ", ".join(
@@ -87,36 +94,84 @@ def order_payload(order: Order) -> dict:
 
 def products_total(order: Order) -> Decimal:
     """What the customer pays for the products: the total without delivery fee and its discounts."""
-    item_discounts = sum(
+    return order.subtotal - _item_discount(order)
+
+
+def _item_discount(order: Order) -> Decimal:
+    """The discounts on the products (not free delivery: the fee isn't in xqpos)."""
+    return sum(
         (d.amount for d in order.discounts.all() if not d.applies_to_delivery), Decimal("0.00")
     )
-    return order.subtotal - item_discounts
 
 
-def _item_lines(item: OrderItem) -> list[dict]:
-    price = xqpos_unit_price(
+def _unit_price(item: OrderItem) -> Decimal:
+    """Our unit price without the environmental tax, which xqpos adds by itself."""
+    return xqpos_unit_price(
         item.unit_price, includes_environmental_tax=item.product.includes_environmental_tax
     )
-    lines = [
-        {"kind": "I", "id": item.product_sku.strip(), "q": str(item.quantity), "v": _money(price)}
-    ]
+
+
+def _discount_per_unit(order: Order, items: list[OrderItem]) -> list[list[int]]:
+    """
+    The order's product discount, in cents, shared over every unit in proportion
+    to its price (the environmental tax is never discounted). Rounding leftovers
+    go one cent at a time to the units closest to the next cent, so the shares
+    always add up to the discount exactly. One list per item, one share per unit.
+    """
+    prices = [round(_unit_price(item) * 100) for item in items]
+    units = [(i, prices[i]) for i, item in enumerate(items) for _ in range(item.quantity)]
+    worth = sum(price for _, price in units)
+    discount = min(round(_item_discount(order) * 100), worth)
+    if not discount:
+        return [[0] * item.quantity for item in items]
+    exact = [discount * price for _, price in units]
+    shares = [value // worth for value in exact]
+    leftover = discount - sum(shares)
+    closest = sorted(range(len(units)), key=lambda u: -(exact[u] % worth))
+    for u in closest[:leftover]:
+        shares[u] += 1
+    per_item: list[list[int]] = [[] for _ in items]
+    for (i, _), share in zip(units, shares, strict=True):
+        per_item[i].append(share)
+    return per_item
+
+
+def _item_lines(item: OrderItem, discounts: list[int]) -> list[dict]:
+    """
+    The product's line and its text lines. If a cent of discount doesn't divide
+    over the quantity (2 × €2.10 less €0.43), the units go as two lines (1 × €1.88,
+    1 × €1.89), each with its text, so the sum stays exact.
+    """
+    price = round(_unit_price(item) * 100)
+    texts = []
     modifiers = list(item.modifiers.all())
     for modifier in (m for m in modifiers if m.parent_id is None):
         children = [m.modifier_name for m in modifiers if m.parent_id == modifier.id]
-        text = (
+        texts.append(
             f"{modifier.modifier_name}: {', '.join(children)}"
             if children
             else modifier.modifier_name
         )
-        lines.append({"kind": "M", "name": text})
     if item.notes:
-        lines.append({"kind": "M", "name": item.notes})
+        texts.append(item.notes)
+    lines = []
+    for discount, quantity in sorted(Counter(discounts).items()):
+        unit = Decimal(price - discount) / 100
+        lines.append(
+            {"kind": "I", "id": item.product_sku.strip(), "q": str(quantity), "v": _money(unit)}
+        )
+        lines.extend({"kind": "M", "name": text} for text in texts)
     return lines
 
 
 def _notes(order: Order) -> str:
     parts = [
         PAYMENT_NOTE.get(order.payment_method, ""),
+        *(
+            f"{d.description} -{_money(d.amount)}€"  # e.g. "Έκπτωση 10% -0.42€"
+            for d in order.discounts.all()
+            if not d.applies_to_delivery
+        ),
         f"Κόστος παράδοσης {_money(order.delivery_fee)}€ · Σύνολο {_money(order.total)}€"
         if order.delivery_fee
         else "",
