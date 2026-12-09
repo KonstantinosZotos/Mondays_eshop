@@ -21,7 +21,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { useCart } from '../cart/cartStore'
 import { useOrderSetup } from '../stores/orderSetup'
 import { orderQuery } from './queries'
-import { linesFromOrder } from './reorder'
+import { linesFromOrder } from '@mondays/web'
 
 const usePendingReorder = create<{ publicId: string | null }>()(
   persist((): { publicId: string | null } => ({ publicId: null }), {

@@ -8,8 +8,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import type { Cents } from '@mondays/web'
-import type { ApiModifierChoice } from '../menu/selection'
+import type { ApiModifierChoice, Cents } from '@mondays/web'
 
 export interface CartLine {
   /** Same product with the same options = same key, so the quantities add up. */

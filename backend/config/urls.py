@@ -30,6 +30,7 @@ api_v1_patterns: list = [
     path("portal/", include("apps.portal.urls")),  # store staff
     path("loyalty/", include("apps.loyalty.urls")),
     path("website/", include("apps.website.urls")),  # marketing site content
+    path("places/", include("apps.places.urls")),  # address search for the app
 ]
 
 urlpatterns = [

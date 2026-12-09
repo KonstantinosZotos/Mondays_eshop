@@ -9,7 +9,7 @@ import {
   toApiChoices,
   toggleOption,
   unitPrice,
-} from './selection'
+} from '@mondays/web'
 
 const [sugar, milk, extras] = freddo.modifier_groups
 const option = (groupIndex: number, name: string) =>

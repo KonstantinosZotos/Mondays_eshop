@@ -7,3 +7,6 @@ packages/api/allauth.json
 packages/api/src/auth-schema.ts
 apps/site/build
 apps/site/.react-router
+
+# Expo generates these itself (route types, cache); not in git.
+**/.expo

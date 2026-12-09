@@ -1,6 +1,7 @@
 /**
  * The options a customer picks in the product popup, as plain data and pure
- * functions (no React), so the rules are easy to test.
+ * functions (no React), so the rules are easy to test. Shared by the ordering
+ * website and the mobile app, so both follow exactly the same rules.
  *
  * They mirror the backend's rules (backend/apps/catalog/pricing.py) to give
  * instant feedback: required groups, maximum choices, nested groups. The
@@ -15,7 +16,7 @@
  */
 import type { MenuGroup, MenuProduct } from '@mondays/api'
 
-import { type Cents, toCents } from '@mondays/web'
+import { type Cents, toCents } from './money'
 
 // Top-level groups (MenuGroup) and nested groups (MenuNestedGroup) share these
 // fields; nested options simply have no `groups`.

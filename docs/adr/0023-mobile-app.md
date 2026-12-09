@@ -46,6 +46,27 @@ https://order.mondayscafe.gr, which already serves `/api` and `/_allauth`.
 **Identity.** Name "Monday's"; app ID `gr.mondayscafe.order` on both
 platforms (permanent once uploaded).
 
+**Ordering (phase 2).**
+- *Delivery or pickup* first, as on the website; delivery needs the account.
+  New addresses are searched through **our server** (`apps.places`, Google
+  Places API (New) with `GOOGLE_PLACES_SERVER_KEY`, restricted to the server's
+  IP): a key inside the app could be copied out of it. Logged-in only, and
+  limited per customer (`places` throttle, 300/hour), since searches cost
+  money. Same Google "session" billing as the website.
+- *Product options* and *order again* use the website's own rules, moved to
+  `@mondays/web` (`selection.ts`, `reorder.ts`), so both follow one copy.
+- *Cart → checkout → the placed order* happen in **one sheet** (a small stack
+  inside the cart's sheet, HQ's request): back goes from checkout to the cart;
+  after placing, the order's status replaces checkout and "Close" closes it.
+- *No Turnstile for the app:* `OrderCreateView` skips it only when the
+  request is logged in with the app's session token (a verified account). The
+  hourly limit and the other protections still apply; website logins still
+  need Turnstile.
+- *State the screens show* (login, order setup, cart) lives in React state at
+  the top of the app: screens under a sheet are paused ("frozen") and can
+  miss a subscription's change, which a real phone showed. The cart is saved
+  with AsyncStorage (the encrypted store has a small size limit).
+
 **Tests.** Jest with `jest-expo` and React Native Testing Library: screens
 are rendered in memory against a fake API and fake storage.
 

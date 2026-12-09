@@ -19,6 +19,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.authentication import SessionTokenAuthentication
 from apps.catalog.serializers import to_cart_lines
 from apps.stores.selectors import store_get
 
@@ -64,7 +65,13 @@ class OrderCreateView(APIView):
                 return _refused("rejected", _("Something went wrong. Please try again."))
             if not throttle.allow_request(request, self):
                 self.throttled(request, throttle.wait())  # 429, with when to try again
-            if not turnstile_passed(values["turnstile_token"], throttle.get_ident(request)):
+            # The mobile app has no Turnstile (it doesn't work reliably inside
+            # apps); instead it only orders logged in, with a verified email,
+            # through its session token. Website logins still need Turnstile.
+            from_app = isinstance(request.successful_authenticator, SessionTokenAuthentication)
+            if not from_app and not turnstile_passed(
+                values["turnstile_token"], throttle.get_ident(request)
+            ):
                 return _refused(
                     "bot_check_failed", _("Please confirm that you're not a robot and try again.")
                 )

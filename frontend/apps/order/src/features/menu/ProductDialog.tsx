@@ -25,7 +25,7 @@ import {
   toApiChoices,
   toggleOption,
   unitPrice,
-} from './selection'
+} from '@mondays/web'
 
 interface Props {
   product: MenuProduct | null

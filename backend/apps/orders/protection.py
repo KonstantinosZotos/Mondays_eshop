@@ -6,6 +6,7 @@ the "order received" email to send mail from our domain to strangers.
 Four layers, checked by OrderCreateView and order_place:
 1. A rate limit: 5 placed orders an hour per visitor address (or account).
 2. Cloudflare Turnstile: an invisible check that a person is using a browser.
+   Not for the mobile app, which orders only logged in (verified email).
 3. A honeypot: a form field people can't see; bots fill it in.
 4. Limits on the customer: at most 2 orders waiting for the store per phone
    or email, and a block list HQ keeps in admin (services.py).

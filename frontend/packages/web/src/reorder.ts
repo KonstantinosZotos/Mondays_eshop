@@ -8,11 +8,13 @@
  * old choices no longer fit (for example a new required group).
  *
  * Prices come from today's menu; the server prices the cart again anyway.
+ * Shared by the ordering website and the mobile app.
  */
 import type { Menu, MenuProduct, Order } from '@mondays/api'
 
-import type { NewCartLine } from '../cart/cartStore'
+import type { Cents } from './money'
 import {
+  type ApiModifierChoice,
   type Choice,
   type Choices,
   describeChoices,
@@ -20,7 +22,17 @@ import {
   missingGroups,
   toApiChoices,
   unitPrice,
-} from '../menu/selection'
+} from './selection'
+
+/** A cart line rebuilt from the order (the same shape as both apps' cart lines). */
+export interface NewCartLine {
+  productId: number
+  name: string
+  summary: string
+  choices: ApiModifierChoice[]
+  unitPrice: Cents
+  quantity: number
+}
 
 type OrderedOption = Order['items'][number]['modifiers'][number]
 interface OptionRef {

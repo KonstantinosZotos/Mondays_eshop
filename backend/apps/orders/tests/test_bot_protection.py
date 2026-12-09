@@ -182,3 +182,46 @@ def test_blocked_customers_admin_opens(admin_client):
     BlockedCustomer.objects.create(phone="+306900000000")
     assert admin_client.get("/admin/orders/blockedcustomer/").status_code == 200
     assert admin_client.get("/admin/orders/blockedcustomer/add/").status_code == 200
+
+
+def app_login(api_client, email="eleni@example.com") -> str:
+    """Log in like the mobile app (allauth's "app" API): returns the session token."""
+    from allauth.account.models import EmailAddress
+
+    from apps.accounts.models import User
+
+    user = User.objects.create_user(email=email, password="Freddo-espresso-2026")
+    EmailAddress.objects.create(user=user, email=email, primary=True, verified=True)
+    response = api_client.post(
+        "/_allauth/app/v1/auth/login",
+        {"email": email, "password": "Freddo-espresso-2026"},
+        format="json",
+    )
+    assert response.status_code == 200
+    return response.json()["meta"]["session_token"]
+
+
+@time_machine.travel(NOON, tick=False)
+def test_the_app_orders_without_turnstile_when_logged_in(api_client, freddo, settings):  # noqa: F811
+    settings.TURNSTILE_SECRET_KEY = "secret"
+    token = app_login(api_client)
+
+    with cloudflare_says(False) as asked:
+        response = api_client.post(URL, checkout(freddo), format="json", HTTP_X_SESSION_TOKEN=token)
+
+    assert response.status_code == 201
+    assert Order.objects.get().user.email == "eleni@example.com"
+    asked.assert_not_called()  # Cloudflare isn't even asked
+
+
+@time_machine.travel(NOON, tick=False)
+def test_website_logins_still_need_turnstile(api_client, freddo, settings):  # noqa: F811
+    from apps.accounts.models import User
+
+    settings.TURNSTILE_SECRET_KEY = "secret"
+    api_client.force_login(User.objects.create_user(email="web@example.com", password="x"))
+
+    response = place(api_client, freddo)  # logged in with the cookie, no token
+
+    assert response.json()["code"] == "bot_check_failed"
+    assert not Order.objects.exists()

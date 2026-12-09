@@ -1,7 +1,7 @@
 /**
  * The app's frame. Before the first screen it loads, behind the splash
  * screen: the Manrope font, the language chosen earlier, the saved login and
- * the chosen store. Then come the tabs, and the screens that slide up over
+ * how the customer orders (delivery or pickup, store). Then come the tabs, and the screens that slide up over
  * them (login, signup, choosing a store...).
  */
 import {
@@ -19,8 +19,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SessionProvider } from '../features/account/session'
-import { savedStore } from '../features/stores/queries'
-import { StoreChoiceProvider } from '../features/stores/StoreChoice'
+import { CartProvider, loadSavedCart } from '../features/cart/CartProvider'
+import { OrderSetupProvider, savedSetup } from '../features/stores/OrderSetup'
 import { loadLanguage } from '../i18n'
 import { sessionToken } from '../lib/session'
 import { colors, fonts } from '../theme'
@@ -32,7 +32,7 @@ const queryClient = new QueryClient({
 })
 
 async function loadSaved(): Promise<void> {
-  await Promise.all([loadLanguage(), sessionToken.load(), savedStore.load()])
+  await Promise.all([loadLanguage(), sessionToken.load(), savedSetup.load(), loadSavedCart()])
 }
 
 export default function RootLayout() {
@@ -57,10 +57,12 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <StoreChoiceProvider>
-          <StatusBar style="dark" />
-          <Screens />
-        </StoreChoiceProvider>
+        <OrderSetupProvider>
+          <CartProvider>
+            <StatusBar style="dark" />
+            <Screens />
+          </CartProvider>
+        </OrderSetupProvider>
       </SessionProvider>
     </QueryClientProvider>
   )
@@ -88,10 +90,11 @@ function Screens() {
         name="password-reset"
         options={{ title: t('account.resetTitle'), presentation: 'modal' }}
       />
-      <Stack.Screen
-        name="stores"
-        options={{ title: t('mobile.chooseStore'), presentation: 'modal' }}
-      />
+      <Stack.Screen name="setup" options={{ title: t('setup.title'), presentation: 'modal' }} />
+      <Stack.Screen name="product/[id]" options={{ title: '', presentation: 'modal' }} />
+      {/* The cart sheet has its own stack (cart → checkout), with its own headers. */}
+      <Stack.Screen name="cart" options={{ headerShown: false, presentation: 'modal' }} />
+      <Stack.Screen name="order/[id]" options={{ title: t('tabs.orders') }} />
     </Stack>
   )
 }

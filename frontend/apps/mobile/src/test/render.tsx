@@ -3,7 +3,8 @@ import { render } from '@testing-library/react-native'
 import type { ReactElement } from 'react'
 
 import { SessionProvider } from '../features/account/session'
-import { StoreChoiceProvider } from '../features/stores/StoreChoice'
+import { CartProvider } from '../features/cart/CartProvider'
+import { OrderSetupProvider } from '../features/stores/OrderSetup'
 
 /** Renders a screen with what the app's frame gives it (data loading, the login). */
 export async function renderScreen(screen: ReactElement) {
@@ -14,7 +15,9 @@ export async function renderScreen(screen: ReactElement) {
   return render(
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <StoreChoiceProvider>{screen}</StoreChoiceProvider>
+        <OrderSetupProvider>
+          <CartProvider>{screen}</CartProvider>
+        </OrderSetupProvider>
       </SessionProvider>
     </QueryClientProvider>,
   )

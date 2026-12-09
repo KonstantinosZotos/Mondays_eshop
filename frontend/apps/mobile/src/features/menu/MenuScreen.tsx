@@ -1,28 +1,37 @@
 /**
- * The menu tab. Without a chosen store it asks for one first (each store has
- * its own menu and stock). Then: the store at the top (with "Change"), and the
- * menu by category. Tapping a product to add it to the cart comes with the
- * cart (phase 2).
+ * The menu tab. First it asks how the customer orders (delivery to an address
+ * or pickup), which decides the store: each store has its own menu and stock.
+ * Then: that choice at the top (with "Change"), and the menu by category.
  */
 import type { MenuProduct } from '@mondays/api'
 import { formatPrice, toCents } from '@mondays/web'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, SectionList, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  SectionList,
+  View,
+} from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ErrorState, Loading, Notice, Text } from '../../components/ui'
+import { CART_BAR_HEIGHT, CartBar } from '../cart/CartBar'
+import { useCart } from '../cart/CartProvider'
 import { colors, radius, space } from '../../theme'
+import { type Setup, useOrderSetup } from '../stores/OrderSetup'
 import { useMenu, useStores } from '../stores/queries'
-import { useStoreChoice } from '../stores/StoreChoice'
-import { StoreList, StoreStatusBadge } from '../stores/StoreList'
+import { SetupPanel } from '../stores/SetupPanel'
+import { StoreStatusBadge } from '../stores/StoreStatusBadge'
 
 export function MenuScreen() {
-  const { slug } = useStoreChoice()
+  const { setup } = useOrderSetup()
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.stone50 }}>
-      {slug ? <Menu slug={slug} /> : <ChooseStoreFirst />}
+      {setup ? <Menu setup={setup} /> : <SetupFirst />}
     </SafeAreaView>
   )
 }
@@ -38,24 +47,34 @@ function Logo() {
   )
 }
 
-function ChooseStoreFirst() {
+function SetupFirst() {
   const { t } = useTranslation()
-  const { choose } = useStoreChoice()
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg }}>
-      <Logo />
-      <Text weight="bold" size={22} accessibilityRole="header" style={{ marginVertical: space.lg }}>
-        {t('mobile.chooseStore')}
-      </Text>
-      <StoreList onPick={choose} />
-    </ScrollView>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={{ padding: space.lg }} keyboardShouldPersistTaps="handled">
+        <Logo />
+        <Text weight="bold" size={22} accessibilityRole="header" style={{ marginTop: space.lg }}>
+          {t('setup.title')}
+        </Text>
+        <Text muted style={{ marginTop: space.xs, marginBottom: space.lg }}>
+          {t('setup.hint')}
+        </Text>
+        <SetupPanel />
+      </ScrollView>
+    </KeyboardAvoidingView>
   )
 }
 
-function Menu({ slug }: { slug: string }) {
+function Menu({ setup }: { setup: Setup }) {
   const { t, i18n } = useTranslation()
-  const menu = useMenu(slug)
-  const store = useStores().data?.find((s) => s.slug === slug)
+  const menu = useMenu(setup.storeSlug)
+  const store = useStores().data?.find((s) => s.slug === setup.storeSlug)
+  const insets = useSafeAreaInsets()
+  const { cart } = useCart()
+  const hasCart = cart.storeSlug === setup.storeSlug && cart.lines.length > 0
 
   if (menu.isPending) return <Loading />
   if (menu.isError) return <ErrorState onRetry={() => void menu.refetch()} />
@@ -66,77 +85,94 @@ function Menu({ slug }: { slug: string }) {
   const price = (value: string) => formatPrice(toCents(value), menu.data.currency, i18n.language)
 
   return (
-    <SectionList
-      sections={sections}
-      keyExtractor={(product) => String(product.id)}
-      stickySectionHeadersEnabled
-      refreshing={menu.isRefetching}
-      onRefresh={() => void menu.refetch()}
-      contentContainerStyle={{ paddingBottom: space.xxl }}
-      ListHeaderComponent={
-        <View style={{ paddingHorizontal: space.lg }}>
-          <Logo />
-          <Pressable
-            onPress={() => router.push('/stores')}
-            accessibilityRole="button"
-            accessibilityHint={t('stores.change')}
+    <View style={{ flex: 1 }}>
+      <SectionList
+        sections={sections}
+        keyExtractor={(product) => String(product.id)}
+        stickySectionHeadersEnabled
+        refreshing={menu.isRefetching}
+        onRefresh={() => void menu.refetch()}
+        // The tab bar floats over the list on iOS 26: "automatic" scrolls the
+        // last products clear of it, and the padding clears the cart bar.
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ paddingBottom: space.xxl + (hasCart ? CART_BAR_HEIGHT : 0) }}
+        ListHeaderComponent={
+          <View style={{ paddingHorizontal: space.lg }}>
+            <Logo />
+            <Pressable
+              onPress={() => router.push('/setup')}
+              accessibilityRole="button"
+              accessibilityHint={t('mobile.change')}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.sm,
+                backgroundColor: colors.white,
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderColor: colors.stone200,
+                padding: space.md,
+                marginBottom: space.md,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text weight="bold" numberOfLines={1}>
+                  {setup.fulfilment === 'delivery' && setup.address
+                    ? t('setup.deliveryTo', {
+                        address: `${setup.address.street} ${setup.address.streetNumber}`,
+                      })
+                    : t('mobile.pickupFrom', { store: store?.name ?? '' })}
+                </Text>
+                {setup.fulfilment === 'delivery' && (
+                  <Text size={12} muted numberOfLines={1}>
+                    {store?.name ?? ''}
+                  </Text>
+                )}
+              </View>
+              {store && <StoreStatusBadge status={store.status} />}
+              <Text weight="semibold" size={14} style={{ color: colors.brand700 }}>
+                {t('mobile.change')}
+              </Text>
+            </Pressable>
+            {store && store.status !== 'open' && (
+              <Notice>
+                {t(store.status === 'paused' ? 'stores.pausedBanner' : 'stores.closedBanner')}{' '}
+                {t('stores.browseOnly')}
+              </Notice>
+            )}
+            {sections.length === 0 && <Text muted>{t('menu.empty')}</Text>}
+          </View>
+        }
+        renderSectionHeader={({ section }) => (
+          <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.sm,
-              backgroundColor: colors.white,
-              borderRadius: radius.lg,
-              borderWidth: 1,
-              borderColor: colors.stone200,
-              padding: space.md,
-              marginBottom: space.md,
+              backgroundColor: colors.stone50,
+              paddingHorizontal: space.lg,
+              paddingTop: space.lg,
+              paddingBottom: space.sm,
             }}
           >
-            <View style={{ flex: 1 }}>
-              <Text size={12} muted>
-                {t('mobile.store')}
-              </Text>
-              <Text weight="bold">{store?.name ?? ''}</Text>
-            </View>
-            {store && <StoreStatusBadge status={store.status} />}
-            <Text weight="semibold" size={14} style={{ color: colors.brand700 }}>
-              {t('stores.change')}
+            <Text weight="bold" size={20} accessibilityRole="header">
+              {section.title}
             </Text>
-          </Pressable>
-          {store && store.status !== 'open' && (
-            <Notice>
-              {t(store.status === 'paused' ? 'stores.pausedBanner' : 'stores.closedBanner')}{' '}
-              {t('stores.browseOnly')}
-            </Notice>
-          )}
-          {sections.length === 0 && <Text muted>{t('menu.empty')}</Text>}
-        </View>
-      }
-      renderSectionHeader={({ section }) => (
-        <View
-          style={{
-            backgroundColor: colors.stone50,
-            paddingHorizontal: space.lg,
-            paddingTop: space.lg,
-            paddingBottom: space.sm,
-          }}
-        >
-          <Text weight="bold" size={20} accessibilityRole="header">
-            {section.title}
-          </Text>
-        </View>
-      )}
-      renderItem={({ item }) => <ProductRow product={item} price={price(item.price)} />}
-    />
+          </View>
+        )}
+        renderItem={({ item }) => <ProductRow product={item} price={price(item.price)} />}
+      />
+      <CartBar storeSlug={setup.storeSlug} bottom={insets.bottom} />
+    </View>
   )
 }
 
 function ProductRow({ product, price }: { product: MenuProduct; price: string }) {
   const { t } = useTranslation()
   return (
-    <View
-      accessible
-      style={{
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !product.is_available }}
+      disabled={!product.is_available}
+      onPress={() => router.push(`/product/${product.id}`)}
+      style={({ pressed }) => ({
         flexDirection: 'row',
         gap: space.md,
         marginHorizontal: space.lg,
@@ -146,8 +182,8 @@ function ProductRow({ product, price }: { product: MenuProduct; price: string })
         borderRadius: radius.lg,
         borderWidth: 1,
         borderColor: colors.stone200,
-        opacity: product.is_available ? 1 : 0.55,
-      }}
+        opacity: product.is_available ? (pressed ? 0.85 : 1) : 0.55,
+      })}
     >
       <View style={{ flex: 1 }}>
         <Text weight="bold">{product.name}</Text>
@@ -173,6 +209,6 @@ function ProductRow({ product, price }: { product: MenuProduct; price: string })
           transition={150}
         />
       )}
-    </View>
+    </Pressable>
   )
 }

@@ -66,6 +66,7 @@ LOCAL_APPS = [
     "apps.notifications",
     "apps.portal",
     "apps.xqpos",
+    "apps.places",
     "apps.website",
 ]
 
@@ -284,6 +285,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "inquiries": "10/hour",
         "orders": env("ORDER_RATE_LIMIT", default="5/hour"),  # the load test raises it
+        "places": "300/hour",  # app address search, per customer: ~30 searches
     },
     # How many proxies (e.g. nginx) stand in front of Django. The visitor's
     # address is then read from the X-Forwarded-For header they add; with 0 it
@@ -306,6 +308,11 @@ CACHES = {
 # (https://dash.cloudflare.com → Turnstile). The secret key stays on the
 # server; empty = no check (development, tests).
 TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
+
+# Google Places for the mobile app's address search (apps/places): a SERVER
+# key, restricted to the server's IP address and to "Places API (New)". (The
+# websites use their own browser key.) Empty = no address search in the app.
+GOOGLE_PLACES_SERVER_KEY = env("GOOGLE_PLACES_SERVER_KEY", default="")
 
 # OpenAPI description of the API, shown at /api/docs/
 SPECTACULAR_SETTINGS = {

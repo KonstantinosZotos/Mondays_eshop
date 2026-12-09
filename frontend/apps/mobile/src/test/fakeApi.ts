@@ -7,6 +7,7 @@ type Handler = (request: { body: unknown; headers: Headers }) => { status?: numb
 export interface SentRequest {
   method: string
   path: string
+  url: string // path and query
   body: unknown
   headers: Headers
 }
@@ -15,10 +16,10 @@ export function fakeApi(routes: Record<string, Handler>): SentRequest[] {
   const sent: SentRequest[] = []
   globalThis.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = input instanceof Request ? input : new Request(input, init)
-    const path = new URL(request.url).pathname
+    const { pathname: path, search } = new URL(request.url)
     const text = await request.text()
     const body = text ? JSON.parse(text) : undefined
-    sent.push({ method: request.method, path, body, headers: request.headers })
+    sent.push({ method: request.method, path, url: path + search, body, headers: request.headers })
     const handler = routes[`${request.method} ${path}`]
     if (!handler) return new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 })
     const answer = handler({ body, headers: request.headers })

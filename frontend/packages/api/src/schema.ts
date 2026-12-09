@@ -277,6 +277,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places/{place_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The picked address: its point and parts (street, number, city, postal code). */
+        get: operations["v1_places_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/suggestions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Addresses matching what the customer typed (Greece, Athens first). */
+        get: operations["v1_places_suggestions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/portal/orders/{public_id}/actions/{action}/": {
         parameters: {
             query?: never;
@@ -1331,6 +1365,18 @@ export interface components {
          * @enum {string}
          */
         PaymentMethodEnum: "cash" | "card_on_delivery" | "pay_at_store";
+        Place: {
+            label: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            street: string;
+            /** @description Empty if Google has none. */
+            street_number: string;
+            city: string;
+            postal_code: string;
+        };
         PointsInfo: {
             /** @description null for guests. */
             balance: number | null;
@@ -1756,6 +1802,14 @@ export interface components {
             readonly opening_hours: components["schemas"]["OpeningHours"][];
             /** @description Distance in metres. */
             readonly distance_m: number;
+        };
+        Suggestion: {
+            /** @description Google's place id; ask /places/<id>/ when picked. */
+            id: string;
+            /** @description e.g. "Ermou 10" */
+            main_text: string;
+            /** @description e.g. "Athina, Greece" */
+            secondary_text: string;
         };
         /**
          * @description * `0` - Monday
@@ -2222,6 +2276,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderSummary"][];
+                };
+            };
+        };
+    };
+    v1_places_retrieve: {
+        parameters: {
+            query: {
+                /** @description The same session as the suggestions. */
+                session: string;
+            };
+            header?: never;
+            path: {
+                place_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+        };
+    };
+    v1_places_suggestions_list: {
+        parameters: {
+            query: {
+                /** @description What the customer typed. */
+                q: string;
+                /** @description The search session (one per search). */
+                session: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggestion"][];
                 };
             };
         };

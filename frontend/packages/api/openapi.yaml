@@ -470,6 +470,74 @@ paths:
                 items:
                   $ref: '#/components/schemas/OrderSummary'
           description: ''
+  /api/v1/places/{place_id}/:
+    get:
+      operationId: v1_places_retrieve
+      description: 'The picked address: its point and parts (street, number, city,
+        postal code).'
+      parameters:
+      - in: path
+        name: place_id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: session
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]+$
+        description: The same session as the suggestions.
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+          description: ''
+  /api/v1/places/suggestions/:
+    get:
+      operationId: v1_places_suggestions_list
+      description: Addresses matching what the customer typed (Greece, Athens first).
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description: What the customer typed.
+        required: true
+      - in: query
+        name: session
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]+$
+        description: The search session (one per search).
+        required: true
+      tags:
+      - v1
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Suggestion'
+          description: ''
   /api/v1/portal/orders/{public_id}/actions/{action}/:
     post:
       operationId: v1_portal_orders_actions_create
@@ -2611,6 +2679,34 @@ components:
         * `cash` - Cash
         * `card_on_delivery` - Card on delivery
         * `pay_at_store` - Pay at the store
+    Place:
+      type: object
+      properties:
+        label:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        street:
+          type: string
+        street_number:
+          type: string
+          description: Empty if Google has none.
+        city:
+          type: string
+        postal_code:
+          type: string
+      required:
+      - city
+      - label
+      - latitude
+      - longitude
+      - postal_code
+      - street
+      - street_number
     PointsInfo:
       type: object
       properties:
@@ -3515,6 +3611,22 @@ components:
       - phone
       - slug
       - status
+    Suggestion:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Google's place id; ask /places/<id>/ when picked.
+        main_text:
+          type: string
+          description: e.g. "Ermou 10"
+        secondary_text:
+          type: string
+          description: e.g. "Athina, Greece"
+      required:
+      - id
+      - main_text
+      - secondary_text
     WeekdayEnum:
       enum:
       - 0

@@ -9,7 +9,11 @@ import { Title } from './ui'
 export function TabScreen({ title, children }: { title: string; children: ReactNode }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.stone50 }}>
-      <ScrollView contentContainerStyle={{ padding: space.lg }}>
+      {/* "automatic": scrolls the content clear of the floating iOS tab bar. */}
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ padding: space.lg }}
+      >
         <Title>{title}</Title>
         {children}
       </ScrollView>

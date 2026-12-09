@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { brownie, freddo, menu } from '../../test/fixtures'
 import { orderToShow } from './recentOrders'
-import { linesFromOrder } from './reorder'
+import { linesFromOrder } from '@mondays/web'
 
 type Item = Order['items'][number]
 
