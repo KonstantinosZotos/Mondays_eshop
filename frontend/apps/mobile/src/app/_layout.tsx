@@ -12,12 +12,13 @@ import {
   useFonts,
 } from '@expo-google-fonts/manrope'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Stack } from 'expo-router'
+import { router, Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CloseButton } from '../components/CloseButton'
 import { SessionProvider } from '../features/account/session'
 import { CartProvider, loadSavedCart } from '../features/cart/CartProvider'
 import { OrderSetupProvider, savedSetup } from '../features/stores/OrderSetup'
@@ -68,6 +69,15 @@ export default function RootLayout() {
   )
 }
 
+/** A screen that slides up as a sheet, with ✕ to close it (or swipe it down). */
+function sheet(title: string) {
+  return {
+    title,
+    presentation: 'modal' as const,
+    headerRight: () => <CloseButton onPress={() => router.back()} />,
+  }
+}
+
 function Screens() {
   const { t } = useTranslation()
   return (
@@ -80,20 +90,25 @@ function Screens() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="login" options={{ title: t('account.login'), presentation: 'modal' }} />
-      <Stack.Screen name="signup" options={{ title: t('account.signup'), presentation: 'modal' }} />
-      <Stack.Screen
-        name="verify-email"
-        options={{ title: t('account.verifyTitle'), presentation: 'modal' }}
-      />
-      <Stack.Screen
-        name="password-reset"
-        options={{ title: t('account.resetTitle'), presentation: 'modal' }}
-      />
-      <Stack.Screen name="setup" options={{ title: t('setup.title'), presentation: 'modal' }} />
-      <Stack.Screen name="product/[id]" options={{ title: '', presentation: 'modal' }} />
+      <Stack.Screen name="login" options={sheet(t('account.login'))} />
+      <Stack.Screen name="signup" options={sheet(t('account.signup'))} />
+      <Stack.Screen name="verify-email" options={sheet(t('account.verifyTitle'))} />
+      <Stack.Screen name="password-reset" options={sheet(t('account.resetTitle'))} />
+      <Stack.Screen name="setup" options={sheet(t('setup.title'))} />
+      <Stack.Screen name="product/[id]" options={sheet('')} />
       {/* The cart sheet has its own stack (cart → checkout), with its own headers. */}
       <Stack.Screen name="cart" options={{ headerShown: false, presentation: 'modal' }} />
+      <Stack.Screen
+        name="address/[id]"
+        options={({ route }) =>
+          sheet(
+            (route.params as { id?: string })?.id === 'new'
+              ? t('mobile.newAddress')
+              : t('mobile.editAddress'),
+          )
+        }
+      />
+      <Stack.Screen name="delete-account" options={sheet(t('account.deleteTitle'))} />
       <Stack.Screen name="order/[id]" options={{ title: t('tabs.orders') }} />
     </Stack>
   )

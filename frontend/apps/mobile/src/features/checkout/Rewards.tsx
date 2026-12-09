@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Switch, View } from 'react-native'
 
+import { StampDots } from '../../components/StampDots'
 import { Button, Text, TextField } from '../../components/ui'
 import { colors, radius, space } from '../../theme'
 
@@ -156,15 +157,18 @@ export function StampCardsBox({
             }}
           >
             <Text weight="semibold">{card.name}</Text>
-            <Text size={14} muted>
-              {t('stamps.progressWithUpcoming', {
-                // With the reward used now, the card starts again from what's left over.
-                stamps:
-                  card.reward === 'applied' ? card.stamps - card.stamps_required : card.stamps,
-                required: card.stamps_required,
-                upcoming: card.will_earn,
-              })}
-            </Text>
+            <StampDots
+              // With the reward used now, the card starts again from what's left over.
+              stamps={card.reward === 'applied' ? card.stamps - card.stamps_required : card.stamps}
+              upcoming={card.will_earn}
+              required={card.stamps_required}
+              small
+            />
+            {card.will_earn > 0 && (
+              <Text size={14} style={{ color: colors.brand800 }}>
+                {t('stamps.willEarn', { count: card.will_earn })}
+              </Text>
+            )}
             {card.reward === 'applied' && (
               <>
                 <Text size={14} style={{ color: colors.brand800 }}>

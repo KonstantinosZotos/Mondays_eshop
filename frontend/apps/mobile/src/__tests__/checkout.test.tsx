@@ -124,6 +124,36 @@ describe('checkout', () => {
   })
 })
 
+describe('stamp cards at checkout', () => {
+  it('show the stamps collected and the ones this order adds', async () => {
+    sessionToken.set('tok-123')
+    fakeApi({
+      ...loggedIn,
+      'POST /api/v1/orders/quote/': () => ({
+        body: {
+          ...quoteFor(),
+          stamp_cards: [
+            {
+              program_id: 1,
+              name: "Monday's card",
+              stamps: 4,
+              stamps_required: 6,
+              will_earn: 1,
+              reward: 'none',
+              reward_product: null,
+              reward_amount: null,
+            },
+          ],
+        },
+      }),
+    })
+    await renderScreen(<CheckoutScreen />)
+
+    expect(await screen.findByLabelText('4 of 6 stamps, +1 with this order')).toBeOnTheScreen()
+    expect(screen.getByText('+1 stamp with this order')).toBeOnTheScreen()
+  })
+})
+
 describe('the order screen', () => {
   it('shows the status with the promised time and the steps', async () => {
     fakeApi({ 'GET /api/v1/orders/b5f0e2a4-order/': () => ({ body: order }) })

@@ -1,5 +1,5 @@
-import { type Address, unwrap } from '@mondays/api'
-import { useQuery } from '@tanstack/react-query'
+import { type Address, type AddressInput, unwrap } from '@mondays/api'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { api } from '../../lib/api'
 import type { PickedAddress } from '../../lib/places'
@@ -13,6 +13,42 @@ export function useAddresses() {
     queryFn: async () => unwrap(await api.GET('/api/v1/accounts/addresses/')),
     enabled: session.status === 'authenticated',
   })
+}
+
+/** Adding, changing, deleting and choosing the default address (then the list reloads). */
+export function useAddressActions() {
+  const queryClient = useQueryClient()
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['addresses'] })
+  const path = (id: number) => ({ params: { path: { address_id: id } } })
+  return {
+    create: useMutation({
+      mutationFn: async (data: AddressInput) =>
+        unwrap(await api.POST('/api/v1/accounts/addresses/', { body: data })),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: async ({ id, ...changes }: Partial<AddressInput> & { id: number }) =>
+        unwrap(
+          await api.PATCH('/api/v1/accounts/addresses/{address_id}/', {
+            ...path(id),
+            body: changes,
+          }),
+        ),
+      onSuccess: refresh,
+    }),
+    remove: useMutation({
+      mutationFn: async (id: number) => {
+        const { response } = await api.DELETE('/api/v1/accounts/addresses/{address_id}/', path(id))
+        if (!response.ok) throw new Error(`Delete failed: ${response.status}`)
+      },
+      onSuccess: refresh,
+    }),
+    makeDefault: useMutation({
+      mutationFn: async (id: number) =>
+        unwrap(await api.POST('/api/v1/accounts/addresses/{address_id}/set-default/', path(id))),
+      onSuccess: refresh,
+    }),
+  }
 }
 
 /** "Ermou 10, Athina" */

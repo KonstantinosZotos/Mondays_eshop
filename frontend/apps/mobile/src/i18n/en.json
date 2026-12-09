@@ -127,7 +127,15 @@
     "loginToCheckout": "Log in to place your order.",
     "contactFromAccount": "Your contact details come from your account.",
     "chooseSetupFirst": "First choose delivery or pickup and a store, then tap “Order this again” again.",
-    "ok": "OK"
+    "ok": "OK",
+    "rewardsLoggedOut": "With an account you collect points and stamps with every order.",
+    "noRewards": "There's no rewards programme right now.",
+    "stampScheme": "Collect {{required}} stamps for a free {{rewards}}",
+    "showMore": "Show more",
+    "accountDeleted": "Your account was deleted.",
+    "newAddress": "New address",
+    "editAddress": "Edit address",
+    "findAddressFirst": "Search for the address first."
   },
   "setup": {
     "title": "How would you like to order?",
@@ -331,5 +339,16 @@
     },
     "showAll": "All orders ({{count}})",
     "showLatest": "Only the latest"
+  },
+  "footer": {
+    "site": "Monday's",
+    "legal": "Legal",
+    "home": "Home",
+    "stores": "Stores",
+    "rewards": "Rewards",
+    "contact": "Contact",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "cookies": "Cookies"
   }
 }

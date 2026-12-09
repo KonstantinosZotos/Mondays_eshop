@@ -23,8 +23,10 @@ export function fakeApi(routes: Record<string, Handler>): SentRequest[] {
     const handler = routes[`${request.method} ${path}`]
     if (!handler) return new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 })
     const answer = handler({ body, headers: request.headers })
+    const status = answer.status ?? 200
+    if (status === 204) return new Response(null, { status }) // "No Content": no body allowed
     return new Response(JSON.stringify(answer.body), {
-      status: answer.status ?? 200,
+      status,
       headers: { 'Content-Type': 'application/json' },
     })
   }) as typeof fetch

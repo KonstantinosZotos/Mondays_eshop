@@ -67,6 +67,13 @@ platforms (permanent once uploaded).
   miss a subscription's change, which a real phone showed. The cart is saved
   with AsyncStorage (the encrypted store has a small size limit).
 
+**Account and rewards (phase 3).** The Rewards tab shows the member card
+(QR code of the member code, for the stores later), points with history and
+stamp cards; the Account tab edits details and saved addresses (new ones
+through the address search), links the website's legal pages, and **deletes
+the account** inside the app, which Google Play and the App Store require.
+Every sheet has ✕ to close it, besides swiping it down.
+
 **Tests.** Jest with `jest-expo` and React Native Testing Library: screens
 are rendered in memory against a fake API and fake storage.
 
