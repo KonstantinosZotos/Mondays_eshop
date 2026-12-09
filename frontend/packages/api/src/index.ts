@@ -83,11 +83,16 @@ export interface ApiClientOptions {
    * own pages. The mobile app uses a session token instead and leaves this out.
    */
   getCsrfToken?: () => string | undefined
+  /**
+   * The mobile app logs in with a session token (no cookies): it is sent in
+   * the "X-Session-Token" header on every request.
+   */
+  getSessionToken?: () => string | null | undefined
 }
 
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
-function middleware({ getLanguage, getCsrfToken }: ApiClientOptions): Middleware {
+function middleware({ getLanguage, getCsrfToken, getSessionToken }: ApiClientOptions): Middleware {
   return {
     // Runs before every request.
     onRequest({ request }) {
@@ -96,6 +101,8 @@ function middleware({ getLanguage, getCsrfToken }: ApiClientOptions): Middleware
       if (csrfToken && !SAFE_METHODS.includes(request.method)) {
         request.headers.set('X-CSRFToken', csrfToken)
       }
+      const sessionToken = getSessionToken?.()
+      if (sessionToken) request.headers.set('X-Session-Token', sessionToken)
       return request
     },
   }

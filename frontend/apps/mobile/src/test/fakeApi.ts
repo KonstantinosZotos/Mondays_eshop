@@ -1,0 +1,31 @@
+/**
+ * A fake API for tests: each test lists the answers it needs, by method and
+ * path, and can check what the app sent (body and headers).
+ */
+type Handler = (request: { body: unknown; headers: Headers }) => { status?: number; body: unknown }
+
+export interface SentRequest {
+  method: string
+  path: string
+  body: unknown
+  headers: Headers
+}
+
+export function fakeApi(routes: Record<string, Handler>): SentRequest[] {
+  const sent: SentRequest[] = []
+  globalThis.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = input instanceof Request ? input : new Request(input, init)
+    const path = new URL(request.url).pathname
+    const text = await request.text()
+    const body = text ? JSON.parse(text) : undefined
+    sent.push({ method: request.method, path, body, headers: request.headers })
+    const handler = routes[`${request.method} ${path}`]
+    if (!handler) return new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 })
+    const answer = handler({ body, headers: request.headers })
+    return new Response(JSON.stringify(answer.body), {
+      status: answer.status ?? 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }) as typeof fetch
+  return sent
+}
