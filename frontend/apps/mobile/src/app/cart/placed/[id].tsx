@@ -5,5 +5,5 @@ import { OrderScreen } from '../../../features/orders/OrderScreen'
 
 export default function PlacedOrderRoute() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  return <OrderScreen publicId={id} />
+  return <OrderScreen publicId={id} justPlaced />
 }

@@ -45,11 +45,24 @@
           "locationAlwaysPermission": false,
           "motionUsagePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4F7A1A",
+          "defaultChannel": "orders"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "53149043-a07b-4c01-887c-1076dc7a312c"
+      }
+    },
+    "owner": "crazyghostss-team"
   }
 }

@@ -31,6 +31,7 @@ api_v1_patterns: list = [
     path("loyalty/", include("apps.loyalty.urls")),
     path("website/", include("apps.website.urls")),  # marketing site content
     path("places/", include("apps.places.urls")),  # address search for the app
+    path("notifications/", include("apps.notifications.urls")),  # app push tokens
 ]
 
 urlpatterns = [

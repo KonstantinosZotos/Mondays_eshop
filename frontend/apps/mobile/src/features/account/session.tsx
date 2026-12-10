@@ -18,6 +18,7 @@ import {
 } from 'react'
 
 import { auth } from '../../lib/api'
+import { logPushError, registerPushToken, unregisterPushToken } from '../../lib/push'
 import { sessionToken } from '../../lib/session'
 
 export type Session =
@@ -52,8 +53,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     auth.getSession().then(apply, () => setSession({ status: 'anonymous' })) // offline: try at next launch
   }, [apply])
 
+  // Logged in on a phone that allowed notifications: (re)send its token, which
+  // can change, so the server always has the current one.
+  const loggedIn = session.status === 'authenticated'
+  useEffect(() => {
+    if (loggedIn) void registerPushToken().catch(logPushError)
+  }, [loggedIn])
+
   const logout = useCallback(async () => {
     try {
+      await unregisterPushToken() // while still logged in
       await auth.logout()
     } finally {
       sessionToken.set(null)

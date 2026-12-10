@@ -284,6 +284,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/LoyaltyInfo'
           description: ''
+  /api/v1/notifications/devices/:
+    post:
+      operationId: v1_notifications_devices_create
+      description: This phone gets the logged-in customer's order notifications.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushDeviceInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushDeviceInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushDeviceInputRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/devices/remove/:
+    post:
+      operationId: v1_notifications_devices_remove_create
+      description: No more notifications on this phone (logout).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushDeviceRemoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushDeviceRemoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushDeviceRemoveRequest'
+        required: true
+      security:
+      - sessionToken: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/orders/:
     post:
       operationId: v1_orders_create
@@ -2707,6 +2755,14 @@ components:
       - postal_code
       - street
       - street_number
+    PlatformEnum:
+      enum:
+      - ios
+      - android
+      type: string
+      description: |-
+        * `ios` - iOS
+        * `android` - Android
     PointsInfo:
       type: object
       properties:
@@ -3252,6 +3308,29 @@ components:
       - reward_points
       - reward_value
       - welcome_bonus_points
+    PushDeviceInputRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          description: Expo's push token.
+          maxLength: 200
+          pattern: ^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,100}\]$
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+      required:
+      - platform
+      - token
+    PushDeviceRemoveRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - token
     QuotedLine:
       type: object
       properties:

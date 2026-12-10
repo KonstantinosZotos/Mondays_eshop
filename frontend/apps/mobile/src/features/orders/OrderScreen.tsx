@@ -13,11 +13,18 @@ import { Button, ErrorState, Loading, Text } from '../../components/ui'
 import { colors, radius, space } from '../../theme'
 import { discountLabel } from '../cart/quote'
 import { ACTIVE, useCancelOrder, useOrder } from './queries'
+import { PushPrompt } from './PushPrompt'
 import { useReorder } from './useReorder'
 
 const FINISHED_BADLY: Order['status'][] = ['rejected', 'not_responded', 'cancelled']
 
-export function OrderScreen({ publicId }: { publicId: string }) {
+export function OrderScreen({
+  publicId,
+  justPlaced = false,
+}: {
+  publicId: string
+  justPlaced?: boolean
+}) {
   const { t } = useTranslation()
   const order = useOrder(publicId)
   if (order.isPending) return <Loading />
@@ -29,10 +36,10 @@ export function OrderScreen({ publicId }: { publicId: string }) {
     )
   }
   if (order.isError) return <ErrorState onRetry={() => void order.refetch()} />
-  return <OrderDetails order={order.data} />
+  return <OrderDetails order={order.data} justPlaced={justPlaced} />
 }
 
-function OrderDetails({ order }: { order: Order }) {
+function OrderDetails({ order, justPlaced }: { order: Order; justPlaced: boolean }) {
   const { t, i18n } = useTranslation()
   const money = (price: string) => formatPrice(toCents(price), order.currency, i18n.language)
   const time = (iso: string) => formatTime(iso, i18n.language)
@@ -78,6 +85,7 @@ function OrderDetails({ order }: { order: Order }) {
           </Text>
         )}
       </View>
+      {justPlaced && <PushPrompt />}
       {order.points_earned > 0 && (
         <Text style={{ color: colors.brand700 }}>
           {t('points.earned', { count: order.points_earned })}

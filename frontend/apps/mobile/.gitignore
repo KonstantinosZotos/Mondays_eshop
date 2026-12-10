@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Firebase config for Android notifications: given to EAS builds as the
+# GOOGLE_SERVICES_JSON environment variable, not committed.
+google-services.json
+# The Firebase service account key must never be here or in git.
+*firebase-adminsdk*.json

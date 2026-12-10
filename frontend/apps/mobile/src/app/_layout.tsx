@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/manrope'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { router, Stack } from 'expo-router'
+import * as Notifications from 'expo-notifications'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
@@ -22,7 +23,8 @@ import { CloseButton } from '../components/CloseButton'
 import { SessionProvider } from '../features/account/session'
 import { CartProvider, loadSavedCart } from '../features/cart/CartProvider'
 import { OrderSetupProvider, savedSetup } from '../features/stores/OrderSetup'
-import { loadLanguage } from '../i18n'
+import i18n, { loadLanguage } from '../i18n'
+import { setUpNotifications } from '../lib/push'
 import { sessionToken } from '../lib/session'
 import { colors, fonts } from '../theme'
 
@@ -34,6 +36,7 @@ const queryClient = new QueryClient({
 
 async function loadSaved(): Promise<void> {
   await Promise.all([loadLanguage(), sessionToken.load(), savedSetup.load(), loadSavedCart()])
+  await setUpNotifications(i18n.t('mobile.pushChannel')).catch(() => {})
 }
 
 export default function RootLayout() {
@@ -78,8 +81,21 @@ function sheet(title: string) {
   }
 }
 
+/** Tapping an order notification opens that order (also when it started the app). */
+function useOpenTappedOrder() {
+  const response = Notifications.useLastNotificationResponse()
+  useEffect(() => {
+    const order = response?.notification.request.content.data?.order
+    if (typeof order === 'string') {
+      router.push(`/order/${order}`)
+      void Notifications.clearLastNotificationResponseAsync() // only once
+    }
+  }, [response])
+}
+
 function Screens() {
   const { t } = useTranslation()
+  useOpenTappedOrder()
   return (
     <Stack
       screenOptions={{

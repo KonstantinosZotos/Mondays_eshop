@@ -25,7 +25,7 @@ from apps.accounts.models import User
 from apps.catalog.cart import Fulfilment
 
 from .models import Order, OrderEvent, OrderStatus
-from .signals import order_status_changed
+from .signals import order_estimate_changed, order_status_changed
 
 S = OrderStatus
 
@@ -122,7 +122,7 @@ def order_cancel_by_store(*, order: Order, actor: User, reason: str) -> Order:
 
 
 def order_change_estimate(*, order: Order, actor: User, minutes: int) -> Order:
-    """A new time, counted from now (shown on the tracking page; no email)."""
+    """A new time, counted from now (shown on the tracking page; no email; a push if enabled)."""
     if not 1 <= minutes <= 240:
         raise OrderStatusError(_("The estimate must be between 1 and 240 minutes."))
     with transaction.atomic():
@@ -137,6 +137,7 @@ def order_change_estimate(*, order: Order, actor: User, minutes: int) -> Order:
             estimated_at=order.estimated_at,
             actor=actor,
         )
+        transaction.on_commit(lambda: order_estimate_changed.send(sender=Order, order=order))
     _schedule_auto_complete(order)
     return order
 

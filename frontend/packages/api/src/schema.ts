@@ -168,6 +168,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/devices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description This phone gets the logged-in customer's order notifications. */
+        post: operations["v1_notifications_devices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/devices/remove/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description No more notifications on this phone (logout). */
+        post: operations["v1_notifications_devices_remove_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -1377,6 +1411,12 @@ export interface components {
             city: string;
             postal_code: string;
         };
+        /**
+         * @description * `ios` - iOS
+         *     * `android` - Android
+         * @enum {string}
+         */
+        PlatformEnum: "ios" | "android";
         PointsInfo: {
             /** @description null for guests. */
             balance: number | null;
@@ -1650,6 +1690,14 @@ export interface components {
              */
             readonly expire_after_inactive_months: number | null;
             readonly item_rules: components["schemas"]["PointsRule"][];
+        };
+        PushDeviceInputRequest: {
+            /** @description Expo's push token. */
+            token: string;
+            platform: components["schemas"]["PlatformEnum"];
+        };
+        PushDeviceRemoveRequest: {
+            token: string;
         };
         QuotedLine: {
             /** @description Position of the line in the request. */
@@ -2108,6 +2156,54 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LoyaltyInfo"];
                 };
+            };
+        };
+    };
+    v1_notifications_devices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PushDeviceInputRequest"];
+                "multipart/form-data": components["schemas"]["PushDeviceInputRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_notifications_devices_remove_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceRemoveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PushDeviceRemoveRequest"];
+                "multipart/form-data": components["schemas"]["PushDeviceRemoveRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

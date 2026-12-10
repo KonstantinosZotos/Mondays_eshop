@@ -314,6 +314,10 @@ TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
 # websites use their own browser key.) Empty = no address search in the app.
 GOOGLE_PLACES_SERVER_KEY = env("GOOGLE_PLACES_SERVER_KEY", default="")
 
+# Order notifications to the app go through Expo's push service. Only needed
+# if "enhanced push security" is switched on at expo.dev (an access token).
+EXPO_ACCESS_TOKEN = env("EXPO_ACCESS_TOKEN", default="")
+
 # OpenAPI description of the API, shown at /api/docs/
 SPECTACULAR_SETTINGS = {
     "TITLE": "Mondays API",

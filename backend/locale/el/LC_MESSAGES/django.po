@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 18:51+0200\n"
+"POT-Creation-Date: 2026-12-09 17:12+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -207,7 +207,7 @@ msgstr[1] ""
 "%(catalogue)s: προστέθηκαν %(count)d προϊόντα ως μη διαθέσιμα με 0,00 €. "
 "Ορίστε τιμές και τσεκάρετε «διαθέσιμο»."
 
-#: apps/catalog/admin.py:223 apps/notifications/models.py:32
+#: apps/catalog/admin.py:223 apps/notifications/models.py:33
 #: apps/orders/models.py:104 apps/xqpos/models.py:26
 msgid "status"
 msgstr "κατάσταση"
@@ -844,7 +844,7 @@ msgid "points per item"
 msgstr "πόντοι ανά τεμάχιο"
 
 #: apps/loyalty/models.py:171 apps/loyalty/models.py:329
-#: apps/promotions/models.py:188
+#: apps/notifications/models.py:62 apps/promotions/models.py:188
 msgid "customer"
 msgstr "πελάτης"
 
@@ -911,7 +911,7 @@ msgid "+ added, - taken."
 msgstr "+ προστέθηκαν, - αφαιρέθηκαν."
 
 #: apps/loyalty/models.py:216 apps/loyalty/models.py:366
-#: apps/notifications/models.py:25 apps/orders/models.py:160
+#: apps/notifications/models.py:26 apps/orders/models.py:160
 #: apps/orders/models.py:180 apps/orders/models.py:242
 #: apps/orders/models.py:278 apps/promotions/models.py:180
 #: apps/xqpos/models.py:23
@@ -1060,52 +1060,149 @@ msgstr "Η κάρτα σφραγίδων σας άλλαξε. Ελέγξτε τ�
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
 
-#: apps/notifications/models.py:15
+#: apps/notifications/models.py:16
 msgid "Queued"
 msgstr "Σε αναμονή"
 
-#: apps/notifications/models.py:16 apps/xqpos/models.py:18
+#: apps/notifications/models.py:17 apps/xqpos/models.py:18
 msgid "Sent"
 msgstr "Στάλθηκε"
 
-#: apps/notifications/models.py:17 apps/orders/models.py:57
+#: apps/notifications/models.py:18 apps/orders/models.py:57
 msgid "Failed"
 msgstr "Απέτυχε"
 
-#: apps/notifications/models.py:27
+#: apps/notifications/models.py:28
 msgid "recipient"
 msgstr "παραλήπτης"
 
-#: apps/notifications/models.py:28 apps/notifications/models.py:38
+#: apps/notifications/models.py:29 apps/notifications/models.py:39
 #: apps/orders/models.py:314 apps/promotions/models.py:190
 #: apps/stores/models.py:35 apps/website/models.py:139
 msgid "email"
 msgstr "email"
 
-#: apps/notifications/models.py:28
+#: apps/notifications/models.py:29
 msgid "e.g. order_accepted"
 msgstr "π.χ. order_accepted"
 
-#: apps/notifications/models.py:29 apps/orders/models.py:110
+#: apps/notifications/models.py:30 apps/orders/models.py:110
 #: apps/website/models.py:145
 msgid "language"
 msgstr "γλώσσα"
 
-#: apps/notifications/models.py:30
+#: apps/notifications/models.py:31
 msgid "subject"
 msgstr "θέμα"
 
-#: apps/notifications/models.py:34
+#: apps/notifications/models.py:35
 msgid "error"
 msgstr "σφάλμα"
 
-#: apps/notifications/models.py:35 apps/xqpos/models.py:38
+#: apps/notifications/models.py:36 apps/xqpos/models.py:38
 msgid "sent at"
 msgstr "στάλθηκε"
 
-#: apps/notifications/models.py:39
+#: apps/notifications/models.py:40
 msgid "email log"
 msgstr "αρχείο email"
+
+#: apps/notifications/models.py:64
+msgid "push token"
+msgstr "κωδικός ειδοποιήσεων"
+
+#: apps/notifications/models.py:65
+msgid "platform"
+msgstr "πλατφόρμα"
+
+#: apps/notifications/models.py:68
+msgid "phone with the app"
+msgstr "κινητό με την εφαρμογή"
+
+#: apps/notifications/models.py:69
+msgid "phones with the app"
+msgstr "κινητά με την εφαρμογή"
+
+#: apps/notifications/models.py:82
+msgid "accepted (with the time)"
+msgstr "αποδοχή (με την ώρα)"
+
+#: apps/notifications/models.py:83
+msgid "ready for pickup"
+msgstr "έτοιμη για παραλαβή"
+
+#: apps/notifications/models.py:84
+msgid "on its way"
+msgstr "καθ' οδόν"
+
+#: apps/notifications/models.py:85
+msgid "rejected"
+msgstr "απόρριψη"
+
+#: apps/notifications/models.py:86
+msgid "no answer from the store"
+msgstr "χωρίς απάντηση από το κατάστημα"
+
+#: apps/notifications/models.py:87
+msgid "cancelled"
+msgstr "ακύρωση"
+
+#: apps/notifications/models.py:88
+msgid "new time"
+msgstr "νέα ώρα"
+
+#: apps/notifications/models.py:89
+msgid "completed"
+msgstr "ολοκλήρωση"
+
+#: apps/notifications/models.py:92 apps/notifications/models.py:93
+msgid "order notification settings"
+msgstr "ρυθμίσεις ειδοποιήσεων παραγγελιών"
+
+#: apps/notifications/models.py:96
+msgid "Order notifications"
+msgstr "Ειδοποιήσεις παραγγελιών"
+
+#: apps/notifications/push.py:50
+#, python-format
+msgid "%(store)s accepted your order · arrives around %(time)s"
+msgstr "Το %(store)s αποδέχτηκε την παραγγελία σας · έρχεται γύρω στις %(time)s"
+
+#: apps/notifications/push.py:52
+#, python-format
+msgid "%(store)s accepted your order · ready around %(time)s"
+msgstr "Το %(store)s αποδέχτηκε την παραγγελία σας · έτοιμη γύρω στις %(time)s"
+
+#: apps/notifications/push.py:54
+msgid "Your order is ready for pickup."
+msgstr "Η παραγγελία σας είναι έτοιμη για παραλαβή."
+
+#: apps/notifications/push.py:55
+msgid "Your order is on its way."
+msgstr "Η παραγγελία σας είναι καθ' οδόν."
+
+#: apps/notifications/push.py:56
+#, python-format
+msgid "Sorry, %(store)s can't take your order."
+msgstr "Δυστυχώς, το %(store)s δεν μπορεί να εκτελέσει την παραγγελία σας."
+
+#: apps/notifications/push.py:57
+#, python-format
+msgid "%(store)s didn't respond in time, so the order was cancelled."
+msgstr "Το %(store)s δεν απάντησε εγκαίρως, οπότε η παραγγελία ακυρώθηκε."
+
+#: apps/notifications/push.py:58
+msgid "Your order was cancelled."
+msgstr "Η παραγγελία σας ακυρώθηκε."
+
+#: apps/notifications/push.py:59
+#, python-format
+msgid "New time for your order: %(time)s"
+msgstr "Νέα ώρα για την παραγγελία σας: %(time)s"
+
+#: apps/notifications/push.py:60
+msgid "Your order is complete. Enjoy!"
+msgstr "Η παραγγελία σας ολοκληρώθηκε. Καλή απόλαυση!"
 
 #: apps/notifications/templates/emails/orders/_button.html:3
 #: apps/notifications/templates/emails/orders/order_accepted.txt:7
@@ -1717,11 +1814,11 @@ msgstr "Ακύρωση παραγγελίας"
 msgid "No actions: the order is finished."
 msgstr "Καμία ενέργεια: η παραγγελία έχει ολοκληρωθεί."
 
-#: apps/orders/views.py:64
+#: apps/orders/views.py:65
 msgid "Something went wrong. Please try again."
 msgstr "Κάτι πήγε στραβά. Δοκιμάστε ξανά."
 
-#: apps/orders/views.py:69
+#: apps/orders/views.py:76
 msgid "Please confirm that you're not a robot and try again."
 msgstr "Επιβεβαιώστε ότι δεν είστε ρομπότ και δοκιμάστε ξανά."
 
@@ -1737,23 +1834,23 @@ msgstr "Έγινε αποδοχή αυτόματα."
 msgid "The time can only change after the order is accepted."
 msgstr "Ο χρόνος αλλάζει μόνο αφού γίνει δεκτή η παραγγελία."
 
-#: apps/orders/workflow.py:150
+#: apps/orders/workflow.py:151
 msgid "The order can't be cancelled any more. Please call the store."
 msgstr "Η παραγγελία δεν μπορεί πλέον να ακυρωθεί. Καλέστε το κατάστημα."
 
-#: apps/orders/workflow.py:151
+#: apps/orders/workflow.py:152
 msgid "Cancelled by the customer."
 msgstr "Ακυρώθηκε από τον πελάτη."
 
-#: apps/orders/workflow.py:165
+#: apps/orders/workflow.py:166
 msgid "No answer from the store in time."
 msgstr "Το κατάστημα δεν απάντησε εγκαίρως."
 
-#: apps/orders/workflow.py:197
+#: apps/orders/workflow.py:198
 msgid "Completed automatically."
 msgstr "Ολοκληρώθηκε αυτόματα."
 
-#: apps/orders/workflow.py:260
+#: apps/orders/workflow.py:261
 #, python-format
 msgid "This order can't go from “%(from)s” to “%(to)s”."
 msgstr "Η παραγγελία δεν μπορεί να περάσει από «%(from)s» σε «%(to)s»."
@@ -2184,7 +2281,10 @@ msgstr "αυτόματη αποδοχή παραγγελιών"
 msgid ""
 "New orders are accepted at once with the default pickup or delivery time. "
 "Store staff can also switch this from the portal."
-msgstr "Οι νέες παραγγελίες γίνονται αποδεκτές αμέσως, με τον προεπιλεγμένο χρόνο παραλαβής ή παράδοσης. Το προσωπικό του καταστήματος μπορεί να το αλλάξει και από το portal."
+msgstr ""
+"Οι νέες παραγγελίες γίνονται αποδεκτές αμέσως, με τον προεπιλεγμένο χρόνο "
+"παραλαβής ή παράδοσης. Το προσωπικό του καταστήματος μπορεί να το αλλάξει "
+"και από το portal."
 
 #: apps/stores/models.py:89
 msgid "send orders to xqpos"
@@ -2196,7 +2296,11 @@ msgid ""
 "in the server's .env: XQPOS_<NAME>_X4ID and XQPOS_<NAME>_APIKEY, where "
 "<NAME> is the slug without “mondays-”, in capitals with _ (mondays-agia-"
 "paraskevi → AGIA_PARASKEVI)."
-msgstr "Οι αποδεκτές παραγγελίες πηγαίνουν στο POS xqpos του καταστήματος. Τα κλειδιά xqpos του καταστήματος πρέπει να υπάρχουν στο .env του server: XQPOS_<NAME>_X4ID και XQPOS_<NAME>_APIKEY, όπου <NAME> το slug χωρίς «mondays-», με κεφαλαία και _ (mondays-agia-paraskevi → AGIA_PARASKEVI)."
+msgstr ""
+"Οι αποδεκτές παραγγελίες πηγαίνουν στο POS xqpos του καταστήματος. Τα "
+"κλειδιά xqpos του καταστήματος πρέπει να υπάρχουν στο .env του server: "
+"XQPOS_<NAME>_X4ID και XQPOS_<NAME>_APIKEY, όπου <NAME> το slug χωρίς "
+"«mondays-», με κεφαλαία και _ (mondays-agia-paraskevi → AGIA_PARASKEVI)."
 
 #: apps/stores/models.py:98
 msgid "online orders paused until"

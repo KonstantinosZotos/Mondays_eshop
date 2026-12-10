@@ -74,6 +74,17 @@ through the address search), links the website's legal pages, and **deletes
 the account** inside the app, which Google Play and the App Store require.
 Every sheet has ✕ to close it, besides swiping it down.
 
+**Notifications (phase 4).** The app gets a push token from Expo's push
+service and registers it with the customer's login
+(`POST /notifications/devices/`, removed at logout through `/devices/remove/`).
+`notifications/push.py` sends on order updates in the order's language, in the
+background like the emails; which updates notify is a one-row admin setting
+(`PushSettings`: accepted with the time, ready, on its way, rejected, no
+answer, cancelled on; new time and completed off). Uninstalled apps
+(`DeviceNotRegistered`) are forgotten. The app asks permission **after the
+first order**, with the reason, once (iPhones only ever show the question
+once). Tapping a notification opens the order.
+
 **Tests.** Jest with `jest-expo` and React Native Testing Library: screens
 are rendered in memory against a fake API and fake storage.
 

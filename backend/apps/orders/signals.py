@@ -13,3 +13,6 @@ order_placed = Signal()
 
 # Sent with order=<Order>, from_status and to_status after a status change.
 order_status_changed = Signal()
+
+# Sent with order=<Order> after the store sets a new time for an accepted order.
+order_estimate_changed = Signal()

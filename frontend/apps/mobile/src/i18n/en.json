@@ -135,7 +135,12 @@
     "accountDeleted": "Your account was deleted.",
     "newAddress": "New address",
     "editAddress": "Edit address",
-    "findAddressFirst": "Search for the address first."
+    "findAddressFirst": "Search for the address first.",
+    "pushAsk": "Get a notification when the store accepts your order and when it's ready?",
+    "pushYes": "Yes, notify me",
+    "pushNotNow": "Not now",
+    "pushOn": "We'll notify you about your order.",
+    "pushChannel": "Orders"
   },
   "setup": {
     "title": "How would you like to order?",
