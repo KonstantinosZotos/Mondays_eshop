@@ -1,7 +1,7 @@
 /**
- * The legal pages. The documents are the current mondayscafe.gr's, word for
- * word, in src/content/legal/*.el.md (only fixed: two links that pointed to
- * other websites). They exist in Greek only: the English pages say so and
+ * The legal pages. The documents are the previous mondayscafe.gr's, in
+ * src/content/legal/*.el.md (fixed: two links that pointed to other websites;
+ * added 2026-12: the app section and the service providers in privacy). They exist in Greek only: the English pages say so and
  * show the Greek text, which is the one that applies.
  */
 import cookies from './legal/cookies.el.md?raw'
