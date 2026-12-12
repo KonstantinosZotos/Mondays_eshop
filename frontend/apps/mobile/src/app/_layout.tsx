@@ -33,6 +33,9 @@ void SplashScreen.preventAutoHideAsync()
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
 })
+// The API answers in the app's language (product, card and store names), so
+// after a switch everything already loaded is fetched again in the new one.
+i18n.on('languageChanged', () => void queryClient.invalidateQueries())
 
 async function loadSaved(): Promise<void> {
   await Promise.all([loadLanguage(), sessionToken.load(), savedSetup.load(), loadSavedCart()])
@@ -77,6 +80,8 @@ function sheet(title: string) {
   return {
     title,
     presentation: 'modal' as const,
+    // Android opens these full-screen and adds a back arrow; ✕ already closes.
+    headerBackVisible: false,
     headerRight: () => <CloseButton onPress={() => router.back()} />,
   }
 }

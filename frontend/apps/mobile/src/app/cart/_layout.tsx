@@ -23,7 +23,10 @@ export default function CartLayout() {
         headerRight: () => <CloseButton onPress={() => navigation.getParent()?.goBack()} />,
       })}
     >
-      <Stack.Screen name="index" options={{ title: t('cart.title') }} />
+      <Stack.Screen
+        name="index"
+        options={{ title: t('cart.title'), headerBackVisible: false }} // ✕ closes
+      />
       <Stack.Screen
         name="checkout"
         options={{ title: t('checkout.title'), headerBackTitle: t('cart.view') }}
