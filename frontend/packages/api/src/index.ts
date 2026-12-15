@@ -58,6 +58,7 @@ export type PortalAction = Schemas['PortalActionEnum']
 export type Board = Schemas['Board']
 export type Stock = Schemas['Stock']
 export type StockSection = Schemas['StockSection']
+export type StockItem = Schemas['StockItem']
 
 /** Thrown when the API answers with an error status (4xx/5xx). */
 export class ApiError extends Error {

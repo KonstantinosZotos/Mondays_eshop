@@ -15,6 +15,7 @@ Every list HQ arranges has a `sort_order` (smaller first). Admin lets HQ type
 the number or drag rows into place.
 """
 
+from datetime import datetime
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -377,8 +378,19 @@ class ModifierChildGroup(models.Model):
 # --- Out of stock (store staff) --------------------------------------------------------
 
 
+def out_of_stock_at(at: datetime) -> Q:
+    """
+    Availability rows that are out of stock at `at`: those "until" a later
+    moment, and those with no end (out of stock until staff turn them back on).
+    """
+    return Q(unavailable_until__isnull=True) | Q(unavailable_until__gt=at)
+
+
 class StoreProductAvailability(TimeStampedModel):
-    """A product is out of stock in a store until `unavailable_until`."""
+    """
+    A product is out of stock in a store until `unavailable_until`, or, when
+    that is empty, until the store turns it back on.
+    """
 
     store = models.ForeignKey(
         Store,
@@ -392,7 +404,12 @@ class StoreProductAvailability(TimeStampedModel):
         related_name="store_unavailability",
         verbose_name=_("product"),
     )
-    unavailable_until = models.DateTimeField(_("out of stock until"))
+    unavailable_until = models.DateTimeField(
+        _("out of stock until"),
+        null=True,
+        blank=True,
+        help_text=_("Empty: out of stock until the store turns it back on."),
+    )
 
     class Meta:
         verbose_name = _("out-of-stock product")
@@ -409,7 +426,10 @@ class StoreProductAvailability(TimeStampedModel):
 
 
 class StoreModifierAvailability(TimeStampedModel):
-    """A modifier is out of stock in a store until `unavailable_until` (oat milk ran out)."""
+    """
+    A modifier is out of stock in a store (oat milk ran out) until
+    `unavailable_until`, or, when that is empty, until the store turns it back on.
+    """
 
     store = models.ForeignKey(
         Store,
@@ -423,7 +443,12 @@ class StoreModifierAvailability(TimeStampedModel):
         related_name="store_unavailability",
         verbose_name=_("modifier"),
     )
-    unavailable_until = models.DateTimeField(_("out of stock until"))
+    unavailable_until = models.DateTimeField(
+        _("out of stock until"),
+        null=True,
+        blank=True,
+        help_text=_("Empty: out of stock until the store turns it back on."),
+    )
 
     class Meta:
         verbose_name = _("out-of-stock modifier")

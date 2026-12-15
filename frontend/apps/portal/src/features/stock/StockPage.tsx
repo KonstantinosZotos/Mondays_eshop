@@ -1,9 +1,10 @@
 /**
- * "Out of stock today" switches for products and options. Marked items come
- * back by themselves when the store closes (the server sets "until closing").
+ * Out-of-stock switches for products and options. Pressing an available item
+ * asks how long: until closing (it comes back by itself) or until staff turn
+ * it back on. Pressing an out-of-stock item makes it available at once.
  * The search box at the top filters both lists as you type.
  */
-import { type StockSection, unwrap } from '@mondays/api'
+import { type StockItem, type StockSection, unwrap } from '@mondays/api'
 import { formatTime, matchesSearch } from '@mondays/web'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -14,11 +15,14 @@ import { api } from '../../lib/api'
 import { T } from '../../texts'
 
 type Kind = 'products' | 'modifiers'
+type Until = 'closing' | 'reactivated'
 
 export function StockPage() {
   const { slug = '' } = useParams()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
+  // The item whose "how long?" choice is open (one at a time).
+  const [choosing, setChoosing] = useState<{ kind: Kind; id: number } | null>(null)
   const stock = useQuery({
     queryKey: ['stock', slug],
     queryFn: async ({ signal }) =>
@@ -30,8 +34,9 @@ export function StockPage() {
       ),
   })
   const toggle = useMutation({
-    mutationFn: async ({ kind, id, available }: { kind: Kind; id: number; available: boolean }) => {
-      const body = { available }
+    mutationFn: async (change: { kind: Kind; id: number; available: boolean; until?: Until }) => {
+      const { kind, id, available, until } = change
+      const body = available ? { available } : { available, until }
       if (kind === 'products') {
         await api.POST('/api/v1/portal/stores/{slug}/stock/products/{product_id}/', {
           params: { path: { slug, product_id: id } },
@@ -49,6 +54,11 @@ export function StockPage() {
 
   if (stock.isPending) return <Spinner />
   if (!stock.data) return <p className="p-4">{T.error}</p>
+  const closesAt = stock.data.closes_at ? formatTime(stock.data.closes_at, 'el') : null
+  const markOut = (kind: Kind, id: number, until: Until) => {
+    toggle.mutate({ kind, id, available: false, until })
+    setChoosing(null)
+  }
 
   const lists = [
     { kind: 'products' as Kind, title: T.products, sections: filter(stock.data.products, search) },
@@ -95,29 +105,60 @@ export function StockPage() {
                 <h3 className="mb-2 font-bold text-cocoa-600">{section.name}</h3>
                 <ul className="divide-y divide-stone-100">
                   {section.items.map((item) => {
-                    const available = item.unavailable_until === null
+                    const available = !item.out_of_stock
+                    const open = choosing?.kind === kind && choosing.id === item.id
                     return (
-                      <li key={item.id} className="flex items-center justify-between gap-3 py-2">
-                        <span className={available ? '' : 'text-stone-400 line-through'}>
-                          {item.name}
-                        </span>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={available}
-                          aria-label={item.name}
-                          disabled={toggle.isPending}
-                          onClick={() =>
-                            toggle.mutate({ kind, id: item.id, available: !available })
-                          }
-                          className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
-                            available ? 'bg-brand-100 text-brand-800' : 'bg-red-100 text-red-800'
-                          }`}
-                        >
-                          {available
-                            ? T.available
-                            : T.outOfStockUntil(formatTime(item.unavailable_until!, 'el'))}
-                        </button>
+                      <li key={item.id} className="py-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className={available ? '' : 'text-stone-400 line-through'}>
+                            {item.name}
+                          </span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={available}
+                            aria-expanded={available ? open : undefined}
+                            aria-label={item.name}
+                            disabled={toggle.isPending}
+                            onClick={() =>
+                              available
+                                ? setChoosing(open ? null : { kind, id: item.id })
+                                : toggle.mutate({ kind, id: item.id, available: true })
+                            }
+                            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${switchColour(item)}`}
+                          >
+                            {switchLabel(item)}
+                          </button>
+                        </div>
+                        {open && (
+                          <div
+                            role="group"
+                            aria-label={T.howLongOut(item.name)}
+                            className="mt-2 flex flex-col items-end gap-2 text-sm"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => markOut(kind, item.id, 'closing')}
+                              className="rounded-full bg-red-100 px-3 py-2 font-semibold text-red-800"
+                            >
+                              {T.untilClosing(closesAt)}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => markOut(kind, item.id, 'reactivated')}
+                              className="rounded-full bg-red-200 px-3 py-2 font-semibold text-red-900"
+                            >
+                              {T.untilReactivated}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setChoosing(null)}
+                              className="px-3 py-1 text-stone-600 underline"
+                            >
+                              {T.cancel}
+                            </button>
+                          </div>
+                        )}
                       </li>
                     )
                   })}
@@ -129,6 +170,18 @@ export function StockPage() {
       ))}
     </main>
   )
+}
+
+function switchLabel(item: StockItem): string {
+  if (!item.out_of_stock) return T.available
+  if (item.unavailable_until === null) return T.outOfStockUntilReactivated
+  return T.outOfStockUntil(formatTime(item.unavailable_until, 'el'))
+}
+
+/** Green when available; red until closing; a stronger red until reactivated. */
+function switchColour(item: StockItem): string {
+  if (!item.out_of_stock) return 'bg-brand-100 text-brand-800'
+  return item.unavailable_until === null ? 'bg-red-200 text-red-900' : 'bg-red-100 text-red-800'
 }
 
 /**

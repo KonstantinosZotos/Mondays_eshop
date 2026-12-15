@@ -820,7 +820,8 @@ paths:
   /api/v1/portal/stores/{slug}/stock/modifiers/{modifier_id}/:
     post:
       operationId: v1_portal_stores_stock_modifiers_create
-      description: Mark an option out of stock (until closing) or back in stock.
+      description: Mark an option out of stock (until closing or until reactivated)
+        or back in stock.
       parameters:
       - in: path
         name: modifier_id
@@ -855,7 +856,8 @@ paths:
   /api/v1/portal/stores/{slug}/stock/products/{product_id}/:
     post:
       operationId: v1_portal_stores_stock_products_create
-      description: Mark a product out of stock (until closing) or back in stock.
+      description: Mark a product out of stock (until closing or until reactivated)
+        or back in stock.
       parameters:
       - in: path
         name: product_id
@@ -1256,8 +1258,16 @@ components:
       properties:
         available:
           type: boolean
-          description: false = out of stock until the store closes today; true = back
-            in stock.
+          description: false = out of stock; true = back in stock.
+        until:
+          allOf:
+          - $ref: '#/components/schemas/UntilEnum'
+          default: closing
+          description: |-
+            When out of stock: until the store closes today, or until turned back on.
+
+            * `closing` - closing
+            * `reactivated` - reactivated
       required:
       - available
     Board:
@@ -3471,7 +3481,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockSection'
+        closes_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When “until closing” ends today (shown on the button).
       required:
+      - closes_at
       - modifiers
       - products
     StockItem:
@@ -3481,13 +3497,18 @@ components:
           type: integer
         name:
           type: string
+        out_of_stock:
+          type: boolean
         unavailable_until:
           type: string
           format: date-time
           nullable: true
+          description: When it comes back by itself; null while out of stock = until
+            reactivated.
       required:
       - id
       - name
+      - out_of_stock
       - unavailable_until
     StockSection:
       type: object
@@ -3706,6 +3727,14 @@ components:
       - id
       - main_text
       - secondary_text
+    UntilEnum:
+      enum:
+      - closing
+      - reactivated
+      type: string
+      description: |-
+        * `closing` - closing
+        * `reactivated` - reactivated
     WeekdayEnum:
       enum:
       - 0

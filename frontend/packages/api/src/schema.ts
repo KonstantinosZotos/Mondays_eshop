@@ -497,7 +497,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Mark an option out of stock (until closing) or back in stock. */
+        /** @description Mark an option out of stock (until closing or until reactivated) or back in stock. */
         post: operations["v1_portal_stores_stock_modifiers_create"];
         delete?: never;
         options?: never;
@@ -514,7 +514,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Mark a product out of stock (until closing) or back in stock. */
+        /** @description Mark a product out of stock (until closing or until reactivated) or back in stock. */
         post: operations["v1_portal_stores_stock_products_create"];
         delete?: never;
         options?: never;
@@ -737,8 +737,16 @@ export interface components {
             enabled: boolean;
         };
         AvailabilityInputRequest: {
-            /** @description false = out of stock until the store closes today; true = back in stock. */
+            /** @description false = out of stock; true = back in stock. */
             available: boolean;
+            /**
+             * @description When out of stock: until the store closes today, or until turned back on.
+             *
+             *     * `closing` - closing
+             *     * `reactivated` - reactivated
+             * @default closing
+             */
+            until?: components["schemas"]["UntilEnum"];
         };
         Board: {
             /**
@@ -1757,11 +1765,20 @@ export interface components {
         Stock: {
             products: components["schemas"]["StockSection"][];
             modifiers: components["schemas"]["StockSection"][];
+            /**
+             * Format: date-time
+             * @description When “until closing” ends today (shown on the button).
+             */
+            closes_at: string | null;
         };
         StockItem: {
             id: number;
             name: string;
-            /** Format: date-time */
+            out_of_stock: boolean;
+            /**
+             * Format: date-time
+             * @description When it comes back by itself; null while out of stock = until reactivated.
+             */
             unavailable_until: string | null;
         };
         StockSection: {
@@ -1859,6 +1876,12 @@ export interface components {
             /** @description e.g. "Athina, Greece" */
             secondary_text: string;
         };
+        /**
+         * @description * `closing` - closing
+         *     * `reactivated` - reactivated
+         * @enum {string}
+         */
+        UntilEnum: "closing" | "reactivated";
         /**
          * @description * `0` - Monday
          *     * `1` - Tuesday

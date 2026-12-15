@@ -268,9 +268,11 @@ def test_stock_lists_products_and_options_and_toggles_them(staff_client, kallith
 
     product = stock["products"][0]["items"][0]
     assert product["name"] == "Φρέντο Εσπρέσο"
+    assert product["out_of_stock"] is True
     assert product["unavailable_until"] == "2026-12-07T21:00:00+02:00"  # until closing
+    assert stock["closes_at"] == "2026-12-07T21:00:00+02:00"
     milk = next(section for section in stock["modifiers"] if section["name"] == "Milk")
-    assert {i["name"]: bool(i["unavailable_until"]) for i in milk["items"]} == {
+    assert {i["name"]: i["out_of_stock"] for i in milk["items"]} == {
         "Fresh milk": False,
         "Oat milk": True,
     }
@@ -281,4 +283,35 @@ def test_stock_lists_products_and_options_and_toggles_them(staff_client, kallith
         format="json",
     )
     stock = staff_client.get(reverse("portal:stock", args=["kallithea"])).json()
-    assert stock["products"][0]["items"][0]["unavailable_until"] is None
+    assert stock["products"][0]["items"][0]["out_of_stock"] is False
+
+
+@time_machine.travel(NOON, tick=False)
+def test_stock_can_stay_out_until_reactivated(staff_client, kallithea):
+    freddo = make_freddo(kallithea)
+    url = reverse("portal:product-availability", args=["kallithea", freddo.product.pk])
+
+    response = staff_client.post(url, {"available": False, "until": "reactivated"}, format="json")
+
+    assert response.status_code == 204
+    item = staff_client.get(reverse("portal:stock", args=["kallithea"])).json()["products"][0][
+        "items"
+    ][0]
+    assert item["out_of_stock"] is True
+    assert item["unavailable_until"] is None  # no end: until turned back on
+    with time_machine.travel(NOON + timedelta(days=2), tick=False):
+        later = staff_client.get(reverse("portal:stock", args=["kallithea"])).json()
+    assert later["products"][0]["items"][0]["out_of_stock"] is True
+
+    staff_client.post(url, {"available": True}, format="json")
+    back = staff_client.get(reverse("portal:stock", args=["kallithea"])).json()
+    assert back["products"][0]["items"][0]["out_of_stock"] is False
+
+
+def test_stock_until_must_be_closing_or_reactivated(staff_client, kallithea):
+    freddo = make_freddo(kallithea)
+    url = reverse("portal:product-availability", args=["kallithea", freddo.product.pk])
+
+    response = staff_client.post(url, {"available": False, "until": "tomorrow"}, format="json")
+
+    assert response.status_code == 400

@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from apps.catalog import services
-from apps.catalog.models import CatalogueProduct, StoreProductAvailability
+from apps.catalog.models import CatalogueProduct, StoreProductAvailability, out_of_stock_at
 from apps.catalog.tests.factories import make_catalogue, make_product, set_price
 from apps.stores.hours import STORE_TIMEZONE
 from apps.stores.tests.factories import make_store
@@ -34,6 +34,25 @@ def test_marking_again_updates_the_time_instead_of_adding_a_row():
     services.product_mark_unavailable(store=store, product=product, until=later)
 
     assert StoreProductAvailability.objects.get().unavailable_until == later
+
+
+@time_machine.travel(MONDAY_10AM)
+def test_out_of_stock_until_reactivated_has_no_end():
+    store, product = make_store(open_every_day=(time(7), time(21))), make_product()
+
+    entry = services.product_mark_unavailable(store=store, product=product, indefinitely=True)
+
+    assert entry.unavailable_until is None
+
+
+def test_until_reactivated_stays_out_of_stock_days_later():
+    store, product = make_store(), make_product()
+    services.product_mark_unavailable(store=store, product=product, indefinitely=True)
+
+    in_a_week = timezone.now() + timedelta(days=7)
+    still_out = StoreProductAvailability.objects.filter(out_of_stock_at(in_a_week))
+
+    assert list(still_out.values_list("product_id", flat=True)) == [product.pk]
 
 
 def test_until_in_the_past_is_rejected():

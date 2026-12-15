@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 17:12+0200\n"
+"POT-Creation-Date: 2026-12-15 23:58+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -145,54 +145,54 @@ msgstr "Στείλτε και γεωγραφικό πλάτος και μήκο�
 msgid "Incorrect password."
 msgstr "Λάθος κωδικός πρόσβασης."
 
-#: apps/catalog/admin.py:65
+#: apps/catalog/admin.py:66
 msgid "Modifier groups (drag to re-order)"
 msgstr "Ομάδες επιλογών (σύρετε για αλλαγή σειράς)"
 
-#: apps/catalog/admin.py:92
+#: apps/catalog/admin.py:93
 msgid "Sales"
 msgstr "Πωλήσεις"
 
-#: apps/catalog/admin.py:111
+#: apps/catalog/admin.py:112
 msgid "Options (drag to re-order; open one to give it nested groups)"
 msgstr ""
 "Επιλογές (σύρετε για αλλαγή σειράς· ανοίξτε μία για να της δώσετε "
 "εμφωλευμένες ομάδες)"
 
-#: apps/catalog/admin.py:125
+#: apps/catalog/admin.py:126
 msgid "Menu import"
 msgstr "Εισαγωγή μενού"
 
-#: apps/catalog/admin.py:134
+#: apps/catalog/admin.py:135
 msgid "Nested groups: choosing this option opens them"
 msgstr "Εμφωλευμένες ομάδες: ανοίγουν όταν διαλεχτεί αυτή η επιλογή"
 
-#: apps/catalog/admin.py:140
+#: apps/catalog/admin.py:141
 msgid "Different price in a catalogue"
 msgstr "Διαφορετική τιμή σε κατάλογο"
 
-#: apps/catalog/admin.py:160
+#: apps/catalog/admin.py:161
 msgid "Display"
 msgstr "Εμφάνιση"
 
-#: apps/catalog/admin.py:170
+#: apps/catalog/admin.py:171
 msgid "Stores using this catalogue (a store uses one catalogue)"
 msgstr "Καταστήματα με αυτόν τον κατάλογο (κάθε κατάστημα έχει έναν κατάλογο)"
 
-#: apps/catalog/admin.py:185
+#: apps/catalog/admin.py:186
 msgid "Modifier prices that differ from the default"
 msgstr "Τιμές επιλογών διαφορετικές από την προεπιλογή"
 
-#: apps/catalog/admin.py:197 apps/catalog/models.py:136
+#: apps/catalog/admin.py:198 apps/catalog/models.py:137
 #: apps/promotions/models.py:99 apps/stores/models.py:112
 msgid "stores"
 msgstr "καταστήματα"
 
-#: apps/catalog/admin.py:201
+#: apps/catalog/admin.py:202
 msgid "Add all active products missing from the catalogue"
 msgstr "Προσθήκη όλων των ενεργών προϊόντων που λείπουν από τον κατάλογο"
 
-#: apps/catalog/admin.py:208
+#: apps/catalog/admin.py:209
 #, python-format
 msgid ""
 "%(catalogue)s: added %(count)d product as unavailable at €0.00. Set its "
@@ -207,18 +207,22 @@ msgstr[1] ""
 "%(catalogue)s: προστέθηκαν %(count)d προϊόντα ως μη διαθέσιμα με 0,00 €. "
 "Ορίστε τιμές και τσεκάρετε «διαθέσιμο»."
 
-#: apps/catalog/admin.py:223 apps/notifications/models.py:33
+#: apps/catalog/admin.py:224 apps/notifications/models.py:33
 #: apps/orders/models.py:104 apps/xqpos/models.py:26
 msgid "status"
 msgstr "κατάσταση"
 
-#: apps/catalog/admin.py:227
+#: apps/catalog/admin.py:228
 msgid "Still out of stock"
 msgstr "Ακόμα εξαντλημένα"
 
-#: apps/catalog/admin.py:227
+#: apps/catalog/admin.py:228
 msgid "Back in stock"
 msgstr "Ξανά διαθέσιμα"
+
+#: apps/catalog/admin.py:241 apps/catalog/admin.py:250
+msgid "Until turned back on"
+msgstr "Μέχρι να ενεργοποιηθεί ξανά"
 
 #: apps/catalog/apps.py:10
 msgid "Catalog"
@@ -257,78 +261,78 @@ msgstr "Το κατάστημα δεν προσφέρει αυτή την επι
 msgid "The minimum order for delivery isn't reached."
 msgstr "Δεν έχει συμπληρωθεί η ελάχιστη παραγγελία για παράδοση."
 
-#: apps/catalog/models.py:52 apps/website/models.py:67
+#: apps/catalog/models.py:53 apps/website/models.py:67
 #: apps/website/models.py:121
 msgid "sort order"
 msgstr "σειρά"
 
-#: apps/catalog/models.py:52 apps/website/models.py:67
+#: apps/catalog/models.py:53 apps/website/models.py:67
 msgid "Smaller numbers come first."
 msgstr "Οι μικρότεροι αριθμοί εμφανίζονται πρώτοι."
 
-#: apps/catalog/models.py:60 apps/catalog/models.py:90
-#: apps/catalog/models.py:133 apps/catalog/models.py:211
-#: apps/catalog/models.py:264 apps/loyalty/models.py:25
+#: apps/catalog/models.py:61 apps/catalog/models.py:91
+#: apps/catalog/models.py:134 apps/catalog/models.py:212
+#: apps/catalog/models.py:265 apps/loyalty/models.py:25
 #: apps/loyalty/models.py:140 apps/loyalty/models.py:255
 #: apps/stores/models.py:32 apps/stores/models.py:196
 #: apps/website/models.py:138
 msgid "name"
 msgstr "όνομα"
 
-#: apps/catalog/models.py:61 apps/stores/models.py:33
+#: apps/catalog/models.py:62 apps/stores/models.py:33
 msgid "slug"
 msgstr "slug"
 
-#: apps/catalog/models.py:63 apps/catalog/models.py:93
+#: apps/catalog/models.py:64 apps/catalog/models.py:94
 msgid "image"
 msgstr "εικόνα"
 
-#: apps/catalog/models.py:66 apps/catalog/models.py:117
-#: apps/catalog/models.py:139 apps/catalog/models.py:284
+#: apps/catalog/models.py:67 apps/catalog/models.py:118
+#: apps/catalog/models.py:140 apps/catalog/models.py:285
 #: apps/loyalty/models.py:27 apps/loyalty/models.py:257
 #: apps/promotions/models.py:133 apps/stores/models.py:107
 #: apps/stores/models.py:198
 msgid "active"
 msgstr "ενεργό"
 
-#: apps/catalog/models.py:69 apps/catalog/models.py:88 apps/website/admin.py:45
+#: apps/catalog/models.py:70 apps/catalog/models.py:89 apps/website/admin.py:45
 msgid "category"
 msgstr "κατηγορία"
 
-#: apps/catalog/models.py:70 apps/loyalty/models.py:147
+#: apps/catalog/models.py:71 apps/loyalty/models.py:147
 #: apps/promotions/models.py:110
 msgid "categories"
 msgstr "κατηγορίες"
 
-#: apps/catalog/models.py:79 apps/catalog/models.py:266
+#: apps/catalog/models.py:80 apps/catalog/models.py:267
 #: apps/orders/models.py:185 apps/orders/models.py:218
 msgid "xqpos ID"
 msgstr "κωδικός xqpos"
 
-#: apps/catalog/models.py:82
+#: apps/catalog/models.py:83
 msgid "The item's ID in xqpos. Orders are sent to xqpos with this code."
 msgstr ""
 "Ο κωδικός του είδους στο xqpos. Οι παραγγελίες στέλνονται στο xqpos με αυτόν "
 "τον κωδικό."
 
-#: apps/catalog/models.py:91 apps/orders/models.py:246
+#: apps/catalog/models.py:92 apps/orders/models.py:246
 #: apps/website/models.py:58
 msgid "description"
 msgstr "περιγραφή"
 
-#: apps/catalog/models.py:96 apps/orders/models.py:189
+#: apps/catalog/models.py:97 apps/orders/models.py:189
 msgid "VAT rate"
 msgstr "συντελεστής ΦΠΑ"
 
-#: apps/catalog/models.py:98
+#: apps/catalog/models.py:99
 msgid "Its modifiers (extras) are taxed at the same rate."
 msgstr "Οι επιλογές του (έξτρα) φορολογούνται με τον ίδιο συντελεστή."
 
-#: apps/catalog/models.py:101
+#: apps/catalog/models.py:102
 msgid "environmental tax"
 msgstr "Περιβαλλοντικός φόρος"
 
-#: apps/catalog/models.py:104
+#: apps/catalog/models.py:105
 msgid ""
 "Tick if the item carries the environmental tax (€0.10). The price here "
 "already includes it. xqpos adds the tax by itself, so it is taken off the "
@@ -338,114 +342,114 @@ msgstr ""
 "περιλαμβάνει ήδη. Το xqpos τον προσθέτει μόνο του, οπότε αφαιρείται από την "
 "τιμή που στέλνεται στο xqpos."
 
-#: apps/catalog/models.py:113 apps/catalog/models.py:236
+#: apps/catalog/models.py:114 apps/catalog/models.py:237
 msgid "modifier groups"
 msgstr "ομάδες επιλογών"
 
-#: apps/catalog/models.py:117
+#: apps/catalog/models.py:118
 msgid "Inactive products are hidden in every store."
 msgstr "Τα ανενεργά προϊόντα κρύβονται σε όλα τα καταστήματα."
 
-#: apps/catalog/models.py:121 apps/catalog/models.py:183
-#: apps/catalog/models.py:302 apps/catalog/models.py:393
+#: apps/catalog/models.py:122 apps/catalog/models.py:184
+#: apps/catalog/models.py:303 apps/catalog/models.py:405
 #: apps/orders/models.py:183 apps/orders/models.py:186
 #: apps/website/models.py:118
 msgid "product"
 msgstr "προϊόν"
 
-#: apps/catalog/models.py:122 apps/loyalty/models.py:144
+#: apps/catalog/models.py:123 apps/loyalty/models.py:144
 #: apps/promotions/models.py:106
 msgid "products"
 msgstr "προϊόντα"
 
-#: apps/catalog/models.py:133
+#: apps/catalog/models.py:134
 msgid "e.g. Greece"
 msgstr "π.χ. Ελλάδα"
 
-#: apps/catalog/models.py:134 apps/orders/models.py:144
+#: apps/catalog/models.py:135 apps/orders/models.py:144
 msgid "currency"
 msgstr "νόμισμα"
 
-#: apps/catalog/models.py:139
+#: apps/catalog/models.py:140
 msgid "Stores with an inactive catalogue sell nothing."
 msgstr "Τα καταστήματα με ανενεργό κατάλογο δεν πουλάνε τίποτα."
 
-#: apps/catalog/models.py:143 apps/catalog/models.py:155
-#: apps/catalog/models.py:177 apps/catalog/models.py:449
+#: apps/catalog/models.py:144 apps/catalog/models.py:156
+#: apps/catalog/models.py:178 apps/catalog/models.py:474
 msgid "catalogue"
 msgstr "κατάλογος"
 
-#: apps/catalog/models.py:144
+#: apps/catalog/models.py:145
 msgid "catalogues"
 msgstr "κατάλογοι"
 
-#: apps/catalog/models.py:161 apps/catalog/models.py:387
-#: apps/catalog/models.py:418 apps/orders/models.py:100 apps/stores/forms.py:11
+#: apps/catalog/models.py:162 apps/catalog/models.py:399
+#: apps/catalog/models.py:438 apps/orders/models.py:100 apps/stores/forms.py:11
 #: apps/stores/models.py:111 apps/stores/models.py:130
 #: apps/stores/models.py:159 apps/stores/models.py:194
 #: apps/stores/models.py:223 apps/xqpos/admin.py:17
 msgid "store"
 msgstr "κατάστημα"
 
-#: apps/catalog/models.py:162
+#: apps/catalog/models.py:163
 msgid "This store already uses another catalogue."
 msgstr "Αυτό το κατάστημα έχει ήδη άλλον κατάλογο."
 
-#: apps/catalog/models.py:166
+#: apps/catalog/models.py:167
 msgid "store using this catalogue"
 msgstr "κατάστημα με αυτόν τον κατάλογο"
 
-#: apps/catalog/models.py:167
+#: apps/catalog/models.py:168
 msgid "stores using this catalogue"
 msgstr "καταστήματα με αυτόν τον κατάλογο"
 
-#: apps/catalog/models.py:185 apps/catalog/models.py:272
-#: apps/catalog/models.py:457 apps/orders/models.py:221
+#: apps/catalog/models.py:186 apps/catalog/models.py:273
+#: apps/catalog/models.py:482 apps/orders/models.py:221
 msgid "price"
 msgstr "τιμή"
 
-#: apps/catalog/models.py:187
+#: apps/catalog/models.py:188
 msgid "available"
 msgstr "διαθέσιμο"
 
-#: apps/catalog/models.py:189
+#: apps/catalog/models.py:190
 msgid ""
 "Untick to stop selling it in this catalogue's stores, keeping the price."
 msgstr ""
 "Ξετσεκάρετε για να σταματήσει να πωλείται στα καταστήματα του καταλόγου, "
 "κρατώντας την τιμή."
 
-#: apps/catalog/models.py:193
+#: apps/catalog/models.py:194
 msgid "product price"
 msgstr "τιμή προϊόντος"
 
-#: apps/catalog/models.py:194
+#: apps/catalog/models.py:195
 msgid "product prices"
 msgstr "τιμές προϊόντων"
 
-#: apps/catalog/models.py:199
+#: apps/catalog/models.py:200
 msgid "This product is already in the catalogue."
 msgstr "Το προϊόν υπάρχει ήδη στον κατάλογο."
 
-#: apps/catalog/models.py:211
+#: apps/catalog/models.py:212
 msgid "Shown to customers: Milk"
 msgstr "Εμφανίζεται στους πελάτες: Γάλα"
 
-#: apps/catalog/models.py:213
+#: apps/catalog/models.py:214
 msgid "internal name"
 msgstr "εσωτερικό όνομα"
 
-#: apps/catalog/models.py:216
+#: apps/catalog/models.py:217
 msgid "Only shown in admin, to tell similar groups apart: Milk (coffees)"
 msgstr ""
 "Εμφανίζεται μόνο στο admin, για να ξεχωρίζουν παρόμοιες ομάδες: Γάλα "
 "(καφέδες)"
 
-#: apps/catalog/models.py:219
+#: apps/catalog/models.py:220
 msgid "import code"
 msgstr "κωδικός εισαγωγής"
 
-#: apps/catalog/models.py:223
+#: apps/catalog/models.py:224
 msgid ""
 "Set by the menu import (woofood:150), which finds the group again by it. "
 "Leave it as it is."
@@ -453,136 +457,140 @@ msgstr ""
 "Τον ορίζει η εισαγωγή μενού (woofood:150) και με αυτόν ξαναβρίσκει την "
 "ομάδα. Αφήστε τον όπως είναι."
 
-#: apps/catalog/models.py:228
+#: apps/catalog/models.py:229
 msgid "minimum choices"
 msgstr "ελάχιστες επιλογές"
 
-#: apps/catalog/models.py:228
+#: apps/catalog/models.py:229
 msgid "0 = optional, 1 or more = required."
 msgstr "0 = προαιρετικό, 1 ή περισσότερες = υποχρεωτικό."
 
-#: apps/catalog/models.py:231
+#: apps/catalog/models.py:232
 msgid "maximum choices"
 msgstr "μέγιστες επιλογές"
 
-#: apps/catalog/models.py:231
+#: apps/catalog/models.py:232
 msgid "1 = pick one, 3 = up to three."
 msgstr "1 = μία επιλογή, 3 = έως τρεις."
 
-#: apps/catalog/models.py:235 apps/catalog/models.py:308
+#: apps/catalog/models.py:236 apps/catalog/models.py:309
 msgid "modifier group"
 msgstr "ομάδα επιλογών"
 
-#: apps/catalog/models.py:243
+#: apps/catalog/models.py:244
 msgid "Maximum choices must be at least 1 and not less than the minimum."
 msgstr ""
 "Οι μέγιστες επιλογές πρέπει να είναι τουλάχιστον 1 και όχι λιγότερες από τις "
 "ελάχιστες."
 
-#: apps/catalog/models.py:262 apps/orders/models.py:219
+#: apps/catalog/models.py:263 apps/orders/models.py:219
 msgid "group"
 msgstr "ομάδα"
 
-#: apps/catalog/models.py:269
+#: apps/catalog/models.py:270
 msgid "Only if xqpos has this extra as an item of its own."
 msgstr "Μόνο αν το xqpos έχει αυτό το έξτρα ως ξεχωριστό είδος."
 
-#: apps/catalog/models.py:274
+#: apps/catalog/models.py:275
 msgid "Extra charge. Catalogues can override it."
 msgstr "Επιπλέον χρέωση. Οι κατάλογοι μπορούν να την αλλάξουν."
 
-#: apps/catalog/models.py:276
+#: apps/catalog/models.py:277
 msgid "pre-selected"
 msgstr "προεπιλεγμένο"
 
-#: apps/catalog/models.py:281
+#: apps/catalog/models.py:282
 msgid "opens groups"
 msgstr "ανοίγει ομάδες"
 
-#: apps/catalog/models.py:287 apps/catalog/models.py:335
-#: apps/catalog/models.py:424 apps/catalog/models.py:455
+#: apps/catalog/models.py:288 apps/catalog/models.py:336
+#: apps/catalog/models.py:444 apps/catalog/models.py:480
 #: apps/orders/models.py:216
 msgid "modifier"
 msgstr "επιλογή"
 
-#: apps/catalog/models.py:288
+#: apps/catalog/models.py:289
 msgid "modifiers"
 msgstr "επιλογές"
 
-#: apps/catalog/models.py:313
+#: apps/catalog/models.py:314
 msgid "modifier group of the product"
 msgstr "ομάδα επιλογών του προϊόντος"
 
-#: apps/catalog/models.py:314
+#: apps/catalog/models.py:315
 msgid "modifier groups of the product"
 msgstr "ομάδες επιλογών του προϊόντος"
 
-#: apps/catalog/models.py:320
+#: apps/catalog/models.py:321
 msgid "This group is already on the product."
 msgstr "Η ομάδα υπάρχει ήδη στο προϊόν."
 
-#: apps/catalog/models.py:341
+#: apps/catalog/models.py:342
 msgid "opens group"
 msgstr "ανοίγει ομάδα"
 
-#: apps/catalog/models.py:346
+#: apps/catalog/models.py:347
 msgid "nested group"
 msgstr "εμφωλευμένη ομάδα"
 
-#: apps/catalog/models.py:347
+#: apps/catalog/models.py:348
 msgid "nested groups"
 msgstr "εμφωλευμένες ομάδες"
 
-#: apps/catalog/models.py:353
+#: apps/catalog/models.py:354
 msgid "This modifier already opens that group."
 msgstr "Αυτή η επιλογή ανοίγει ήδη αυτή την ομάδα."
 
-#: apps/catalog/models.py:366
+#: apps/catalog/models.py:367
 msgid "A modifier can't open its own group."
 msgstr "Μια επιλογή δεν μπορεί να ανοίγει τη δική της ομάδα."
 
-#: apps/catalog/models.py:369
+#: apps/catalog/models.py:370
 msgid ""
 "That group's options open groups of their own. Only one level of nesting."
 msgstr ""
 "Οι επιλογές αυτής της ομάδας ανοίγουν δικές τους ομάδες. Επιτρέπεται μόνο "
 "ένα επίπεδο εμφώλευσης."
 
-#: apps/catalog/models.py:373
+#: apps/catalog/models.py:374
 msgid "This modifier's group is itself nested. Only one level of nesting."
 msgstr ""
 "Η ομάδα αυτής της επιλογής είναι ήδη εμφωλευμένη. Επιτρέπεται μόνο ένα "
 "επίπεδο εμφώλευσης."
 
-#: apps/catalog/models.py:395 apps/catalog/models.py:426
+#: apps/catalog/models.py:408 apps/catalog/models.py:447
 msgid "out of stock until"
 msgstr "εξαντλημένο έως"
 
-#: apps/catalog/models.py:398
+#: apps/catalog/models.py:411 apps/catalog/models.py:450
+msgid "Empty: out of stock until the store turns it back on."
+msgstr "Κενό: εξαντλημένο μέχρι το κατάστημα να το ενεργοποιήσει ξανά."
+
+#: apps/catalog/models.py:415
 msgid "out-of-stock product"
 msgstr "εξαντλημένο προϊόν"
 
-#: apps/catalog/models.py:399
+#: apps/catalog/models.py:416
 msgid "out-of-stock products"
 msgstr "εξαντλημένα προϊόντα"
 
-#: apps/catalog/models.py:429
+#: apps/catalog/models.py:454
 msgid "out-of-stock modifier"
 msgstr "εξαντλημένη επιλογή"
 
-#: apps/catalog/models.py:430
+#: apps/catalog/models.py:455
 msgid "out-of-stock modifiers"
 msgstr "εξαντλημένες επιλογές"
 
-#: apps/catalog/models.py:460
+#: apps/catalog/models.py:485
 msgid "modifier price"
 msgstr "τιμή επιλογής"
 
-#: apps/catalog/models.py:461
+#: apps/catalog/models.py:486
 msgid "modifier prices"
 msgstr "τιμές επιλογών"
 
-#: apps/catalog/models.py:466
+#: apps/catalog/models.py:491
 msgid "This modifier already has a price in the catalogue."
 msgstr "Η επιλογή έχει ήδη τιμή στον κατάλογο."
 
@@ -623,7 +631,7 @@ msgstr "Επιλέξτε τουλάχιστον %(min)s στο «%(group)s»."
 msgid "Choose at most %(max)s in “%(group)s”."
 msgstr "Επιλέξτε έως %(max)s στο «%(group)s»."
 
-#: apps/catalog/services.py:66
+#: apps/catalog/services.py:67
 msgid "“Until” must be in the future."
 msgstr "Το «έως» πρέπει να είναι στο μέλλον."
 
@@ -1166,7 +1174,8 @@ msgstr "Ειδοποιήσεις παραγγελιών"
 #: apps/notifications/push.py:50
 #, python-format
 msgid "%(store)s accepted your order · arrives around %(time)s"
-msgstr "Το %(store)s αποδέχτηκε την παραγγελία σας · έρχεται γύρω στις %(time)s"
+msgstr ""
+"Το %(store)s αποδέχτηκε την παραγγελία σας · έρχεται γύρω στις %(time)s"
 
 #: apps/notifications/push.py:52
 #, python-format

@@ -1,12 +1,13 @@
 /**
  * The frame of a store's pages: header (store, tabs, pause, closing delivery
- * or pickup, automatic acceptance, sound, auto-print, logout) above the
+ * or pickup, automatic acceptance, sound, auto-print, and a ☰ menu at the top
+ * right with logout) above the
  * orders board or the stock page. The board data, the new-order alarm (ring +
  * flashing screen edge) and the ring + print of automatically accepted
  * orders live here, so they work on every tab.
  */
 import { formatTime } from '@mondays/web'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useParams } from 'react-router'
 
 import { playChime, unlockSound, useAlarm, useSoundReady } from '../features/board/alarm'
@@ -70,8 +71,8 @@ export function StoreLayout() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-10 border-b border-stone-200 bg-white">
-        <div className="flex flex-wrap items-center gap-3 px-4 py-2">
+      <header className="sticky top-0 z-10 flex items-start gap-3 border-b border-stone-200 bg-white px-4 py-2">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
           <h1 className="mr-2 text-lg font-bold">{store.name}</h1>
           <nav className="flex gap-1">
             <NavLink to={`/stores/${slug}`} end className={tab}>
@@ -125,19 +126,61 @@ export function StoreLayout() {
               />
               {T.autoPrint}
             </label>
-            <button
-              type="button"
-              onClick={() => void logoutAndRestart()}
-              className="text-sm text-stone-600 underline"
-            >
-              {T.logout}
-            </button>
           </div>
         </div>
+        <HeaderMenu />
       </header>
       <Outlet context={{ autoPrint }} />
       {/* Seen from across the room, even when nobody hears the ring. */}
       {pendingCount > 0 && <div aria-hidden className="alarm-flash" />}
+    </div>
+  )
+}
+
+/** ☰ at the top right: less often used actions (logout), out of the way of the buttons. */
+function HeaderMenu() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={T.menu}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="grid size-10 place-items-center rounded-full text-2xl text-stone-700 hover:bg-stone-100"
+      >
+        ☰
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-1 min-w-48 rounded-xl bg-white py-1 shadow-lg ring-1 ring-stone-200"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => void logoutAndRestart()}
+            className="block w-full px-4 py-3 text-left hover:bg-stone-100"
+          >
+            {T.logout}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

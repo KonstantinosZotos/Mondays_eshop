@@ -30,6 +30,7 @@ from .models import (
     ProductModifierGroup,
     StoreModifierAvailability,
     StoreProductAvailability,
+    out_of_stock_at,
 )
 
 
@@ -229,7 +230,7 @@ class StillOutOfStockFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         now = timezone.now()
         if self.value() == "current":
-            return queryset.filter(unavailable_until__gt=now)
+            return queryset.filter(out_of_stock_at(now))
         if self.value() == "expired":
             return queryset.filter(unavailable_until__lte=now)
         return queryset
@@ -237,6 +238,7 @@ class StillOutOfStockFilter(admin.SimpleListFilter):
 
 @admin.register(StoreProductAvailability)
 class StoreProductAvailabilityAdmin(admin.ModelAdmin):
+    empty_value_display = _("Until turned back on")  # no end time
     list_display = ["product", "store", "unavailable_until"]
     list_filter = [StillOutOfStockFilter, "store"]
     autocomplete_fields = ["product"]
@@ -245,6 +247,7 @@ class StoreProductAvailabilityAdmin(admin.ModelAdmin):
 
 @admin.register(StoreModifierAvailability)
 class StoreModifierAvailabilityAdmin(admin.ModelAdmin):
+    empty_value_display = _("Until turned back on")  # no end time
     list_display = ["modifier", "store", "unavailable_until"]
     list_filter = [StillOutOfStockFilter, "store"]
     autocomplete_fields = ["modifier"]

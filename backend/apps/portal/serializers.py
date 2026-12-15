@@ -165,7 +165,11 @@ class FulfilmentInputSerializer(serializers.Serializer):
 class StockItemSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    unavailable_until = serializers.DateTimeField(allow_null=True)
+    out_of_stock = serializers.BooleanField()
+    unavailable_until = serializers.DateTimeField(
+        allow_null=True,
+        help_text="When it comes back by itself; null while out of stock = until reactivated.",
+    )
 
 
 class StockSectionSerializer(serializers.Serializer):
@@ -176,9 +180,15 @@ class StockSectionSerializer(serializers.Serializer):
 class StockSerializer(serializers.Serializer):
     products = StockSectionSerializer(many=True)
     modifiers = StockSectionSerializer(many=True)
+    closes_at = serializers.DateTimeField(
+        allow_null=True, help_text="When “until closing” ends today (shown on the button)."
+    )
 
 
 class AvailabilityInputSerializer(serializers.Serializer):
-    available = serializers.BooleanField(
-        help_text="false = out of stock until the store closes today; true = back in stock."
+    available = serializers.BooleanField(help_text="false = out of stock; true = back in stock.")
+    until = serializers.ChoiceField(
+        choices=["closing", "reactivated"],
+        default="closing",
+        help_text="When out of stock: until the store closes today, or until turned back on.",
     )

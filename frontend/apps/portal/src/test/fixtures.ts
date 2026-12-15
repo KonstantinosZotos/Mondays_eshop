@@ -86,12 +86,22 @@ export const stock: Stock = {
     {
       name: 'Καφέδες',
       items: [
-        { id: 1, name: 'Φρέντο Εσπρέσο', unavailable_until: null },
-        { id: 2, name: 'Cappuccino', unavailable_until: '2026-12-07T19:00:00Z' },
+        { id: 1, name: 'Φρέντο Εσπρέσο', out_of_stock: false, unavailable_until: null },
+        {
+          id: 2,
+          name: 'Cappuccino',
+          out_of_stock: true,
+          unavailable_until: '2026-12-07T19:00:00Z',
+        },
+        { id: 3, name: 'Flat white', out_of_stock: true, unavailable_until: null }, // until reactivated
       ],
     },
   ],
   modifiers: [
-    { name: 'Milk (coffees)', items: [{ id: 9, name: 'Γάλα βρώμης', unavailable_until: null }] },
+    {
+      name: 'Milk (coffees)',
+      items: [{ id: 9, name: 'Γάλα βρώμης', out_of_stock: false, unavailable_until: null }],
+    },
   ],
+  closes_at: '2026-12-07T21:00:00Z',
 }

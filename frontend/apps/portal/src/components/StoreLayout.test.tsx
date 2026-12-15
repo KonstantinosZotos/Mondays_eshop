@@ -111,3 +111,29 @@ describe('automatic acceptance', () => {
     await waitFor(() => expect(window.print).toHaveBeenCalledTimes(1))
   })
 })
+
+describe('header menu', () => {
+  beforeEach(() => {
+    loggedInAs([store])
+    server.use(
+      http.get('*/api/v1/portal/stores/:slug/board/', () =>
+        HttpResponse.json({ server_time: '2026-12-07T10:00:00Z', store, orders: [] }),
+      ),
+    )
+  })
+
+  it('keeps logout in the ☰ menu at the top right', async () => {
+    const user = userEvent.setup()
+    renderPortal('/stores/kallithea')
+
+    const menu = await screen.findByRole('button', { name: 'Μενού' })
+    expect(screen.queryByRole('menuitem', { name: 'Αποσύνδεση' })).not.toBeInTheDocument()
+
+    await user.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('menuitem', { name: 'Αποσύνδεση' })).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+})

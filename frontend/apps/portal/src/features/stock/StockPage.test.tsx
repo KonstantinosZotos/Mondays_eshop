@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -38,19 +38,83 @@ describe('stock and pause', () => {
     return calls
   }
 
-  it('marks a product out of stock and shows when items come back', async () => {
-    const user = userEvent.setup()
-    const calls = fakeApi()
+  it('shows when out-of-stock items come back', async () => {
+    fakeApi()
     renderPortal('/stores/kallithea/stock')
 
     expect(await screen.findByRole('switch', { name: 'Cappuccino' })).toHaveTextContent(
       'Εξαντλημένο έως 21:00',
     )
-    await user.click(screen.getByRole('switch', { name: 'Φρέντο Εσπρέσο' }))
+    expect(screen.getByRole('switch', { name: 'Flat white' })).toHaveTextContent(
+      'Εξαντλημένο μέχρι επανενεργοποίηση',
+    )
+  })
+
+  it('asks how long before marking a product out of stock', async () => {
+    const user = userEvent.setup()
+    const calls = fakeApi()
+    renderPortal('/stores/kallithea/stock')
+
+    await user.click(await screen.findByRole('switch', { name: 'Φρέντο Εσπρέσο' }))
+    const choice = screen.getByRole('group', { name: 'Πόσο θα είναι εξαντλημένο: Φρέντο Εσπρέσο' })
+    expect(calls).toEqual([]) // nothing changes until a choice is made
+    await user.click(within(choice).getByRole('button', { name: 'Μέχρι το κλείσιμο (23:00)' }))
 
     await waitFor(() =>
       expect(calls).toEqual([
-        { url: '/api/v1/portal/stores/kallithea/stock/products/1/', body: { available: false } },
+        {
+          url: '/api/v1/portal/stores/kallithea/stock/products/1/',
+          body: { available: false, until: 'closing' },
+        },
+      ]),
+    )
+    expect(
+      screen.queryByRole('group', { name: /Πόσο θα είναι εξαντλημένο/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('marks an option out of stock until it is turned back on', async () => {
+    const user = userEvent.setup()
+    const calls = fakeApi()
+    renderPortal('/stores/kallithea/stock')
+
+    await user.click(await screen.findByRole('switch', { name: 'Γάλα βρώμης' }))
+    await user.click(screen.getByRole('button', { name: 'Μέχρι να το ενεργοποιήσω ξανά' }))
+
+    await waitFor(() =>
+      expect(calls).toEqual([
+        {
+          url: '/api/v1/portal/stores/kallithea/stock/modifiers/9/',
+          body: { available: false, until: 'reactivated' },
+        },
+      ]),
+    )
+  })
+
+  it('cancels the choice without changing anything', async () => {
+    const user = userEvent.setup()
+    const calls = fakeApi()
+    renderPortal('/stores/kallithea/stock')
+
+    await user.click(await screen.findByRole('switch', { name: 'Φρέντο Εσπρέσο' }))
+    await user.click(screen.getByRole('button', { name: 'Άκυρο' }))
+
+    expect(
+      screen.queryByRole('group', { name: /Πόσο θα είναι εξαντλημένο/ }),
+    ).not.toBeInTheDocument()
+    expect(calls).toEqual([])
+  })
+
+  it('makes an out-of-stock product available at once', async () => {
+    const user = userEvent.setup()
+    const calls = fakeApi()
+    renderPortal('/stores/kallithea/stock')
+
+    await user.click(await screen.findByRole('switch', { name: 'Flat white' }))
+
+    await waitFor(() =>
+      expect(calls).toEqual([
+        { url: '/api/v1/portal/stores/kallithea/stock/products/3/', body: { available: true } },
       ]),
     )
   })

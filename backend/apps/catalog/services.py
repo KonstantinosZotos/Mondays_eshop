@@ -3,8 +3,9 @@ Write operations of the catalog.
 
 Out of stock: staff mark a product or modifier unavailable in their store
 "until" a moment. By default that is the end of the store's working day, so
-items come back on their own the next morning. The staff buttons arrive with
-the store portal (step 8); HQ can already do it in admin.
+items come back on their own the next morning. With `indefinitely` there is no
+end: the item stays out of stock until staff turn it back on (an empty
+`unavailable_until`). Staff use the store portal; HQ can also do it in admin.
 """
 
 from datetime import datetime
@@ -31,9 +32,9 @@ from .models import (
 
 
 def product_mark_unavailable(
-    *, store: Store, product: Product, until: datetime | None = None
+    *, store: Store, product: Product, until: datetime | None = None, indefinitely: bool = False
 ) -> StoreProductAvailability:
-    until = _until(store, until)
+    until = None if indefinitely else _until(store, until)
     entry, _created = StoreProductAvailability.objects.update_or_create(
         store=store, product=product, defaults={"unavailable_until": until}
     )
@@ -45,9 +46,9 @@ def product_mark_available(*, store: Store, product: Product) -> None:
 
 
 def modifier_mark_unavailable(
-    *, store: Store, modifier: Modifier, until: datetime | None = None
+    *, store: Store, modifier: Modifier, until: datetime | None = None, indefinitely: bool = False
 ) -> StoreModifierAvailability:
-    until = _until(store, until)
+    until = None if indefinitely else _until(store, until)
     entry, _created = StoreModifierAvailability.objects.update_or_create(
         store=store, modifier=modifier, defaults={"unavailable_until": until}
     )

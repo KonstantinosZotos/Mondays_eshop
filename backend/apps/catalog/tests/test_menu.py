@@ -1,7 +1,10 @@
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+import time_machine
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.catalog import services
 from apps.catalog.models import Modifier
@@ -155,6 +158,14 @@ def test_out_of_stock_only_affects_that_store(api_client):
 
     assert first_product(api_client, "a")["is_available"] is False
     assert first_product(api_client, "b")["is_available"] is True
+
+
+def test_out_of_stock_until_reactivated_is_shown_as_unavailable(api_client):
+    freddo = make_freddo(make_store())
+    services.product_mark_unavailable(store=freddo.store, product=freddo.product, indefinitely=True)
+
+    with time_machine.travel(timezone.now() + timedelta(days=3)):
+        assert first_product(api_client)["is_available"] is False
 
 
 def test_product_is_unavailable_when_a_required_group_is_all_out_of_stock(api_client):

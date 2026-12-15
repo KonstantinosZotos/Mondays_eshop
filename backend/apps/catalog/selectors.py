@@ -20,6 +20,7 @@ from decimal import Decimal
 from django.db.models.fields.files import ImageFieldFile
 from django.utils import timezone
 
+from apps.stores.hours import end_of_business_day
 from apps.stores.models import Store
 
 from .models import (
@@ -33,6 +34,7 @@ from .models import (
     ProductModifierGroup,
     StoreModifierAvailability,
     StoreProductAvailability,
+    out_of_stock_at,
 )
 
 # --- The menu, as plain Python objects -------------------------------------------------
@@ -185,12 +187,12 @@ class _MenuRows:
             ),
             unavailable_products=set(
                 StoreProductAvailability.objects.filter(
-                    store=store, product_id__in=product_ids, unavailable_until__gt=at
+                    out_of_stock_at(at), store=store, product_id__in=product_ids
                 ).values_list("product_id", flat=True)
             ),
             unavailable_modifiers=set(
                 StoreModifierAvailability.objects.filter(
-                    store=store, modifier__group_id__in=all_group_ids, unavailable_until__gt=at
+                    out_of_stock_at(at), store=store, modifier__group_id__in=all_group_ids
                 ).values_list("modifier_id", flat=True)
             ),
         )
@@ -280,7 +282,8 @@ class _MenuBuilder:
 class StockItem:
     id: int
     name: str
-    unavailable_until: datetime | None  # set while out of stock
+    out_of_stock: bool = False
+    unavailable_until: datetime | None = None  # out of stock with no end: until reactivated
 
 
 @dataclass
@@ -293,13 +296,15 @@ class StockSection:
 class Stock:
     products: list[StockSection]
     modifiers: list[StockSection]
+    closes_at: datetime | None = None  # when "until closing" ends, for the portal's button
 
 
 def store_stock(*, store: Store, at: datetime | None = None) -> Stock:
     """
     What staff can mark out of stock: every product the store sells (by
     category) and every option those products use (by group), each with its
-    "out of stock until" time if it is out of stock now.
+    "out of stock until" time if it is out of stock now (no time: until staff
+    turn it back on).
     """
     at = at or timezone.now()
     link = CatalogueStore.objects.select_related("catalogue").filter(store=store).first()
@@ -307,22 +312,26 @@ def store_stock(*, store: Store, at: datetime | None = None) -> Stock:
         return Stock(products=[], modifiers=[])
     rows = _MenuRows.load(store=store, catalogue=link.catalogue, product_ids=None, at=at)
 
+    # Present in these = out of stock now; the value is the end (None: until reactivated).
     product_until = dict(
-        StoreProductAvailability.objects.filter(store=store, unavailable_until__gt=at).values_list(
+        StoreProductAvailability.objects.filter(out_of_stock_at(at), store=store).values_list(
             "product_id", "unavailable_until"
         )
     )
     modifier_until = dict(
-        StoreModifierAvailability.objects.filter(store=store, unavailable_until__gt=at).values_list(
+        StoreModifierAvailability.objects.filter(out_of_stock_at(at), store=store).values_list(
             "modifier_id", "unavailable_until"
         )
     )
+
+    def item(id: int, name: str, until: dict[int, datetime | None]) -> StockItem:
+        return StockItem(id, name, id in until, until.get(id))
 
     categories: dict[int, StockSection] = {}
     for entry in rows.entries:
         category = entry.product.category
         categories.setdefault(category.id, StockSection(name=category.name, items=[])).items.append(
-            StockItem(entry.product.id, entry.product.name, product_until.get(entry.product.id))
+            item(entry.product.id, entry.product.name, product_until)
         )
 
     groups = {link.modifier_group_id: link.modifier_group for link in rows.product_links}
@@ -332,9 +341,10 @@ def store_stock(*, store: Store, at: datetime | None = None) -> Stock:
         group = groups[modifier.group_id]
         sections.setdefault(
             group.id, StockSection(name=group.internal_name, items=[])
-        ).items.append(StockItem(modifier.id, modifier.name, modifier_until.get(modifier.id)))
+        ).items.append(item(modifier.id, modifier.name, modifier_until))
 
     return Stock(
         products=list(categories.values()),
         modifiers=sorted(sections.values(), key=lambda section: section.name),
+        closes_at=end_of_business_day(at, store.opening_hours.all(), store.special_hours.all()),
     )

@@ -173,7 +173,7 @@ class StockView(APIView):
 
 
 class ProductAvailabilityView(APIView):
-    """Mark a product out of stock (until closing) or back in stock."""
+    """Mark a product out of stock (until closing or until reactivated) or back in stock."""
 
     @extend_schema(request=AvailabilityInputSerializer, responses={204: None})
     def post(self, request: Request, slug: str, product_id: int) -> Response:
@@ -184,12 +184,16 @@ class ProductAvailabilityView(APIView):
         if data.validated_data["available"]:
             catalog_services.product_mark_available(store=store, product=product)
         else:
-            catalog_services.product_mark_unavailable(store=store, product=product)
+            catalog_services.product_mark_unavailable(
+                store=store,
+                product=product,
+                indefinitely=data.validated_data["until"] == "reactivated",
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ModifierAvailabilityView(APIView):
-    """Mark an option out of stock (until closing) or back in stock."""
+    """Mark an option out of stock (until closing or until reactivated) or back in stock."""
 
     @extend_schema(request=AvailabilityInputSerializer, responses={204: None})
     def post(self, request: Request, slug: str, modifier_id: int) -> Response:
@@ -200,5 +204,9 @@ class ModifierAvailabilityView(APIView):
         if data.validated_data["available"]:
             catalog_services.modifier_mark_available(store=store, modifier=modifier)
         else:
-            catalog_services.modifier_mark_unavailable(store=store, modifier=modifier)
+            catalog_services.modifier_mark_unavailable(
+                store=store,
+                modifier=modifier,
+                indefinitely=data.validated_data["until"] == "reactivated",
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
