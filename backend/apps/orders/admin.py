@@ -104,7 +104,7 @@ class OrderAdmin(admin.ModelAdmin):
         "total",
     ]
     list_filter = ["status", "store", "fulfilment", "payment_method"]
-    search_fields = ["number", "customer_name", "customer_email", "customer_phone"]
+    search_fields = ["number", "customer_name__unaccent", "customer_email", "customer_phone"]
     list_select_related = ["store"]
     date_hierarchy = "placed_at"
     inlines = [OrderItemInline, OrderEventInline]
@@ -205,5 +205,5 @@ class BlockedCustomerAdmin(admin.ModelAdmin):
     """Phone numbers and emails whose online orders are refused (fake orders)."""
 
     list_display = ["phone", "email", "note", "created_at"]
-    search_fields = ["phone", "email", "note"]
+    search_fields = ["phone", "email", "note__unaccent"]
     fields = ["phone", "email", "note"]

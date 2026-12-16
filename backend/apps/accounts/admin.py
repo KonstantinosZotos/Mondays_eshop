@@ -28,7 +28,7 @@ class UserAdmin(DjangoUserAdmin):
     ordering = ["-date_joined"]
     list_display = ["email", "first_name", "last_name", "phone", "is_staff", "date_joined"]
     list_filter = ["is_staff", "is_active", "marketing_opt_in", "preferred_language"]
-    search_fields = ["email", "first_name", "last_name", "phone"]
+    search_fields = ["email", "first_name__unaccent", "last_name__unaccent", "phone"]
 
     fieldsets = [
         (None, {"fields": ["email", "password"]}),

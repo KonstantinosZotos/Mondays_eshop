@@ -95,7 +95,12 @@ class TransactionInline(admin.TabularInline):
 @admin.register(LoyaltyAccount)
 class LoyaltyAccountAdmin(admin.ModelAdmin):
     list_display = ["user", "points_balance", "member_code", "last_activity_at"]
-    search_fields = ["user__email", "user__first_name", "user__last_name", "member_code"]
+    search_fields = [
+        "user__email",
+        "user__first_name__unaccent",
+        "user__last_name__unaccent",
+        "member_code",
+    ]
     readonly_fields = ["user", "member_code", "points_balance", "last_activity_at"]
     inlines = [TransactionInline]
 
@@ -112,7 +117,7 @@ class PointsTransactionAdmin(admin.ModelAdmin):
 
     list_display = ["created_at", "account", "kind", "points", "order", "note", "created_by"]
     list_filter = ["kind"]
-    search_fields = ["account__user__email", "note"]
+    search_fields = ["account__user__email", "note__unaccent"]
     autocomplete_fields = ["account"]
     fields = ["account", "points", "note"]
 
@@ -199,7 +204,7 @@ class StampTransactionInline(admin.TabularInline):
 class StampCardAdmin(admin.ModelAdmin):
     list_display = ["user", "program", "stamps_balance", "last_activity_at"]
     list_filter = ["program"]
-    search_fields = ["user__email", "user__first_name", "user__last_name"]
+    search_fields = ["user__email", "user__first_name__unaccent", "user__last_name__unaccent"]
     readonly_fields = ["user", "program", "stamps_balance", "last_activity_at"]
     inlines = [StampTransactionInline]
 
@@ -213,7 +218,7 @@ class StampTransactionAdmin(admin.ModelAdmin):
 
     list_display = ["created_at", "card", "kind", "stamps", "order", "note", "created_by"]
     list_filter = ["kind", "card__program"]
-    search_fields = ["card__user__email", "note"]
+    search_fields = ["card__user__email", "note__unaccent"]
     autocomplete_fields = ["card"]
     fields = ["card", "stamps", "note"]
 

@@ -53,7 +53,7 @@ class CouponAdmin(TranslationAdmin):
         "is_active",
     ]
     list_filter = ["is_active", "is_automatic", "discount_type", "fulfilment"]
-    search_fields = ["code", "title", "internal_note"]
+    search_fields = ["code", "title__unaccent", "internal_note__unaccent"]
     filter_horizontal = ["stores", "products", "categories"]
     inlines = [RedemptionInline]
     fieldsets = [

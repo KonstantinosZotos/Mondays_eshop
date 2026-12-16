@@ -41,6 +41,7 @@ DJANGO_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.gis",  # PostGIS: map points and delivery zones
+    "django.contrib.postgres",  # unaccent: admin search ignores Greek accents
 ]
 
 THIRD_PARTY_APPS = [

@@ -62,7 +62,7 @@ class StoreAdmin(TranslationAdmin, GISModelAdmin):
         "is_active",
     ]
     list_filter = ["is_active", "offers_delivery", "offers_pickup"]
-    search_fields = ["name", "address"]
+    search_fields = ["name__unaccent", "address__unaccent"]
     prepopulated_fields = {"slug": ["name_el"]}  # Greek is converted to Latin letters
     inlines = [OpeningHoursInline, SpecialHoursInline, DeliveryZoneInline, StoreMembershipInline]
     fieldsets = [
@@ -89,7 +89,7 @@ class DeliveryZoneAdmin(GISModelAdmin):
     gis_widget_kwargs = ATHENS_MAP
     list_display = ["name", "store", "is_active"]
     list_filter = ["store", "is_active"]
-    search_fields = ["name", "store__name"]
+    search_fields = ["name__unaccent", "store__name__unaccent"]
     # Adds an "Import from file" button above the list (see the template).
     change_list_template = "admin/stores/deliveryzone/change_list.html"
 

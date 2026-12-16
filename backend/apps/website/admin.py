@@ -13,7 +13,7 @@ class GalleryPhotoAdmin(SortableAdminMixin, TranslationAdmin):
 
     list_display = ["preview", "__str__", "has_video", "is_active"]
     list_filter = ["is_active"]
-    search_fields = ["alt"]
+    search_fields = ["alt__unaccent"]
     fields = ["image", "preview", "video", "alt", "is_active"]
     readonly_fields = ["preview"]
 
@@ -63,7 +63,7 @@ class InquiryAdmin(admin.ModelAdmin):
     list_display_links = ["created_at", "name"]
     list_editable = ["is_handled"]
     list_filter = ["kind", "is_handled", "created_at"]
-    search_fields = ["name", "email", "phone", "area", "message"]
+    search_fields = ["name__unaccent", "email", "phone", "area__unaccent", "message__unaccent"]
     date_hierarchy = "created_at"
     fields = [
         "kind",
