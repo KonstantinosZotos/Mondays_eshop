@@ -66,6 +66,24 @@ describe('orders board', () => {
     expect(ticket).toHaveTextContent('Σημειώσεις: Χωρίς πάγο')
   })
 
+  it('prints through the Windows app when the portal runs inside it', async () => {
+    const user = userEvent.setup()
+    const print = vi.fn(async () => true)
+    window.mondaysDesktop = { print }
+    try {
+      fakeBoard([pendingOrder])
+      renderPortal('/stores/kallithea')
+
+      const card = await screen.findByRole('article', { name: '#100245' })
+      await user.click(within(card).getByRole('button', { name: '20′' }))
+
+      await waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+      expect(window.print).not.toHaveBeenCalled() // no browser print window
+    } finally {
+      delete window.mondaysDesktop
+    }
+  })
+
   it('rejects with a quick reason', async () => {
     const user = userEvent.setup()
     const actions = fakeBoard([pendingOrder])

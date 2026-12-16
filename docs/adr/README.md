@@ -29,5 +29,6 @@ the code looks the way it does, long after the decision was made.
 | [0021](0021-automatic-discounts.md) | Automatic discounts, and no discount on the environmental tax | Accepted |
 | [0022](0022-xqpos-pos.md) | Sending accepted orders to the xqpos POS; automatic acceptance | Accepted |
 | [0023](0023-mobile-app.md) | The customer app for Android and iOS | Accepted |
+| [0024](0024-windows-store-app.md) | The store portal as a Windows app | Accepted |
 
 New ADRs copy the structure of an existing one and take the next number.

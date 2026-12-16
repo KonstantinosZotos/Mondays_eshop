@@ -8,7 +8,7 @@ stores' tax software.
 |---|---|---|
 | Marketing site | mondayscafe.gr | `frontend/apps/site` |
 | Ordering app | order.mondayscafe.gr | `frontend/apps/order` |
-| Store portal | portal.mondayscafe.gr (planned) | `frontend/apps/portal` |
+| Store portal | portal.mondayscafe.gr (also as a Windows app) | `frontend/apps/portal`, `frontend/apps/desktop` |
 | API + admin | (later) | `backend/` |
 
 ## Project structure
@@ -28,6 +28,7 @@ backend/                Django + Django REST Framework API
 frontend/               pnpm workspace with all web apps
   apps/order/           customer ordering app (React + TypeScript + Vite)
   apps/portal/          store portal for staff: orders board, stock, pause, closing pickup/delivery, ticket printing
+  apps/desktop/         the store portal as a Windows app (Electron): sound and printing without browser limits
   apps/site/            the marketing site mondayscafe.gr (pre-rendered pages, Greek + English)
   packages/api/         typed API client, generated from the backend's OpenAPI schema
   packages/web/         code shared by the websites: login, money, times, form errors
@@ -195,8 +196,13 @@ portal is open.
 **Ticket printing (80 mm thermal printer):** tickets print automatically when
 an order is accepted (switch **Automatic printing** off per device) and from
 **Print** on any order. Set the thermal printer as the computer's default
-printer, with 80 mm paper and no margins. To print without the print dialog,
-start Chrome in kiosk-printing mode, e.g. on Windows a shortcut to:
+printer, with 80 mm paper and no margins.
+
+**On the store PCs, use the Windows app** «Monday's Κατάστημα» (☰ → «Λήψη
+εφαρμογής για Windows» in the portal; [ADR 0024](docs/adr/0024-windows-store-app.md),
+`frontend/apps/desktop`). It rings without a tap, keeps ringing when minimised,
+prints without a dialog and starts with Windows. Without the app, start Chrome in
+kiosk-printing mode to print without the dialog, e.g. on Windows a shortcut to:
 
 ```
 chrome.exe --kiosk-printing --app=https://portal.mondayscafe.gr

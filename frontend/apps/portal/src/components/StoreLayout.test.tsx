@@ -1,5 +1,5 @@
 import type { PortalOrder, PortalStore } from '@mondays/api'
-import { screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -135,5 +135,27 @@ describe('header menu', () => {
 
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('offers the Windows app in a browser, but not inside the app', async () => {
+    const user = userEvent.setup()
+    renderPortal('/stores/kallithea')
+
+    await user.click(await screen.findByRole('button', { name: 'Μενού' }))
+    expect(screen.getByRole('menuitem', { name: /Λήψη εφαρμογής για Windows/ })).toHaveAttribute(
+      'href',
+      '/downloads/MondaysStore-Setup.exe',
+    )
+    cleanup() // start again, this time inside the app
+
+    window.mondaysDesktop = { print: async () => true }
+    try {
+      renderPortal('/stores/kallithea')
+      await user.click(await screen.findByRole('button', { name: 'Μενού' }))
+      expect(screen.getByRole('menuitem', { name: 'Αποσύνδεση' })).toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: /Λήψη εφαρμογής/ })).not.toBeInTheDocument()
+    } finally {
+      delete window.mondaysDesktop
+    }
   })
 })

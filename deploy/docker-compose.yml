@@ -103,6 +103,8 @@ services:
       - www:/srv/www:ro
       - media:/srv/media:ro
       - static:/srv/static:ro
+      # The Windows app's installer and update files (see frontend/apps/desktop/README.md)
+      - ./downloads:/srv/downloads:ro
       - caddy_data:/data # the certificates: keep this volume
       - caddy_config:/config
     depends_on:

@@ -92,6 +92,14 @@
 {$PORTAL_HOST} {$PORTAL_ALIAS} {
 	import common
 	import api_and_media
+	# The Windows app: its installer (linked from the portal's ☰ menu) and the
+	# files the installed apps read to update themselves. latest.yml must never
+	# be cached, or the apps wouldn't see a new version.
+	handle /downloads/* {
+		root * /srv
+		header /downloads/latest.yml Cache-Control "no-cache"
+		file_server
+	}
 	import react_app portal
 }
 

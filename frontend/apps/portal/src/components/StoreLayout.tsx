@@ -26,6 +26,7 @@ import {
 } from '../features/board/queries'
 import { usePrint } from '../features/printing/context'
 import { logoutAndRestart } from '../features/session/queries'
+import { DESKTOP_DOWNLOAD_URL, desktopApp } from '../lib/desktop'
 import { T } from '../texts'
 import { Spinner } from './Spinner'
 
@@ -137,7 +138,10 @@ export function StoreLayout() {
   )
 }
 
-/** ☰ at the top right: less often used actions (logout), out of the way of the buttons. */
+/**
+ * ☰ at the top right: less often used things, out of the way of the buttons:
+ * the Windows app's download (only in a browser) and logout.
+ */
 function HeaderMenu() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -169,8 +173,20 @@ function HeaderMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-1 min-w-48 rounded-xl bg-white py-1 shadow-lg ring-1 ring-stone-200"
+          className="absolute right-0 mt-1 w-72 rounded-xl bg-white py-1 shadow-lg ring-1 ring-stone-200"
         >
+          {!desktopApp() && (
+            <a
+              role="menuitem"
+              href={DESKTOP_DOWNLOAD_URL}
+              download
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 px-4 py-3 hover:bg-stone-100"
+            >
+              <DownloadIcon />
+              {T.downloadDesktop}
+            </a>
+          )}
           <button
             type="button"
             role="menuitem"
@@ -182,6 +198,26 @@ function HeaderMenu() {
         </div>
       )}
     </div>
+  )
+}
+
+/** An arrow into a tray: "download". */
+function DownloadIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-5 shrink-0 text-brand-700"
+    >
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+    </svg>
   )
 }
 

@@ -1,0 +1,27 @@
+{
+  "name": "@mondays/desktop",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Monday's Κατάστημα: the store portal as a Windows app (sound and printing without the browser's limits).",
+  "author": "Monday's",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p . && cp src/offline.html dist/",
+    "start": "pnpm build && electron .",
+    "dev": "pnpm build && MONDAYS_PORTAL_URL=http://localhost:5174/ electron .",
+    "dist": "pnpm build && electron-builder --win --x64",
+    "lint": "oxlint",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2"
+  }
+}

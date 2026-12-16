@@ -26,3 +26,8 @@ dist/
 # The brand font's original files: only the web versions (public/fonts) are in git
 frontend/apps/site/src/assets/fonts/*.OTF
 frontend/apps/site/src/assets/fonts/*.otf
+
+# Windows app installer and update files: built locally, copied to the server
+# (deploy/downloads/README.md)
+deploy/downloads/*
+!deploy/downloads/README.md

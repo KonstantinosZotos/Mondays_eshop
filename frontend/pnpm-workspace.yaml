@@ -1,11 +1,13 @@
 # Every folder in apps/ and packages/ is its own package in one workspace.
-# apps/      the websites (order, portal, site) and the mobile app
+# apps/      the websites (order, portal, site), the mobile app and the Windows app (desktop)
 # packages/  shared code (later ui components and the generated API client)
 packages:
   - 'apps/*'
   - 'packages/*'
 allowBuilds:
   '@parcel/watcher': false
+  electron: true # downloads the Electron program for apps/desktop
+  electron-winstaller: false # Squirrel installers; ours is NSIS
 minimumReleaseAgeExclude:
   - '@expo/cli@58.1.24'
   - '@expo/log-box@58.0.16'

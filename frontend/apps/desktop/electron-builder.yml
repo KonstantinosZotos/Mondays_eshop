@@ -1,0 +1,26 @@
+# Builds the Windows installer: pnpm --filter @mondays/desktop dist
+# Output in release/: the installer, latest.yml and a .blockmap. All three go to
+# the server's deploy/downloads/ (see README): the portal links to the installer
+# and the installed apps read latest.yml to update themselves.
+appId: gr.mondayscafe.store
+productName: Mondays Store
+copyright: Monday's
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+win:
+  target: nsis
+  icon: build/icon.ico
+nsis:
+  # One click, for the current Windows user: no admin password needed in the store.
+  oneClick: true
+  perMachine: false
+  shortcutName: Monday's Κατάστημα
+  createDesktopShortcut: always
+  artifactName: MondaysStore-Setup.${ext}
+publish:
+  provider: generic
+  url: https://portal.mondayscafe.gr/downloads/

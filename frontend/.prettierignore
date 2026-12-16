@@ -10,3 +10,6 @@ apps/site/.react-router
 
 # Expo generates these itself (route types, cache); not in git.
 **/.expo
+
+# The Windows installer and its update files (pnpm --filter @mondays/desktop dist).
+apps/desktop/release
