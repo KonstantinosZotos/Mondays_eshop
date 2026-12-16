@@ -13,7 +13,7 @@ class GalleryPhotoAdmin(SortableAdminMixin, TranslationAdmin):
 
     list_display = ["preview", "__str__", "has_video", "is_active"]
     list_filter = ["is_active"]
-    search_fields = ["alt__unaccent"]
+    search_fields = ["alt_el__unaccent", "alt_en__unaccent"]
     fields = ["image", "preview", "video", "alt", "is_active"]
     readonly_fields = ["preview"]
 

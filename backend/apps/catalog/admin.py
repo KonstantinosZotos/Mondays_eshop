@@ -54,7 +54,7 @@ class DragOrTypeOrderMixin(SortableAdminMixin):
 class CategoryAdmin(DragOrTypeOrderMixin, TranslationAdmin):
     list_display = ["name", "slug", "is_active"]
     list_filter = ["is_active"]
-    search_fields = ["name__unaccent"]
+    search_fields = ["name_el__unaccent", "name_en__unaccent"]
     prepopulated_fields = {"slug": ["name_el"]}  # Greek is converted to Latin letters
     fieldsets = [(None, {"fields": ["name", "slug", "image", "sort_order", "is_active"]})]
 
@@ -84,7 +84,9 @@ class ProductUnavailableInline(admin.TabularInline):
 class ProductAdmin(DragOrTypeOrderMixin, SortableAdminBase, TranslationAdmin):
     list_display = ["name", "sku", "category", "vat_rate", "is_active"]
     list_filter = ["category", "is_active", "vat_rate"]
-    search_fields = ["name__unaccent", "sku"]  # «μπαρα» finds «Μπάρα»
+    # Both languages whatever the admin is shown in (imported products have only Greek);
+    # «μπαρα» finds «Μπάρα».
+    search_fields = ["name_el__unaccent", "name_en__unaccent", "sku"]
     list_select_related = ["category"]
     inlines = [ProductModifierGroupInline, ProductPriceInline, ProductUnavailableInline]
     fieldsets = [
@@ -115,7 +117,7 @@ class ModifierInline(SortableTabularInline, TranslationTabularInline):
 @admin.register(ModifierGroup)
 class ModifierGroupAdmin(SortableAdminBase, TranslationAdmin):
     list_display = ["internal_name", "name", "min_choices", "max_choices"]
-    search_fields = ["internal_name__unaccent", "name__unaccent"]
+    search_fields = ["internal_name__unaccent", "name_el__unaccent", "name_en__unaccent"]
     inlines = [ModifierInline]
     fieldsets = [(None, {"fields": ["internal_name", "name", ("min_choices", "max_choices")]})]
     readonly_fields = ["import_code"]
@@ -153,7 +155,12 @@ class ModifierAdmin(SortableAdminBase, TranslationAdmin):
 
     list_display = ["name", "group", "price", "is_active"]
     list_filter = ["group", "is_active"]
-    search_fields = ["name__unaccent", "group__internal_name__unaccent", "sku"]
+    search_fields = [
+        "name_el__unaccent",
+        "name_en__unaccent",
+        "group__internal_name__unaccent",
+        "sku",
+    ]
     list_select_related = ["group"]
     inlines = [ModifierChildGroupInline, ModifierPriceInline, ModifierUnavailableInline]
     fieldsets = [

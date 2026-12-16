@@ -31,6 +31,16 @@ def test_products_are_found_with_or_without_accents(admin_client, query):
     assert found(admin_client, Product, query) == [bar]
 
 
+def test_products_with_only_a_greek_name_are_found_in_the_english_admin(admin_client):
+    cookies = make_product(name_el="Mini cookies", name_en=None)  # as the menu import leaves them
+
+    response = admin_client.get(
+        changelist(Product), {"q": "mini cookies"}, HTTP_ACCEPT_LANGUAGE="en"
+    )
+
+    assert list(response.context["cl"].queryset) == [cookies]
+
+
 def test_customers_are_found_by_name_without_accents(admin_client):
     maria = User.objects.create_user(
         email="maria@example.com", first_name="Μαρία", last_name="Παπαδάκη"
