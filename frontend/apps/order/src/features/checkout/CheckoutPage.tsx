@@ -424,7 +424,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                   </p>
                 )}
                 {quote.data.problems.includes('store_not_open') && (
-                  <p className="pt-1 text-amber-800">{t('cart.storeNotOpen')}</p>
+                  <p className="pt-1 font-semibold text-red-700">{t('cart.storeNotOpen')}</p>
                 )}
                 {quote.data.problems.includes('fulfilment_unavailable') && (
                   <p className="pt-1 text-amber-800">
@@ -469,9 +469,14 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                   (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken) // the check hasn't finished
                 }
               >
-                {quote.data
-                  ? t('checkout.placeOrder', { total: money(quote.data.total) })
-                  : t('app.loading')}
+                {!quote.data
+                  ? t('app.loading')
+                  : toCents(quote.data.amount_to_minimum) > 0
+                    ? t('cart.belowMinimum', {
+                        amount: money(quote.data.amount_to_minimum),
+                        minimum: money(quote.data.min_order_for_delivery),
+                      })
+                    : t('checkout.placeOrder', { total: money(quote.data.total) })}
               </PrimaryButton>
             </div>
           </Card>

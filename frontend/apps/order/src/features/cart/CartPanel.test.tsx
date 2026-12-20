@@ -69,7 +69,8 @@ describe('CartPanel', () => {
     expect(
       screen.getByText('Add €5.00 more for delivery (minimum order €8.00).'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled()
+    // The button says the same thing in short.
+    expect(screen.getByRole('button', { name: 'Minimum €8.00 · €5.00 to go' })).toBeDisabled()
     expect(requests[0]).toMatchObject({
       store: 'syntagma',
       fulfilment: 'delivery',

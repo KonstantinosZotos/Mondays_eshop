@@ -140,7 +140,7 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
           </div>
         )}
         {data?.problems.includes('store_not_open') && (
-          <p className="text-amber-800">{t('cart.storeNotOpen')}</p>
+          <p className="font-semibold text-red-700">{t('cart.storeNotOpen')}</p>
         )}
         {data?.problems.includes('fulfilment_unavailable') && (
           <p className="text-amber-800">
@@ -160,7 +160,12 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
           onClick={() => void navigate(`/${storeSlug}/checkout`)}
           className="mt-2 w-full rounded-full bg-brand-700 py-3 text-base font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
         >
-          {t('cart.checkout')}
+          {fulfilment === 'delivery' && amountToMinimum > 0 && data
+            ? t('cart.belowMinimum', {
+                amount: money(amountToMinimum),
+                minimum: money(toCents(data.min_order_for_delivery)),
+              })
+            : t('cart.checkout')}
         </button>
       </div>
     </section>

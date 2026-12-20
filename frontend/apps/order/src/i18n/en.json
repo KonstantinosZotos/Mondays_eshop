@@ -64,6 +64,7 @@
     "deliveryFee": "Delivery fee",
     "total": "Total",
     "toMinimum": "Add {{amount}} more for delivery (minimum order {{minimum}}).",
+    "belowMinimum": "Minimum {{minimum}} · {{amount}} to go",
     "storeNotOpen": "The store isn't taking orders right now.",
     "checkout": "Checkout",
     "backToMenu": "Back to the menu",

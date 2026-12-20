@@ -174,6 +174,30 @@ describe('checkout', () => {
     expect(JSON.stringify(sent)).not.toContain('"price') // prices are never sent
   })
 
+  it('says on the button how much is missing for the delivery minimum', async () => {
+    fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))
+    server.use(
+      http.post('*/api/v1/orders/quote/', () =>
+        HttpResponse.json({
+          ...normalQuote,
+          min_order_for_delivery: '15.00',
+          amount_to_minimum: '4.50',
+          problems: ['below_minimum'],
+          can_checkout: false,
+        }),
+      ),
+    )
+    renderApp('/syntagma/checkout')
+
+    expect(
+      await screen.findByRole('button', { name: 'Minimum €15.00 · €4.50 to go' }),
+    ).toBeDisabled()
+    // The longer explanation stays above the button.
+    expect(
+      screen.getByText('Add €4.50 more for delivery (minimum order €15.00).'),
+    ).toBeInTheDocument()
+  })
+
   it('offers only "pay at the store" for pickup', async () => {
     useOrderSetup.setState({ fulfilment: 'pickup', storeSlug: 'syntagma', address: null })
     fakeApi(() => HttpResponse.json(placedOrder, { status: 201 }))

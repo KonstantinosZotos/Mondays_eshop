@@ -34,10 +34,11 @@ export function StoreBanner({ store }: { store: Store }) {
           .filter(Boolean)
           .join(' ')
 
+  // Closed or paused: red, as in the app (ordering is not possible right now).
   return (
-    <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
-      <p className="font-semibold text-amber-900">{reason}</p>
-      <p className="text-amber-800">{t('stores.browseOnly')}</p>
+    <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm">
+      <p className="font-semibold text-red-800">{reason}</p>
+      <p className="text-red-700">{t('stores.browseOnly')}</p>
     </div>
   )
 }
