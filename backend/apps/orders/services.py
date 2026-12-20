@@ -299,6 +299,7 @@ def _create_order(checkout: Checkout, quote: CheckoutQuote, now: datetime) -> Or
             quantity=priced.quantity,
             vat_rate=priced.vat_rate,
             line_total=priced.total,
+            notes=checkout.lines[line.index].notes,
         )
         _save_modifiers(item, priced.modifiers, parent=None)
     for discount in quote.discounts:

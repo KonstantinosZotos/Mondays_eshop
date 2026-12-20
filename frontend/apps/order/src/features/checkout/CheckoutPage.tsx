@@ -177,6 +177,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
               product_id: line.productId,
               quantity: line.quantity,
               choices: line.choices,
+              notes: line.notes ?? '',
             })),
           },
         }),
@@ -391,6 +392,11 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
                         {line.quantity} × {line.name}
                       </span>
                       {line.summary && <span className="block text-stone-500">{line.summary}</span>}
+                      {line.notes && (
+                        <span className="block wrap-anywhere text-stone-600 italic">
+                          «{line.notes}»
+                        </span>
+                      )}
                       {quoted?.error_message && (
                         <span className="block text-red-700">{quoted.error_message}</span>
                       )}

@@ -47,6 +47,7 @@ export const pendingOrder: PortalOrder = {
       quantity: 1,
       unit_price: '3.40',
       line_total: '3.40',
+      notes: 'Διπλό καλαμάκι',
       modifiers: [
         {
           modifier_id: 202,

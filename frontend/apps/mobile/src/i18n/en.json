@@ -49,7 +49,9 @@
     "optionsGone": "Sold out: {{options}}. Please choose something else.",
     "search": "Search the menu",
     "clearSearch": "Clear search",
-    "noResults": "Nothing found for “{{query}}”."
+    "noResults": "Nothing found for “{{query}}”.",
+    "notes": "Notes",
+    "notesPlaceholder": "e.g. no ice, extra hot"
   },
   "account": {
     "login": "Log in",

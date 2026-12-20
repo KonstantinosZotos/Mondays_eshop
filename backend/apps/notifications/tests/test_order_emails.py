@@ -74,6 +74,16 @@ def test_emails_show_the_discounts():
     assert "−0.30 €" in mail.outbox[0].alternatives[0][0]
 
 
+def test_emails_show_a_products_note():
+    order = make_order(language="en")
+    order.items.update(notes="No ice")
+
+    send_order_email(order_id=order.id, template="order_received")
+
+    assert "«No ice»" in mail.outbox[0].body
+    assert "«No ice»" in mail.outbox[0].alternatives[0][0]
+
+
 def test_rejected_email_includes_the_reason(staff):
     order = make_order(language="en")
     workflow.order_reject(order=order, actor=staff, reason="We're out of milk")

@@ -101,6 +101,11 @@ export function CartScreen() {
                       {line.summary}
                     </Text>
                   )}
+                  {!!line.notes && (
+                    <Text size={14} style={{ color: colors.stone600, fontStyle: 'italic' }}>
+                      «{line.notes}»
+                    </Text>
+                  )}
                 </View>
                 {!unavailable && (
                   <Text weight="semibold">

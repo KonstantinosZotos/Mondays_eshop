@@ -144,6 +144,7 @@ function CheckoutForm({ setup }: { setup: Setup }) {
               product_id: line.productId,
               quantity: line.quantity,
               choices: line.choices,
+              notes: line.notes ?? '',
             })),
           },
         }),
@@ -352,6 +353,11 @@ function CheckoutForm({ setup }: { setup: Setup }) {
                   {!!line.summary && (
                     <Text size={13} muted>
                       {line.summary}
+                    </Text>
+                  )}
+                  {!!line.notes && (
+                    <Text size={13} style={{ color: colors.stone600, fontStyle: 'italic' }}>
+                      «{line.notes}»
                     </Text>
                   )}
                   {quoted?.error_message && (

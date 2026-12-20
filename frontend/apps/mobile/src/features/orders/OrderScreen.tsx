@@ -175,6 +175,11 @@ function OrderDetails({ order, justPlaced }: { order: Order; justPlaced: boolean
                     .join(', ')}
                 </Text>
               )}
+              {item.notes ? (
+                <Text size={13} style={{ color: colors.stone600, fontStyle: 'italic' }}>
+                  «{item.notes}»
+                </Text>
+              ) : null}
             </View>
             <Text>{money(item.line_total)}</Text>
           </View>

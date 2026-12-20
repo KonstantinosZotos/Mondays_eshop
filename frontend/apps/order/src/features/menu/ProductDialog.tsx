@@ -11,7 +11,7 @@ import { Dialog } from 'radix-ui'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { formatPrice, toCents } from '@mondays/web'
+import { formatPrice, LINE_NOTES_MAX_LENGTH, toCents } from '@mondays/web'
 import { MAX_QUANTITY, useCart } from '../cart/cartStore'
 import { ProductImage } from './ProductCard'
 import {
@@ -65,6 +65,7 @@ function ProductForm({
   const addLine = useCart((state) => state.addLine)
   const [choices, setChoices] = useState<Choices>(() => initialChoices(product.modifier_groups))
   const [quantity, setQuantity] = useState(1)
+  const [notes, setNotes] = useState('')
 
   const groups = product.modifier_groups
   const missing = missingGroups(groups, choices)
@@ -83,6 +84,7 @@ function ProductForm({
       choices: toApiChoices(groups, choices),
       unitPrice: price,
       quantity,
+      notes: notes.trim(),
     })
     onClose()
   }
@@ -117,6 +119,7 @@ function ProductForm({
             money={money}
           />
         ))}
+        {canOrder && <NotesField value={notes} onChange={setNotes} />}
       </div>
 
       <div className="space-y-2 border-t border-stone-100 p-4">
@@ -150,6 +153,33 @@ function ProductForm({
         </div>
       </div>
     </>
+  )
+}
+
+/** The customer's note for this product, e.g. "no ice". */
+function NotesField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useTranslation()
+  const id = useId()
+  return (
+    <div>
+      <div className="mb-2 flex w-full items-center justify-between gap-2">
+        <label htmlFor={id} className="text-base font-bold">
+          {t('menu.notes')}
+        </label>
+        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-600">
+          {t('menu.optional')}
+        </span>
+      </div>
+      <textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={LINE_NOTES_MAX_LENGTH}
+        rows={2}
+        placeholder={t('menu.notesPlaceholder')}
+        className="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200"
+      />
+    </div>
   )
 }
 

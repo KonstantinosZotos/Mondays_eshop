@@ -36,6 +36,7 @@ describe('choosing options', () => {
     // Syrup opens its flavours, with Caramel already chosen.
     expect(screen.getByRole('radio', { name: 'Caramel' })).toBeChecked()
     await fireEvent.press(screen.getByRole('button', { name: 'More' }))
+    await fireEvent.changeText(screen.getByLabelText('Notes'), ' No ice  ')
 
     // (2.30 + 1.00 + 0.30) × 2
     await fireEvent.press(screen.getByRole('button', { name: 'Add · €7.20' }))
@@ -48,6 +49,7 @@ describe('choosing options', () => {
           quantity: 2,
           unitPrice: 360,
           summary: 'XLarge, Syrup (Caramel)',
+          notes: 'No ice',
           choices: [
             { modifier_id: 14, children: [] },
             { modifier_id: 21, children: [{ modifier_id: 30, children: [] }] },

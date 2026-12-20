@@ -8,7 +8,7 @@ tree is at most two levels deep.
 
 from rest_framework import serializers
 
-from .cart import MAX_LINES, CartLine, CartProblem, Fulfilment
+from .cart import LINE_NOTES_MAX_LENGTH, MAX_LINES, CartLine, CartProblem, Fulfilment
 from .pricing import MAX_QUANTITY, ModifierChoice
 
 
@@ -89,6 +89,13 @@ class CartLineInputSerializer(serializers.Serializer):
     product_id = serializers.IntegerField()
     quantity = serializers.IntegerField(min_value=1, max_value=MAX_QUANTITY)
     choices = ModifierChoiceInputSerializer(many=True, default=list)
+    notes = serializers.CharField(
+        max_length=LINE_NOTES_MAX_LENGTH,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text='The customer\'s note for this product (e.g. "no ice").',
+    )
 
 
 class CartQuoteInputSerializer(serializers.Serializer):
@@ -113,6 +120,7 @@ def to_cart_lines(lines: list[dict]) -> list[CartLine]:
             product_id=line["product_id"],
             quantity=line["quantity"],
             choices=tuple(choice(c) for c in line["choices"]),
+            notes=line.get("notes", ""),
         )
         for line in lines
     ]

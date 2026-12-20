@@ -54,6 +54,7 @@ beforeEach(async () => {
           choices: [],
           unitPrice: 230,
           quantity: 1,
+          notes: 'Extra hot',
         },
       ],
     }),
@@ -80,6 +81,7 @@ describe('checkout', () => {
     // Filled in from the account and the saved address.
     expect(await screen.findByDisplayValue('Maria P')).toBeOnTheScreen()
     expect(screen.getByDisplayValue('Papadopoulou')).toBeOnTheScreen()
+    expect(screen.getByText('«Extra hot»')).toBeOnTheScreen() // the product's note
     await fireEvent.press(screen.getByRole('radio', { name: 'Card on delivery' }))
     await fireEvent.press(await screen.findByRole('button', { name: 'Place order · €2.30' }))
 
@@ -98,7 +100,7 @@ describe('checkout', () => {
         doorbell_name: 'Papadopoulou',
       },
       save_address: false, // already saved
-      lines: [{ product_id: 37, quantity: 1, choices: [] }],
+      lines: [{ product_id: 37, quantity: 1, choices: [], notes: 'Extra hot' }],
     })
     expect(placed?.body).not.toHaveProperty('turnstile_token') // the app has no bot check
     await waitFor(async () =>

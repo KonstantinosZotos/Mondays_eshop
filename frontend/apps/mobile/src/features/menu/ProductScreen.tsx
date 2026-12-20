@@ -10,6 +10,7 @@ import {
   type Choices,
   describeChoices,
   formatPrice,
+  LINE_NOTES_MAX_LENGTH,
   type GroupLike,
   initialChoices,
   missingGroups,
@@ -22,14 +23,21 @@ import {
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import type { TFunction } from 'i18next'
-import { useState } from 'react'
+import { type ComponentRef, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, ScrollView, View } from 'react-native'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { QuantityStepper } from '../../components/QuantityStepper'
 import { Button, ErrorState, Loading, Text } from '../../components/ui'
-import { colors, radius, space } from '../../theme'
+import { colors, fonts, radius, space } from '../../theme'
 import { useCart } from '../cart/CartProvider'
 import { useOrderSetup } from '../stores/OrderSetup'
 import { useMenu, useStores } from '../stores/queries'
@@ -65,6 +73,8 @@ function ProductForm({
   const store = useStores().data?.find((s) => s.slug === storeSlug)
   const [choices, setChoices] = useState<Choices>(() => initialChoices(product.modifier_groups))
   const [quantity, setQuantity] = useState(1)
+  const [notes, setNotes] = useState('')
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
 
   const groups = product.modifier_groups
   const missing = missingGroups(groups, choices)
@@ -88,6 +98,7 @@ function ProductForm({
         choices: toApiChoices(groups, choices),
         unitPrice: price,
         quantity,
+        notes: notes.trim(),
       },
     })
     router.back()
@@ -104,11 +115,16 @@ function ProductForm({
           : null
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.stone50 }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.stone50 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       {/* The header is see-through (app/_layout.tsx): the photo starts at the top
           with ✕ over it. Without a photo the content keeps the header's space:
           iOS leaves it by itself ("automatic"), Android gets it as padding. */}
       <ScrollView
+        ref={scroll}
+        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior={product.image ? 'never' : 'automatic'}
         contentContainerStyle={{
           paddingBottom: space.xl,
@@ -145,6 +161,14 @@ function ProductForm({
               money={money}
             />
           ))}
+          {canOrder && (
+            <NotesField
+              value={notes}
+              onChange={setNotes}
+              // Keep the box in view above the keyboard once it has opened.
+              onFocus={() => setTimeout(() => scroll.current?.scrollToEnd(), 300)}
+            />
+          )}
         </View>
       </ScrollView>
 
@@ -178,6 +202,71 @@ function ProductForm({
           />
         </View>
       </View>
+    </KeyboardAvoidingView>
+  )
+}
+
+/** The customer's note for this product, e.g. "no ice". */
+function NotesField({
+  value,
+  onChange,
+  onFocus,
+}: {
+  value: string
+  onChange: (value: string) => void
+  onFocus: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <View style={{ marginTop: space.xl }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.sm,
+          marginBottom: space.sm,
+        }}
+      >
+        <Text weight="bold" size={17}>
+          {t('menu.notes')}
+        </Text>
+        <View
+          style={{
+            borderRadius: radius.full,
+            paddingHorizontal: space.sm,
+            paddingVertical: 2,
+            backgroundColor: colors.stone100,
+          }}
+        >
+          <Text size={12} weight="semibold" style={{ color: colors.stone600 }}>
+            {t('menu.optional')}
+          </Text>
+        </View>
+      </View>
+      <TextInput
+        accessibilityLabel={t('menu.notes')}
+        value={value}
+        onChangeText={onChange}
+        onFocus={onFocus}
+        maxLength={LINE_NOTES_MAX_LENGTH}
+        multiline
+        placeholder={t('menu.notesPlaceholder')}
+        placeholderTextColor={colors.stone500}
+        style={{
+          minHeight: 72,
+          borderWidth: 1,
+          borderColor: colors.stone300,
+          borderRadius: radius.md,
+          backgroundColor: colors.white,
+          paddingHorizontal: space.lg,
+          paddingTop: space.md,
+          paddingBottom: space.md,
+          fontFamily: fonts.regular,
+          fontSize: 16,
+          color: colors.stone900,
+          textAlignVertical: 'top',
+        }}
+      />
     </View>
   )
 }

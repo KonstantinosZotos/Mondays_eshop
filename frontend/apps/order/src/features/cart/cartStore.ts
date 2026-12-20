@@ -11,7 +11,7 @@ import { persist } from 'zustand/middleware'
 import type { ApiModifierChoice, Cents } from '@mondays/web'
 
 export interface CartLine {
-  /** Same product with the same options = same key, so the quantities add up. */
+  /** Same product, options and note = same key, so the quantities add up. */
   key: string
   productId: number
   name: string
@@ -19,6 +19,8 @@ export interface CartLine {
   choices: ApiModifierChoice[]
   unitPrice: Cents
   quantity: number
+  /** The customer's note for this product ("no ice"); missing in carts saved before notes. */
+  notes?: string
 }
 
 export type NewCartLine = Omit<CartLine, 'key'>
@@ -38,8 +40,9 @@ interface CartState {
 
 export const MAX_QUANTITY = 99 // same limit as the backend
 
-export function lineKey(productId: number, choices: ApiModifierChoice[]): string {
-  return `${productId}:${JSON.stringify(choices)}`
+export function lineKey(productId: number, choices: ApiModifierChoice[], notes = ''): string {
+  const key = `${productId}:${JSON.stringify(choices)}`
+  return notes ? `${key}:${notes}` : key // without a note, as in carts saved before notes
 }
 
 export const useCart = create<CartState>()(
@@ -53,7 +56,7 @@ export const useCart = create<CartState>()(
         set((state) => {
           // A cart belongs to one store; switching stores goes through moveToStore.
           const lines = state.storeSlug === storeSlug ? state.lines : []
-          const key = lineKey(line.productId, line.choices)
+          const key = lineKey(line.productId, line.choices, line.notes)
           const existing = lines.find((l) => l.key === key)
           const updated = existing
             ? lines.map((l) =>

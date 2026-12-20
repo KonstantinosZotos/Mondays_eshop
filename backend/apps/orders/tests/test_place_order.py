@@ -102,6 +102,23 @@ def test_places_a_delivery_order_with_snapshots(
 
 
 @time_machine.travel(NOON, tick=False)
+def test_each_product_keeps_its_own_note(api_client, freddo):
+    with_note = {**line(freddo, "Medium"), "notes": "  Χωρίς πάγο  "}
+    data = checkout(freddo, lines=[with_note, line(freddo, "Medium", quantity=2)])
+
+    response = api_client.post(URL, data, format="json")
+
+    assert response.status_code == 201
+    assert [item["notes"] for item in response.json()["items"]] == ["Χωρίς πάγο", ""]
+    assert [item.notes for item in Order.objects.get().items.all()] == ["Χωρίς πάγο", ""]
+
+
+def test_a_note_longer_than_140_characters_is_refused(api_client, freddo):
+    data = checkout(freddo, lines=[{**line(freddo, "Medium"), "notes": "x" * 141}])
+    assert api_client.post(URL, data, format="json").status_code == 400
+
+
+@time_machine.travel(NOON, tick=False)
 def test_order_keeps_its_prices_when_the_menu_changes(api_client, freddo):
     api_client.post(URL, checkout(freddo), format="json", HTTP_ACCEPT_LANGUAGE="en")
 

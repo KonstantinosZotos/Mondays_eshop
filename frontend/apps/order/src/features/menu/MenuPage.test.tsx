@@ -69,6 +69,7 @@ describe('MenuPage', () => {
     expect(dialog).toHaveTextContent('Choose: Syrup flavour')
 
     await user.click(screen.getByRole('radio', { name: 'Caramel' }))
+    await user.type(screen.getByRole('textbox', { name: 'Notes' }), '  No ice ')
     await user.click(screen.getByRole('button', { name: 'More' }))
     const add = screen.getByRole('button', { name: 'Add · €6.60' }) // (3.00 + 0.30) × 2
     await user.click(add)
@@ -76,6 +77,7 @@ describe('MenuPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(await screen.findByText('Cart · 2 items')).toBeInTheDocument()
     expect(useCart.getState().lines[0].summary).toBe('No sugar, Syrup (Caramel)')
+    expect(useCart.getState().lines[0].notes).toBe('No ice')
   })
 
   it('lets visitors browse but not order when the store is closed', async () => {

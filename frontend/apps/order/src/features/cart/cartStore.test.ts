@@ -31,6 +31,18 @@ describe('cart', () => {
     expect(useCart.getState().lines).toHaveLength(2)
   })
 
+  it('keeps the same product with a different note as a separate line', () => {
+    useCart.getState().addLine('syntagma', 'EUR', { ...freddoMedium, notes: 'No ice' })
+    useCart.getState().addLine('syntagma', 'EUR', freddoMedium)
+    useCart.getState().addLine('syntagma', 'EUR', { ...freddoMedium, notes: '' })
+
+    const { lines } = useCart.getState()
+    expect(lines.map((line) => [line.notes ?? '', line.quantity])).toEqual([
+      ['No ice', 1],
+      ['', 2], // no note and an empty note are the same
+    ])
+  })
+
   it('keeps the lines when moving to another store', () => {
     useCart.getState().addLine('syntagma', 'EUR', freddoMedium)
     useCart.getState().moveToStore('piraeus')

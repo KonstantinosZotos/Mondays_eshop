@@ -1301,6 +1301,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ModifierChoiceInputRequest'
+        notes:
+          type: string
+          default: ''
+          description: The customer's note for this product (e.g. "no ice").
+          maxLength: 140
       required:
       - product_id
       - quantity
@@ -2430,9 +2435,13 @@ components:
           items:
             $ref: '#/components/schemas/OrderModifier'
           readOnly: true
+        notes:
+          type: string
+          readOnly: true
       required:
       - line_total
       - modifiers
+      - notes
       - product_id
       - product_name
       - quantity

@@ -7,7 +7,12 @@ import { linesFromOrder } from '@mondays/web'
 
 type Item = Order['items'][number]
 
-function item(productId: number, modifiers: Item['modifiers'] = [], quantity = 1): Item {
+function item(
+  productId: number,
+  modifiers: Item['modifiers'] = [],
+  quantity = 1,
+  notes = '',
+): Item {
   return {
     product_id: productId,
     product_name: 'old name',
@@ -15,6 +20,7 @@ function item(productId: number, modifiers: Item['modifiers'] = [], quantity = 1
     unit_price: '9.99', // old price: never used
     line_total: '9.99',
     modifiers,
+    notes,
   }
 }
 
@@ -29,10 +35,10 @@ function option(id: number, children: { modifier_id: number }[] = []) {
 }
 
 describe('linesFromOrder', () => {
-  it("rebuilds items with nested options, today's names and prices", () => {
+  it("rebuilds items with nested options, today's names and prices, and their notes", () => {
     const syrupCaramel = option(302, [{ modifier_id: 401 }])
     const { lines, skipped } = linesFromOrder(
-      { items: [item(freddo.id, [option(102), syrupCaramel], 2)] },
+      { items: [item(freddo.id, [option(102), syrupCaramel], 2, 'No ice')] },
       menu,
     )
 
@@ -48,6 +54,7 @@ describe('linesFromOrder', () => {
         ],
         unitPrice: 330, // 3.00 + 0.30 syrup
         quantity: 2,
+        notes: 'No ice',
       },
     ])
   })

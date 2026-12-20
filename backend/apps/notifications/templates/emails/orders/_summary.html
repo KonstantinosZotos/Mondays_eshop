@@ -6,6 +6,7 @@
     <td style="padding:10px 0;border-bottom:1px solid #f5f5f4;">
       <strong>{{ item.quantity }} × {{ item.product_name }}</strong>
       {% for option in item.modifiers.all %}{% if not option.parent_id %}<br><span style="color:#78716c;font-size:13px;">{{ option.modifier_name }}{% for child in item.modifiers.all %}{% if child.parent_id == option.id %} ({{ child.modifier_name }}){% endif %}{% endfor %}</span>{% endif %}{% endfor %}
+      {% if item.notes %}<br><span style="color:#78716c;font-size:13px;font-style:italic;">«{{ item.notes }}»</span>{% endif %}
     </td>
     <td align="right" style="padding:10px 0;border-bottom:1px solid #f5f5f4;white-space:nowrap;vertical-align:top;">{{ item.line_total }} €</td>
   </tr>

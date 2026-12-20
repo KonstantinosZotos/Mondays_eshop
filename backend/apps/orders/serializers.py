@@ -229,7 +229,15 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ["product_id", "product_name", "quantity", "unit_price", "line_total", "modifiers"]
+        fields = [
+            "product_id",
+            "product_name",
+            "quantity",
+            "unit_price",
+            "line_total",
+            "modifiers",
+            "notes",
+        ]
         read_only_fields = fields
 
     @extend_schema_field(OrderModifierSerializer(many=True))

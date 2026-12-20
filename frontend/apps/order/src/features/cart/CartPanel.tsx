@@ -74,6 +74,9 @@ export function CartPanel({ storeSlug }: { storeSlug: string }) {
                     {line.name}
                   </p>
                   {line.summary && <p className="text-sm text-stone-500">{line.summary}</p>}
+                  {line.notes && (
+                    <p className="text-sm wrap-anywhere text-stone-600 italic">«{line.notes}»</p>
+                  )}
                 </div>
                 {!unavailable && (
                   <p className="shrink-0 font-semibold">

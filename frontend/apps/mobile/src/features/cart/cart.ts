@@ -9,7 +9,7 @@
 import type { ApiModifierChoice, Cents } from '@mondays/web'
 
 export interface CartLine {
-  /** Same product with the same options = same key, so the quantities add up. */
+  /** Same product, options and note = same key, so the quantities add up. */
   key: string
   productId: number
   name: string
@@ -17,6 +17,8 @@ export interface CartLine {
   choices: ApiModifierChoice[]
   unitPrice: Cents
   quantity: number
+  /** The customer's note for this product ("no ice"); missing in carts saved before notes. */
+  notes?: string
 }
 
 export type NewCartLine = Omit<CartLine, 'key'>
@@ -39,8 +41,9 @@ export type CartAction =
 export const MAX_QUANTITY = 99
 export const EMPTY_CART: Cart = { storeSlug: null, currency: 'EUR', lines: [] }
 
-export function lineKey(productId: number, choices: ApiModifierChoice[]): string {
-  return `${productId}:${JSON.stringify(choices)}`
+export function lineKey(productId: number, choices: ApiModifierChoice[], notes = ''): string {
+  const key = `${productId}:${JSON.stringify(choices)}`
+  return notes ? `${key}:${notes}` : key // without a note, as in carts saved before notes
 }
 
 export function cartReducer(cart: Cart, action: CartAction): Cart {
@@ -48,7 +51,7 @@ export function cartReducer(cart: Cart, action: CartAction): Cart {
     case 'add': {
       // A cart belongs to one store; switching stores goes through moveToStore.
       const lines = cart.storeSlug === action.storeSlug ? cart.lines : []
-      const key = lineKey(action.line.productId, action.line.choices)
+      const key = lineKey(action.line.productId, action.line.choices, action.line.notes)
       const existing = lines.find((line) => line.key === key)
       return {
         storeSlug: action.storeSlug,

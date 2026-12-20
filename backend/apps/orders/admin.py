@@ -36,6 +36,7 @@ class OrderItemInline(ReadOnlyInline):
         "product_name",
         "product_sku",
         "options",
+        "notes",
         "unit_price",
         "vat_rate",
         "line_total",

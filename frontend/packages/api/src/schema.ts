@@ -761,6 +761,11 @@ export interface components {
             product_id: number;
             quantity: number;
             choices?: components["schemas"]["ModifierChoiceInputRequest"][];
+            /**
+             * @description The customer's note for this product (e.g. "no ice").
+             * @default
+             */
+            notes?: string;
         };
         CartQuote: {
             currency: string;
@@ -1259,6 +1264,7 @@ export interface components {
             /** Format: decimal */
             readonly line_total: string;
             readonly modifiers: components["schemas"]["OrderModifier"][];
+            readonly notes: string;
         };
         OrderModifier: {
             /** @description For ordering again. */

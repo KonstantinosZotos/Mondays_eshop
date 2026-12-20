@@ -18,6 +18,7 @@ const freddoLine: NewCartLine = {
   choices: [{ modifier_id: 102, children: [] }],
   unitPrice: 300,
   quantity: 3,
+  notes: 'Extra hot',
 }
 
 const ermou = {
@@ -141,6 +142,7 @@ describe('checkout', () => {
     const router = renderApp('/syntagma/checkout')
 
     await fillGuestDelivery(user)
+    expect(screen.getByText('«Extra hot»')).toBeInTheDocument() // the product's note
     await user.click(screen.getByLabelText('Card on delivery'))
     await user.type(screen.getByRole('textbox', { name: 'Order notes' }), 'No ice')
     await user.click(screen.getByRole('button', { name: 'Place order · €10.50' }))
@@ -165,7 +167,14 @@ describe('checkout', () => {
         doorbell_name: 'Papadopoulou',
       },
       notes: 'No ice',
-      lines: [{ product_id: 1, quantity: 3, choices: [{ modifier_id: 102, children: [] }] }],
+      lines: [
+        {
+          product_id: 1,
+          quantity: 3,
+          choices: [{ modifier_id: 102, children: [] }],
+          notes: 'Extra hot',
+        },
+      ],
       // Bot protection: the hidden field stays empty; no Turnstile key in tests.
       website: '',
       turnstile_token: '',

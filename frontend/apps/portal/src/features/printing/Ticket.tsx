@@ -20,6 +20,7 @@ export function Ticket({ order, storeName }: { order: PortalOrder; storeName: st
         fontFamily: 'Arial, sans-serif',
         fontSize: '11pt',
         color: '#000',
+        overflowWrap: 'anywhere', // a long word without spaces breaks instead of running off the paper
       }}
     >
       <p style={{ textAlign: 'center', margin: 0 }}>{storeName}</p>
@@ -81,6 +82,11 @@ export function Ticket({ order, storeName }: { order: PortalOrder; storeName: st
               {modifier.children.map((child) => ` (${child.modifier_name})`).join('')}
             </div>
           ))}
+          {item.notes && (
+            <div style={{ paddingLeft: '4mm', fontWeight: 'bold' }}>
+              {T.notes}: {item.notes}
+            </div>
+          )}
         </div>
       ))}
       {order.customer_notes && (

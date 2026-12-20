@@ -74,6 +74,11 @@ export function OrderCard({ order, now, defaultMinutes, busy, onAction, onPrint 
                   .join(', ')}
               </span>
             )}
+            {item.notes && (
+              <span className="mt-0.5 ml-4 block rounded bg-amber-100 px-2 py-0.5 text-sm font-semibold wrap-anywhere text-amber-900">
+                {T.notes}: {item.notes}
+              </span>
+            )}
           </li>
         ))}
       </ul>

@@ -234,6 +234,7 @@ export const placedOrder: Order = {
       quantity: 3,
       unit_price: '3.00',
       line_total: '9.00',
+      notes: '',
       modifiers: [
         {
           modifier_id: 102,

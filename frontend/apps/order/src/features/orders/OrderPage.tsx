@@ -116,6 +116,9 @@ function OrderDetails({ order }: { order: Order }) {
                       .join(', ')}
                   </span>
                 )}
+                {item.notes && (
+                  <span className="block wrap-anywhere text-stone-600 italic">«{item.notes}»</span>
+                )}
               </span>
               <span>{money(item.line_total)}</span>
             </li>

@@ -27,6 +27,7 @@ from .selectors import store_menu
 
 ZERO = Decimal("0.00")
 MAX_LINES = 50
+LINE_NOTES_MAX_LENGTH = 140  # a product's note, e.g. "no ice"
 
 
 class Fulfilment(models.TextChoices):
@@ -49,6 +50,7 @@ class CartLine:
     product_id: int
     quantity: int
     choices: Sequence[ModifierChoice] = ()
+    notes: str = ""  # the customer's note for this product, e.g. "no ice"
 
 
 @dataclass(frozen=True)

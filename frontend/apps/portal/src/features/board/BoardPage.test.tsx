@@ -38,6 +38,7 @@ describe('orders board', () => {
     const card = within(column).getByRole('article', { name: '#100245' })
     expect(card).toHaveTextContent('Φρέντο Εσπρέσο')
     expect(card).toHaveTextContent('Γάλα βρώμης, Σιρόπι (Καραμέλα)')
+    expect(card).toHaveTextContent('Σημειώσεις: Διπλό καλαμάκι') // the product's note
     expect(card).toHaveTextContent('Χωρίς πάγο')
     expect(card).toHaveTextContent('Όροφος 2 · Παπαδοπούλου')
     // accept_by 10:10, server time 10:02:30 -> 7:30 left, whatever the device's clock says
@@ -63,6 +64,7 @@ describe('orders board', () => {
     expect(ticket).toHaveTextContent('Παράδοση στις 12:37') // promised time, labelled
     expect(ticket).toHaveTextContent('Παραγγελία 12:00') // when it was placed
     expect(ticket).toHaveTextContent('– Σιρόπι (Καραμέλα)')
+    expect(ticket).toHaveTextContent('Σημειώσεις: Διπλό καλαμάκι')
     expect(ticket).toHaveTextContent('Σημειώσεις: Χωρίς πάγο')
   })
 

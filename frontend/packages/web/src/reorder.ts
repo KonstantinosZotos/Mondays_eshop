@@ -24,6 +24,9 @@ import {
   unitPrice,
 } from './selection'
 
+/** The longest note for one product (the backend's limit). */
+export const LINE_NOTES_MAX_LENGTH = 140
+
 /** A cart line rebuilt from the order (the same shape as both apps' cart lines). */
 export interface NewCartLine {
   productId: number
@@ -32,6 +35,7 @@ export interface NewCartLine {
   choices: ApiModifierChoice[]
   unitPrice: Cents
   quantity: number
+  notes: string
 }
 
 type OrderedOption = Order['items'][number]['modifiers'][number]
@@ -68,6 +72,7 @@ export function linesFromOrder(order: Pick<Order, 'items'>, menu: Menu): Reorder
       choices: toApiChoices(groups, choices),
       unitPrice: unitPrice(product, choices),
       quantity: item.quantity,
+      notes: item.notes ?? '',
     })
   }
   return { lines, skipped }
