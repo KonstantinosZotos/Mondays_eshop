@@ -15,14 +15,24 @@ import { TabScreen } from '../../components/TabScreen'
 import { Button, ErrorState, Loading, Text } from '../../components/ui'
 import { colors, radius, space } from '../../theme'
 import { LoginPrompt } from '../account/LoginPrompt'
+import { useRefreshOnFocus } from '../../lib/refresh'
 import { useSession } from '../account/session'
 import { useLoyaltyInfo, useMyPoints, usePointsHistory } from './queries'
 
 export function RewardsTab() {
   const { t } = useTranslation()
   const { session } = useSession()
+  const loggedIn = session.status === 'authenticated'
+  const mine = useMyPoints()
+  // Stamps and points arrive when an order is completed, while the tab may be
+  // open in the background: reload whenever it's opened again, or pulled down.
+  useRefreshOnFocus(mine.refetch, loggedIn)
   return (
-    <TabScreen title={t('tabs.rewards')}>
+    <TabScreen
+      title={t('tabs.rewards')}
+      refreshing={loggedIn && mine.isRefetching}
+      onRefresh={loggedIn ? () => void mine.refetch() : undefined}
+    >
       {session.status === 'loading' ? (
         <Loading />
       ) : session.status === 'anonymous' ? (

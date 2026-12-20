@@ -395,7 +395,7 @@ function CheckoutForm({ setup }: { setup: Setup }) {
                 </Text>
               )}
               {data.problems.includes('store_not_open') && (
-                <Text size={14} style={{ color: colors.amber800 }}>
+                <Text size={14} weight="semibold" style={{ color: colors.red700 }}>
                   {t('cart.storeNotOpen')}
                 </Text>
               )}
@@ -437,7 +437,16 @@ function CheckoutForm({ setup }: { setup: Setup }) {
         }}
       >
         <Button
-          title={data ? t('checkout.placeOrder', { total: money(data.total) }) : t('app.loading')}
+          title={
+            !data
+              ? t('app.loading')
+              : toCents(data.amount_to_minimum) > 0
+                ? t('cart.belowMinimum', {
+                    amount: money(data.amount_to_minimum),
+                    minimum: money(data.min_order_for_delivery),
+                  })
+                : t('checkout.placeOrder', { total: money(data.total) })
+          }
           pending={submitting}
           disabled={
             !data?.can_checkout ||

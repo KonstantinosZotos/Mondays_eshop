@@ -15,6 +15,13 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://order.mondayscafe.gr"
       }
+    },
+    "simulator": {
+      "extends": "production",
+      "autoIncrement": false,
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {

@@ -20,6 +20,7 @@ export const colors = {
   stone700: '#44403c',
   stone900: '#1c1917',
   red50: '#fef2f2',
+  red200: '#fecaca',
   red700: '#b91c1c',
   amber50: '#fffbeb',
   amber800: '#92400e',

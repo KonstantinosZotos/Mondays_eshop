@@ -73,11 +73,30 @@ function OrderDetails({ order, justPlaced }: { order: Order; justPlaced: boolean
           {t(`order.status.${order.status}`, { store: order.store.name })}
         </Text>
         {showEstimate && order.estimated_at && (
-          <Text weight="bold" size={20}>
-            {order.fulfilment === 'delivery'
-              ? t('order.arrivesAround', { time: time(order.estimated_at) })
-              : t('order.readyAround', { time: time(order.estimated_at) })}
-          </Text>
+          // The time is what the customer looks for: big, under a small label.
+          // Screen readers hear the whole sentence ("Ready around 12:37").
+          <View
+            accessible
+            accessibilityLabel={
+              order.fulfilment === 'delivery'
+                ? t('order.arrivesAround', { time: time(order.estimated_at) })
+                : t('order.readyAround', { time: time(order.estimated_at) })
+            }
+            style={{ marginTop: space.sm }}
+          >
+            <Text
+              weight="semibold"
+              size={13}
+              style={{ color: colors.brand800, textTransform: 'uppercase', letterSpacing: 1 }}
+            >
+              {order.fulfilment === 'delivery'
+                ? t('mobile.arrivesAroundLabel')
+                : t('mobile.readyAroundLabel')}
+            </Text>
+            <Text weight="extrabold" size={48} style={{ color: colors.brand700, lineHeight: 56 }}>
+              {time(order.estimated_at)}
+            </Text>
+          </View>
         )}
         {!!order.rejection_reason && (
           <Text size={14}>

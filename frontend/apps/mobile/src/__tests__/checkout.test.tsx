@@ -122,6 +122,27 @@ describe('checkout', () => {
     expect(await screen.findByText('The store just closed.')).toBeOnTheScreen()
     expect(router.replace).not.toHaveBeenCalled()
   })
+  it('says on the button how much is missing for the delivery minimum', async () => {
+    sessionToken.set('tok-123')
+    fakeApi({
+      ...loggedIn,
+      'POST /api/v1/orders/quote/': () => ({
+        body: {
+          ...quoteFor(),
+          min_order_for_delivery: '5.00',
+          amount_to_minimum: '2.70',
+          problems: ['below_minimum'],
+          can_checkout: false,
+        },
+      }),
+    })
+    await renderScreen(<CheckoutScreen />)
+
+    const button = await screen.findByRole('button', { name: 'Minimum €5.00 · €2.70 to go' })
+    expect(button).toBeDisabled()
+    // The longer explanation stays above the button.
+    expect(screen.getByText('Add €2.70 more for delivery (minimum order €5.00).')).toBeOnTheScreen()
+  })
 })
 
 describe('stamp cards at checkout', () => {
@@ -162,7 +183,7 @@ describe('the order screen', () => {
     expect(
       await screen.findByText("Monday's Tavros accepted your order and is preparing it."),
     ).toBeOnTheScreen()
-    expect(screen.getByText(/^Arrives around \d\d:\d\d$/)).toBeOnTheScreen()
+    expect(screen.getByLabelText(/^Arrives around \d\d:\d\d$/)).toBeOnTheScreen()
     expect(screen.getByText('Order placed')).toBeOnTheScreen()
     expect(screen.getByText('Order #100042')).toBeOnTheScreen()
   })

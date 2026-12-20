@@ -5,7 +5,7 @@ characters, short description 80, full description 4000.
 
 ## Ελληνικά (el-GR)
 
-**App name:** Monday's
+**App name:** Monday's Cafe (under the icon on the phone: Monday's)
 
 **Short description:**
 
@@ -37,7 +37,7 @@ MONDAY'S REWARDS
 
 ## English (en-US)
 
-**App name:** Monday's
+**App name:** Monday's Cafe (under the icon on the phone: Monday's)
 
 **Short description:**
 
@@ -66,3 +66,27 @@ MONDAY'S REWARDS
 • Offer coupons, right at checkout
 
 It's a happy start.
+
+## App Store only
+
+Apple also asks for a subtitle (30 characters), keywords (100, comma-separated,
+no spaces after commas; the app name is searched anyway) and a promotional text
+(170, can change without a new review). The descriptions above are the same.
+
+### Ελληνικά
+
+**Subtitle:** Καφές, χυμοί & σνακ στην Αθήνα
+
+**Keywords:** καφές,freddo,espresso,cappuccino,χυμός,smoothie,delivery,παραλαβή,Καλλιθέα,Ταύρος,Αγία Παρασκευή
+
+**Promotional text:** Παράγγειλε τον καφέ σου για παραλαβή ή delivery, δες πότε θα είναι έτοιμος και μάζεψε σφραγίδες: το επόμενο είναι δωρεάν.
+
+### English
+
+**Subtitle:** Coffee, juice & snacks, Athens
+
+**Keywords:** coffee,freddo,espresso,cappuccino,juice,smoothie,delivery,pickup,Athens,Kallithea,Tavros
+
+**Promotional text:** Order your coffee for pickup or delivery, see when it will be ready and collect stamps: the next one is free.
+
+**Support URL:** https://www.mondayscafe.gr · **Privacy policy URL:** https://www.mondayscafe.gr/legal/privacy · **Copyright:** 2026 MONDAY L.P.

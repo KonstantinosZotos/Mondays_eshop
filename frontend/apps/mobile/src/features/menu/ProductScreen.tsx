@@ -24,7 +24,7 @@ import { router } from 'expo-router'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, View } from 'react-native'
+import { Platform, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { QuantityStepper } from '../../components/QuantityStepper'
@@ -33,6 +33,9 @@ import { colors, radius, space } from '../../theme'
 import { useCart } from '../cart/CartProvider'
 import { useOrderSetup } from '../stores/OrderSetup'
 import { useMenu, useStores } from '../stores/queries'
+
+/** Android's header height, kept free when a product has no photo. */
+const HEADER = 64
 
 export function ProductScreen({ productId }: { productId: number }) {
   const { setup } = useOrderSetup()
@@ -102,9 +105,15 @@ function ProductForm({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.stone50 }}>
+      {/* The header is see-through (app/_layout.tsx): the photo starts at the top
+          with ✕ over it. Without a photo the content keeps the header's space:
+          iOS leaves it by itself ("automatic"), Android gets it as padding. */}
       <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: space.xl }}
+        contentInsetAdjustmentBehavior={product.image ? 'never' : 'automatic'}
+        contentContainerStyle={{
+          paddingBottom: space.xl,
+          paddingTop: !product.image && Platform.OS === 'android' ? insets.top + HEADER : 0,
+        }}
       >
         {product.image && (
           <Image

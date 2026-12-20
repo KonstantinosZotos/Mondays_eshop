@@ -24,6 +24,7 @@ import { SessionProvider } from '../features/account/session'
 import { CartProvider, loadSavedCart } from '../features/cart/CartProvider'
 import { OrderSetupProvider, savedSetup } from '../features/stores/OrderSetup'
 import i18n, { loadLanguage } from '../i18n'
+import { setUpAppFocus } from '../lib/refresh'
 import { setUpNotifications } from '../lib/push'
 import { sessionToken } from '../lib/session'
 import { colors, fonts } from '../theme'
@@ -36,6 +37,8 @@ const queryClient = new QueryClient({
 // The API answers in the app's language (product, card and store names), so
 // after a switch everything already loaded is fetched again in the new one.
 i18n.on('languageChanged', () => void queryClient.invalidateQueries())
+// Coming back from the background reloads what's on screen (see lib/refresh).
+setUpAppFocus()
 
 async function loadSaved(): Promise<void> {
   await Promise.all([loadLanguage(), sessionToken.load(), savedSetup.load(), loadSavedCart()])
@@ -116,7 +119,11 @@ function Screens() {
       <Stack.Screen name="verify-email" options={sheet(t('account.verifyTitle'))} />
       <Stack.Screen name="password-reset" options={sheet(t('account.resetTitle'))} />
       <Stack.Screen name="setup" options={sheet(t('setup.title'))} />
-      <Stack.Screen name="product/[id]" options={sheet('')} />
+      {/* See-through header: the product's photo starts at the top, ✕ floats on it. */}
+      <Stack.Screen
+        name="product/[id]"
+        options={{ ...sheet(''), headerTransparent: true, headerShadowVisible: false }}
+      />
       {/* The cart sheet has its own stack (cart → checkout), with its own headers. */}
       <Stack.Screen name="cart" options={{ headerShown: false, presentation: 'modal' }} />
       <Stack.Screen

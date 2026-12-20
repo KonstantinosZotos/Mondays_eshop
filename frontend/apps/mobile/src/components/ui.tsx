@@ -99,6 +99,7 @@ export function Button({
           weight="semibold"
           style={{
             color: look.color,
+            textAlign: 'center',
             textDecorationLine: variant === 'link' ? 'underline' : 'none',
           }}
         >
@@ -206,17 +207,33 @@ export function FormErrors({ messages }: { messages: string[] }) {
   )
 }
 
-export function Notice({ children }: { children: ReactNode }) {
+/** A message box: green for good news, red when something stops the order (store closed). */
+export function Notice({
+  children,
+  tone = 'success',
+}: {
+  children: ReactNode
+  tone?: 'success' | 'danger'
+}) {
+  const danger = tone === 'danger'
   return (
     <View
+      accessible={danger}
+      accessibilityRole={danger ? 'alert' : undefined}
       style={{
-        backgroundColor: colors.brand50,
+        backgroundColor: danger ? colors.red50 : colors.brand50,
         borderRadius: radius.md,
+        borderWidth: danger ? 1 : 0,
+        borderColor: colors.red200,
         padding: space.md,
         marginBottom: space.lg,
       }}
     >
-      <Text size={14} style={{ color: colors.brand800 }}>
+      <Text
+        size={14}
+        weight={danger ? 'semibold' : undefined}
+        style={{ color: danger ? colors.red700 : colors.brand800 }}
+      >
         {children}
       </Text>
     </View>

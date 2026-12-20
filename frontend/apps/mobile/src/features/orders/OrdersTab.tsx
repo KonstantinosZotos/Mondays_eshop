@@ -13,6 +13,7 @@ import { Button, ErrorState, Loading, Text, Title } from '../../components/ui'
 import { colors, radius, space } from '../../theme'
 import { LoginPrompt } from '../account/LoginPrompt'
 import { useSession } from '../account/session'
+import { useRefreshOnFocus } from '../../lib/refresh'
 import { ACTIVE, useMyOrders } from './queries'
 import { useReorder } from './useReorder'
 
@@ -36,6 +37,7 @@ export function OrdersTab() {
 function OrderList() {
   const { t } = useTranslation()
   const orders = useMyOrders()
+  useRefreshOnFocus(orders.refetch) // statuses change while the tab is in the background
   if (orders.isPending) return <Loading />
   if (orders.isError) return <ErrorState onRetry={() => void orders.refetch()} />
   const list = orders.data.pages.flatMap((page) => page.results)

@@ -31,9 +31,14 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 )
 
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissAll: jest.fn() },
-}))
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react')
+  return {
+    router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissAll: jest.fn() },
+    // A screen in a test is "focused" once, when it appears.
+    useFocusEffect: (effect: () => void) => useEffect(effect, [effect]),
+  }
+})
 
 beforeEach(async () => {
   // Every test starts as a fresh install: nothing saved, nobody logged in.

@@ -134,6 +134,7 @@ describe('how to order', () => {
     await renderScreen(<MenuScreen />)
 
     expect(await screen.findByText(/The store is closed/)).toBeOnTheScreen()
+    expect(screen.getByRole('alert')).toHaveTextContent(/The store is closed/) // the red notice
     expect(screen.getByText('Freddo espresso')).toBeOnTheScreen()
   })
 
@@ -178,5 +179,61 @@ describe('language', () => {
     expect(await screen.findByText('Λογαριασμός')).toBeOnTheScreen()
     expect(i18n.language).toBe('el')
     expect(stored.get('mondays.language')).toBe('el')
+  })
+})
+
+describe('menu search and categories', () => {
+  const juice = {
+    id: 3,
+    name: 'Φυσικός χυμός πορτοκάλι',
+    description: 'Φρεσκοστυμμένος.',
+    image: null,
+    price: '3.50',
+    is_available: true,
+    modifier_groups: [],
+  }
+  const twoCategories = {
+    ...menu,
+    categories: [
+      ...menu.categories,
+      { slug: 'juices', name: 'Juices', image: null, products: [juice] },
+    ],
+  }
+
+  async function openMenu() {
+    fakeApi({
+      'GET /api/v1/stores/': () => ({ body: [store] }),
+      'GET /api/v1/stores/mondays-tavros/menu/': () => ({ body: twoCategories }),
+    })
+    savedSetup.set(
+      JSON.stringify({ fulfilment: 'pickup', storeSlug: 'mondays-tavros', address: null }),
+    )
+    await renderScreen(<MenuScreen />)
+    await screen.findByText('Freddo espresso')
+  }
+
+  it('finds products without accents or capitals, and says when nothing matches', async () => {
+    await openMenu()
+
+    await fireEvent.changeText(screen.getByLabelText('Search the menu'), 'ΧΥΜΟΣ')
+    expect(await screen.findByText('Φυσικός χυμός πορτοκάλι')).toBeOnTheScreen()
+    expect(screen.queryByText('Freddo espresso')).not.toBeOnTheScreen()
+
+    await fireEvent.changeText(screen.getByLabelText('Search the menu'), 'pizza')
+    expect(await screen.findByText('Nothing found for “pizza”.')).toBeOnTheScreen()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear search' }))
+    expect(await screen.findByText('Freddo espresso')).toBeOnTheScreen()
+  })
+
+  it('lists the categories at the top and marks the chosen one', async () => {
+    await openMenu()
+
+    const coffee = screen.getByRole('button', { name: 'Coffee' })
+    const juices = screen.getByRole('button', { name: 'Juices' })
+    expect(coffee).toBeSelected() // the first, at the start
+    await fireEvent.press(juices)
+    expect(screen.getByRole('button', { name: 'Juices' })).toBeSelected()
+    expect(screen.getByRole('button', { name: 'Coffee' })).not.toBeSelected()
   })
 })

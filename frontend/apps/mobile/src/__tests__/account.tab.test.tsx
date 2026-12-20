@@ -111,7 +111,64 @@ describe('rewards', () => {
     expect(screen.getByText('+30')).toBeOnTheScreen()
     expect(screen.getByLabelText('3 of 8 stamps')).toBeOnTheScreen()
   })
+
+  it('shows new stamps when pulled down, without restarting the app', async () => {
+    sessionToken.set('tok-123')
+    let stamps = 3
+    fakeApi({
+      ...session,
+      'GET /api/v1/loyalty/me/': () => ({
+        body: {
+          program: null,
+          balance: 0,
+          balance_value: '0.00',
+          member_code: 'MDY-4821-7730',
+          expires_on: null,
+          points_to_next_reward: null,
+          history: [],
+          history_count: 0,
+          stamp_cards: [
+            {
+              program_id: 1,
+              name: 'Coffee card',
+              stamps,
+              stamps_required: 8,
+              rewards: ['Freddo espresso'],
+              valid_until: null,
+              expires_on: null,
+            },
+          ],
+        },
+      }),
+    })
+    await renderScreen(<RewardsTab />)
+    expect(await screen.findByLabelText('3 of 8 stamps')).toBeOnTheScreen()
+
+    stamps = 5 // the store completed an order meanwhile
+    await fireEvent(refreshControl(), 'refresh') // the pull down
+
+    expect(await screen.findByLabelText('5 of 8 stamps')).toBeOnTheScreen()
+  })
 })
+
+type Node = NonNullable<typeof screen.root>
+
+/** The tab page's pull-to-refresh (React Native's jest mock keeps no testID on it). */
+function refreshControl(): Node {
+  const find = (node: Node): Node | undefined => {
+    if (node.type === 'RCTRefreshControl') return node
+    for (const child of node.children) {
+      if (typeof child !== 'string') {
+        const found = find(child)
+        if (found) return found
+      }
+    }
+    return undefined
+  }
+  const found = screen.root && find(screen.root)
+  if (!found) throw new Error('no RefreshControl on the screen')
+  return found
+}
 
 describe('the Account tab', () => {
   beforeEach(() => sessionToken.set('tok-123'))

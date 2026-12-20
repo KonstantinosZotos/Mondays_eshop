@@ -140,7 +140,9 @@
     "pushYes": "Yes, notify me",
     "pushNotNow": "Not now",
     "pushOn": "We'll notify you about your order.",
-    "pushChannel": "Orders"
+    "pushChannel": "Orders",
+    "readyAroundLabel": "Ready around",
+    "arrivesAroundLabel": "Arrives around"
   },
   "setup": {
     "title": "How would you like to order?",
@@ -183,6 +185,7 @@
     "deliveryFee": "Delivery fee",
     "total": "Total",
     "toMinimum": "Add {{amount}} more for delivery (minimum order {{minimum}}).",
+    "belowMinimum": "Minimum {{minimum}} · {{amount}} to go",
     "storeNotOpen": "The store isn't taking orders right now.",
     "checkout": "Checkout",
     "backToMenu": "Back to the menu",

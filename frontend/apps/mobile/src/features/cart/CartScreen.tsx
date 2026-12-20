@@ -168,7 +168,7 @@ export function CartScreen() {
           </Text>
         )}
         {data?.problems.includes('store_not_open') && (
-          <Text size={14} style={{ color: colors.amber800 }}>
+          <Text size={14} weight="semibold" style={{ color: colors.red700 }}>
             {t('cart.storeNotOpen')}
           </Text>
         )}
@@ -191,7 +191,14 @@ export function CartScreen() {
         }}
       >
         <Button
-          title={t('cart.checkout')}
+          title={
+            fulfilment === 'delivery' && toMinimum > 0 && data
+              ? t('cart.belowMinimum', {
+                  amount: money(toMinimum),
+                  minimum: money(toCents(data.min_order_for_delivery)),
+                })
+              : t('cart.checkout')
+          }
           disabled={!data?.can_checkout || quote.isFetching}
           onPress={() =>
             router.push(session.status === 'authenticated' ? '/cart/checkout' : '/login')
