@@ -13,7 +13,7 @@ import { Button, ErrorState, Loading, Text, Title } from '../../components/ui'
 import { colors, radius, space } from '../../theme'
 import { LoginPrompt } from '../account/LoginPrompt'
 import { useSession } from '../account/session'
-import { useRefreshOnFocus } from '../../lib/refresh'
+import { usePullRefresh, useRefreshOnFocus } from '../../lib/refresh'
 import { ACTIVE, useMyOrders } from './queries'
 import { useReorder } from './useReorder'
 
@@ -38,6 +38,7 @@ function OrderList() {
   const { t } = useTranslation()
   const orders = useMyOrders()
   useRefreshOnFocus(orders.refetch) // statuses change while the tab is in the background
+  const pull = usePullRefresh(orders.refetch)
   if (orders.isPending) return <Loading />
   if (orders.isError) return <ErrorState onRetry={() => void orders.refetch()} />
   const list = orders.data.pages.flatMap((page) => page.results)
@@ -50,8 +51,8 @@ function OrderList() {
       ListHeaderComponent={<Title>{t('tabs.orders')}</Title>}
       ListEmptyComponent={<Text muted>{t('myOrders.empty')}</Text>}
       renderItem={({ item }) => <OrderRow order={item} />}
-      refreshing={orders.isRefetching && !orders.isFetchingNextPage}
-      onRefresh={() => void orders.refetch()}
+      refreshing={pull.refreshing}
+      onRefresh={pull.onRefresh}
       onEndReached={() =>
         orders.hasNextPage && !orders.isFetchingNextPage && void orders.fetchNextPage()
       }

@@ -9,6 +9,7 @@ import i18n from '../i18n'
 import { sessionToken } from '../lib/session'
 import { fakeApi } from '../test/fakeApi'
 import { home, menu, store, storeNearby, user } from '../test/fixtures'
+import { refreshControl } from '../test/refreshControl'
 import { renderScreen } from '../test/render'
 import { stored } from '../test/setup'
 
@@ -136,6 +137,25 @@ describe('how to order', () => {
     expect(await screen.findByText(/The store is closed/)).toBeOnTheScreen()
     expect(screen.getByRole('alert')).toHaveTextContent(/The store is closed/) // the red notice
     expect(screen.getByText('Freddo espresso')).toBeOnTheScreen()
+  })
+
+  it('shows the store open once it opens, when the menu is pulled down', async () => {
+    let status = 'closed'
+    fakeApi({
+      'GET /api/v1/stores/': () => ({ body: [{ ...store, status }] }),
+      ...tavrosMenu,
+    })
+    savedSetup.set(
+      JSON.stringify({ fulfilment: 'pickup', storeSlug: 'mondays-tavros', address: null }),
+    )
+    await renderScreen(<MenuScreen />)
+    expect(await screen.findByRole('alert')).toBeOnTheScreen()
+
+    status = 'open' // the store opens
+    await fireEvent(refreshControl(), 'refresh')
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeOnTheScreen())
+    expect(screen.getByText('Open')).toBeOnTheScreen()
   })
 
   it('changing to another store switches the menu', async () => {

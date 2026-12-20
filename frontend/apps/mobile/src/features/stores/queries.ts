@@ -12,6 +12,7 @@ export function useStores() {
   return useQuery({
     queryKey: ['stores', i18n.language],
     queryFn: async () => unwrap(await api.GET('/api/v1/stores/')),
+    refetchInterval: 60_000, // keep "open/closed" current while the app is open
   })
 }
 
@@ -26,7 +27,8 @@ export function menuQuery(slug: string, language: string) {
 
 export function useMenu(slug: string) {
   const { i18n } = useTranslation()
-  return useQuery(menuQuery(slug, i18n.language))
+  // Every minute while the app is open, like the website: products go out of stock.
+  return useQuery({ ...menuQuery(slug, i18n.language), refetchInterval: 60_000 })
 }
 
 /** Which store delivers to this location, if any. */
@@ -49,6 +51,7 @@ export function useNearbyStores(location: Coordinates | null) {
   const { i18n } = useTranslation()
   return useQuery({
     queryKey: ['stores-nearby', location?.latitude, location?.longitude, i18n.language],
+    refetchInterval: 60_000, // open/closed
     queryFn: async () =>
       unwrap(
         await api.GET('/api/v1/stores/nearby/', {

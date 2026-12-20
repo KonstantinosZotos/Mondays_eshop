@@ -9,6 +9,7 @@ import { RewardsTab } from '../features/loyalty/RewardsTab'
 import { sessionToken } from '../lib/session'
 import { fakeApi } from '../test/fakeApi'
 import { home, profile, user } from '../test/fixtures'
+import { refreshControl } from '../test/refreshControl'
 import { renderScreen } from '../test/render'
 
 const session = {
@@ -150,25 +151,6 @@ describe('rewards', () => {
     expect(await screen.findByLabelText('5 of 8 stamps')).toBeOnTheScreen()
   })
 })
-
-type Node = NonNullable<typeof screen.root>
-
-/** The tab page's pull-to-refresh (React Native's jest mock keeps no testID on it). */
-function refreshControl(): Node {
-  const find = (node: Node): Node | undefined => {
-    if (node.type === 'RCTRefreshControl') return node
-    for (const child of node.children) {
-      if (typeof child !== 'string') {
-        const found = find(child)
-        if (found) return found
-      }
-    }
-    return undefined
-  }
-  const found = screen.root && find(screen.root)
-  if (!found) throw new Error('no RefreshControl on the screen')
-  return found
-}
 
 describe('the Account tab', () => {
   beforeEach(() => sessionToken.set('tok-123'))

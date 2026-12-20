@@ -5,7 +5,7 @@
  */
 import { focusManager } from '@tanstack/react-query'
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
 /**
@@ -33,4 +33,22 @@ export function useRefreshOnFocus(refetch: () => unknown, enabled = true): void 
       if (enabled) void refetch()
     }, [refetch, enabled]),
   )
+}
+
+/**
+ * Pull to refresh: the spinner shows only while a pull's reloads run, not
+ * during the reloads that happen by themselves (every minute, on focus).
+ */
+export function usePullRefresh(...refetches: (() => Promise<unknown>)[]): {
+  refreshing: boolean
+  onRefresh: () => void
+} {
+  const [refreshing, setRefreshing] = useState(false)
+  const onRefresh = () => {
+    setRefreshing(true)
+    void Promise.allSettled(refetches.map((refetch) => refetch())).finally(() =>
+      setRefreshing(false),
+    )
+  }
+  return { refreshing, onRefresh }
 }

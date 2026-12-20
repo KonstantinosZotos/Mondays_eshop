@@ -24,6 +24,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ErrorState, Loading, Notice, Text } from '../../components/ui'
+import { usePullRefresh } from '../../lib/refresh'
 import { CART_BAR_HEIGHT, CartBar } from '../cart/CartBar'
 import { useCart } from '../cart/CartProvider'
 import { colors, radius, space } from '../../theme'
@@ -88,7 +89,10 @@ const PositionsContext = createContext<((index: number, y: number) => void) | nu
 function Menu({ setup }: { setup: Setup }) {
   const { t, i18n } = useTranslation()
   const menu = useMenu(setup.storeSlug)
-  const store = useStores().data?.find((s) => s.slug === setup.storeSlug)
+  const stores = useStores()
+  const store = stores.data?.find((s) => s.slug === setup.storeSlug)
+  // Pulling down reloads the store too: its open/closed status is shown here.
+  const pull = usePullRefresh(menu.refetch, stores.refetch)
   const insets = useSafeAreaInsets()
   const { cart } = useCart()
   const hasCart = cart.storeSlug === setup.storeSlug && cart.lines.length > 0
@@ -165,8 +169,8 @@ function Menu({ setup }: { setup: Setup }) {
           CellRendererComponent={Cell}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          refreshing={menu.isRefetching}
-          onRefresh={() => void menu.refetch()}
+          refreshing={pull.refreshing}
+          onRefresh={pull.onRefresh}
           scrollEventThrottle={32}
           onScroll={(event) => followCategory(event.nativeEvent.contentOffset.y)}
           onScrollToIndexFailed={({ index, averageItemLength }) => {
