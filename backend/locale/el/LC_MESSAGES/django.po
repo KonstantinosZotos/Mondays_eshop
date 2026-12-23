@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 23:58+0200\n"
+"POT-Creation-Date: 2026-12-21 00:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,7 @@ msgid "last name"
 msgstr "επώνυμο"
 
 #: apps/accounts/forms.py:17 apps/accounts/models.py:29
-#: apps/orders/models.py:313 apps/stores/models.py:34
+#: apps/orders/models.py:323 apps/stores/models.py:34
 #: apps/website/models.py:140
 msgid "phone"
 msgstr "τηλέφωνο"
@@ -89,31 +89,31 @@ msgstr "ετικέτα"
 msgid "e.g. Home"
 msgstr "π.χ. Σπίτι"
 
-#: apps/accounts/models.py:66 apps/orders/models.py:118
+#: apps/accounts/models.py:66 apps/orders/models.py:128
 msgid "street"
 msgstr "οδός"
 
-#: apps/accounts/models.py:67 apps/orders/models.py:119
+#: apps/accounts/models.py:67 apps/orders/models.py:129
 msgid "street number"
 msgstr "αριθμός"
 
-#: apps/accounts/models.py:68 apps/orders/models.py:120
+#: apps/accounts/models.py:68 apps/orders/models.py:130
 msgid "floor"
 msgstr "όροφος"
 
-#: apps/accounts/models.py:69 apps/orders/models.py:121
+#: apps/accounts/models.py:69 apps/orders/models.py:131
 msgid "name on doorbell"
 msgstr "όνομα στο κουδούνι"
 
-#: apps/accounts/models.py:70 apps/orders/models.py:122
+#: apps/accounts/models.py:70 apps/orders/models.py:132
 msgid "city"
 msgstr "πόλη"
 
-#: apps/accounts/models.py:71 apps/orders/models.py:123
+#: apps/accounts/models.py:71 apps/orders/models.py:133
 msgid "postal code"
 msgstr "ταχυδρομικός κώδικας"
 
-#: apps/accounts/models.py:72 apps/orders/models.py:124
+#: apps/accounts/models.py:72 apps/orders/models.py:134
 msgid "notes for the courier"
 msgstr "σημειώσεις για τον διανομέα"
 
@@ -149,50 +149,50 @@ msgstr "Λάθος κωδικός πρόσβασης."
 msgid "Modifier groups (drag to re-order)"
 msgstr "Ομάδες επιλογών (σύρετε για αλλαγή σειράς)"
 
-#: apps/catalog/admin.py:93
+#: apps/catalog/admin.py:95
 msgid "Sales"
 msgstr "Πωλήσεις"
 
-#: apps/catalog/admin.py:112
+#: apps/catalog/admin.py:114
 msgid "Options (drag to re-order; open one to give it nested groups)"
 msgstr ""
 "Επιλογές (σύρετε για αλλαγή σειράς· ανοίξτε μία για να της δώσετε "
 "εμφωλευμένες ομάδες)"
 
-#: apps/catalog/admin.py:126
+#: apps/catalog/admin.py:128
 msgid "Menu import"
 msgstr "Εισαγωγή μενού"
 
-#: apps/catalog/admin.py:135
+#: apps/catalog/admin.py:137
 msgid "Nested groups: choosing this option opens them"
 msgstr "Εμφωλευμένες ομάδες: ανοίγουν όταν διαλεχτεί αυτή η επιλογή"
 
-#: apps/catalog/admin.py:141
+#: apps/catalog/admin.py:143
 msgid "Different price in a catalogue"
 msgstr "Διαφορετική τιμή σε κατάλογο"
 
-#: apps/catalog/admin.py:161
+#: apps/catalog/admin.py:168
 msgid "Display"
 msgstr "Εμφάνιση"
 
-#: apps/catalog/admin.py:171
+#: apps/catalog/admin.py:178
 msgid "Stores using this catalogue (a store uses one catalogue)"
 msgstr "Καταστήματα με αυτόν τον κατάλογο (κάθε κατάστημα έχει έναν κατάλογο)"
 
-#: apps/catalog/admin.py:186
+#: apps/catalog/admin.py:193
 msgid "Modifier prices that differ from the default"
 msgstr "Τιμές επιλογών διαφορετικές από την προεπιλογή"
 
-#: apps/catalog/admin.py:198 apps/catalog/models.py:137
+#: apps/catalog/admin.py:205 apps/catalog/models.py:137
 #: apps/promotions/models.py:99 apps/stores/models.py:112
 msgid "stores"
 msgstr "καταστήματα"
 
-#: apps/catalog/admin.py:202
+#: apps/catalog/admin.py:209
 msgid "Add all active products missing from the catalogue"
 msgstr "Προσθήκη όλων των ενεργών προϊόντων που λείπουν από τον κατάλογο"
 
-#: apps/catalog/admin.py:209
+#: apps/catalog/admin.py:216
 #, python-format
 msgid ""
 "%(catalogue)s: added %(count)d product as unavailable at €0.00. Set its "
@@ -207,20 +207,20 @@ msgstr[1] ""
 "%(catalogue)s: προστέθηκαν %(count)d προϊόντα ως μη διαθέσιμα με 0,00 €. "
 "Ορίστε τιμές και τσεκάρετε «διαθέσιμο»."
 
-#: apps/catalog/admin.py:224 apps/notifications/models.py:33
-#: apps/orders/models.py:104 apps/xqpos/models.py:26
+#: apps/catalog/admin.py:231 apps/notifications/models.py:33
+#: apps/orders/models.py:114 apps/xqpos/models.py:26
 msgid "status"
 msgstr "κατάσταση"
 
-#: apps/catalog/admin.py:228
+#: apps/catalog/admin.py:235
 msgid "Still out of stock"
 msgstr "Ακόμα εξαντλημένα"
 
-#: apps/catalog/admin.py:228
+#: apps/catalog/admin.py:235
 msgid "Back in stock"
 msgstr "Ξανά διαθέσιμα"
 
-#: apps/catalog/admin.py:241 apps/catalog/admin.py:250
+#: apps/catalog/admin.py:248 apps/catalog/admin.py:257
 msgid "Until turned back on"
 msgstr "Μέχρι να ενεργοποιηθεί ξανά"
 
@@ -228,36 +228,36 @@ msgstr "Μέχρι να ενεργοποιηθεί ξανά"
 msgid "Catalog"
 msgstr "Κατάλογος"
 
-#: apps/catalog/cart.py:33
-#: apps/notifications/templates/emails/orders/_summary.html:22
-#: apps/notifications/templates/emails/orders/_summary.txt:7
-#: apps/orders/admin.py:118
+#: apps/catalog/cart.py:34
+#: apps/notifications/templates/emails/orders/_summary.html:23
+#: apps/notifications/templates/emails/orders/_summary.txt:8
+#: apps/orders/admin.py:133 apps/reports/queries.py:272
 msgid "Delivery"
 msgstr "Παράδοση"
 
-#: apps/catalog/cart.py:34
-#: apps/notifications/templates/emails/orders/_summary.html:22
-#: apps/notifications/templates/emails/orders/_summary.txt:7
+#: apps/catalog/cart.py:35
+#: apps/notifications/templates/emails/orders/_summary.html:23
+#: apps/notifications/templates/emails/orders/_summary.txt:8
 msgid "Pickup"
 msgstr "Παραλαβή"
 
-#: apps/catalog/cart.py:40
+#: apps/catalog/cart.py:41
 msgid "The cart is empty."
 msgstr "Το καλάθι είναι άδειο."
 
-#: apps/catalog/cart.py:41
+#: apps/catalog/cart.py:42
 msgid "Some items can't be ordered."
 msgstr "Κάποια προϊόντα δεν μπορούν να παραγγελθούν."
 
-#: apps/catalog/cart.py:42
+#: apps/catalog/cart.py:43
 msgid "The store isn't taking orders right now."
 msgstr "Το κατάστημα δεν δέχεται παραγγελίες αυτή τη στιγμή."
 
-#: apps/catalog/cart.py:43
+#: apps/catalog/cart.py:44
 msgid "The store doesn't offer this option."
 msgstr "Το κατάστημα δεν προσφέρει αυτή την επιλογή."
 
-#: apps/catalog/cart.py:44
+#: apps/catalog/cart.py:45
 msgid "The minimum order for delivery isn't reached."
 msgstr "Δεν έχει συμπληρωθεί η ελάχιστη παραγγελία για παράδοση."
 
@@ -305,7 +305,7 @@ msgid "categories"
 msgstr "κατηγορίες"
 
 #: apps/catalog/models.py:80 apps/catalog/models.py:267
-#: apps/orders/models.py:185 apps/orders/models.py:218
+#: apps/orders/models.py:195 apps/orders/models.py:228
 msgid "xqpos ID"
 msgstr "κωδικός xqpos"
 
@@ -315,12 +315,12 @@ msgstr ""
 "Ο κωδικός του είδους στο xqpos. Οι παραγγελίες στέλνονται στο xqpos με αυτόν "
 "τον κωδικό."
 
-#: apps/catalog/models.py:92 apps/orders/models.py:246
+#: apps/catalog/models.py:92 apps/orders/models.py:256
 #: apps/website/models.py:58
 msgid "description"
 msgstr "περιγραφή"
 
-#: apps/catalog/models.py:97 apps/orders/models.py:189
+#: apps/catalog/models.py:97 apps/orders/models.py:199
 msgid "VAT rate"
 msgstr "συντελεστής ΦΠΑ"
 
@@ -352,7 +352,7 @@ msgstr "Τα ανενεργά προϊόντα κρύβονται σε όλα τ
 
 #: apps/catalog/models.py:122 apps/catalog/models.py:184
 #: apps/catalog/models.py:303 apps/catalog/models.py:405
-#: apps/orders/models.py:183 apps/orders/models.py:186
+#: apps/orders/models.py:193 apps/orders/models.py:196
 #: apps/website/models.py:118
 msgid "product"
 msgstr "προϊόν"
@@ -366,7 +366,7 @@ msgstr "προϊόντα"
 msgid "e.g. Greece"
 msgstr "π.χ. Ελλάδα"
 
-#: apps/catalog/models.py:135 apps/orders/models.py:144
+#: apps/catalog/models.py:135 apps/orders/models.py:154
 msgid "currency"
 msgstr "νόμισμα"
 
@@ -384,7 +384,7 @@ msgid "catalogues"
 msgstr "κατάλογοι"
 
 #: apps/catalog/models.py:162 apps/catalog/models.py:399
-#: apps/catalog/models.py:438 apps/orders/models.py:100 apps/stores/forms.py:11
+#: apps/catalog/models.py:438 apps/orders/models.py:107 apps/stores/forms.py:11
 #: apps/stores/models.py:111 apps/stores/models.py:130
 #: apps/stores/models.py:159 apps/stores/models.py:194
 #: apps/stores/models.py:223 apps/xqpos/admin.py:17
@@ -404,7 +404,7 @@ msgid "stores using this catalogue"
 msgstr "καταστήματα με αυτόν τον κατάλογο"
 
 #: apps/catalog/models.py:186 apps/catalog/models.py:273
-#: apps/catalog/models.py:482 apps/orders/models.py:221
+#: apps/catalog/models.py:482 apps/orders/models.py:231
 msgid "price"
 msgstr "τιμή"
 
@@ -483,7 +483,7 @@ msgstr ""
 "Οι μέγιστες επιλογές πρέπει να είναι τουλάχιστον 1 και όχι λιγότερες από τις "
 "ελάχιστες."
 
-#: apps/catalog/models.py:263 apps/orders/models.py:219
+#: apps/catalog/models.py:263 apps/orders/models.py:229
 msgid "group"
 msgstr "ομάδα"
 
@@ -505,7 +505,7 @@ msgstr "ανοίγει ομάδες"
 
 #: apps/catalog/models.py:288 apps/catalog/models.py:336
 #: apps/catalog/models.py:444 apps/catalog/models.py:480
-#: apps/orders/models.py:216
+#: apps/orders/models.py:226
 msgid "modifier"
 msgstr "επιλογή"
 
@@ -687,28 +687,28 @@ msgstr "Λήξη"
 msgid "reward"
 msgstr "ανταμοιβή"
 
-#: apps/loyalty/admin.py:129
+#: apps/loyalty/admin.py:134
 #, python-format
 msgid "New balance: %(points)s points."
 msgstr "Νέο υπόλοιπο: %(points)s πόντοι."
 
-#: apps/loyalty/admin.py:140
+#: apps/loyalty/admin.py:145
 msgid "Choose the products or categories that earn stamps."
 msgstr "Επιλέξτε τα προϊόντα ή τις κατηγορίες που κερδίζουν σφραγίδες."
 
-#: apps/loyalty/admin.py:143
+#: apps/loyalty/admin.py:148
 msgid "Choose the products or categories that can be the reward."
 msgstr "Επιλέξτε τα προϊόντα ή τις κατηγορίες που μπορούν να είναι το δώρο."
 
-#: apps/loyalty/admin.py:162
+#: apps/loyalty/admin.py:167
 msgid "Collecting stamps"
 msgstr "Συλλογή σφραγίδων"
 
-#: apps/loyalty/admin.py:166
+#: apps/loyalty/admin.py:171
 msgid "The reward"
 msgstr "Το δώρο"
 
-#: apps/loyalty/admin.py:170
+#: apps/loyalty/admin.py:175
 msgid ""
 "When the card is full, the cheapest of these in the cart becomes free (with "
 "its options). The free item earns no stamp."
@@ -716,15 +716,15 @@ msgstr ""
 "Όταν η κάρτα γεμίσει, το φθηνότερο από αυτά στο καλάθι γίνεται δωρεάν (με "
 "τις επιλογές του). Το δωρεάν προϊόν δεν παίρνει σφραγίδα."
 
-#: apps/loyalty/admin.py:176
+#: apps/loyalty/admin.py:181
 msgid "Dates and expiry"
 msgstr "Ημερομηνίες και λήξη"
 
-#: apps/loyalty/admin.py:181
+#: apps/loyalty/admin.py:186
 msgid "customers"
 msgstr "πελάτες"
 
-#: apps/loyalty/admin.py:230
+#: apps/loyalty/admin.py:235
 #, python-format
 msgid "New balance: %(stamps)s stamps."
 msgstr "Νέο υπόλοιπο: %(stamps)s σφραγίδες."
@@ -919,15 +919,15 @@ msgid "+ added, - taken."
 msgstr "+ προστέθηκαν, - αφαιρέθηκαν."
 
 #: apps/loyalty/models.py:216 apps/loyalty/models.py:366
-#: apps/notifications/models.py:26 apps/orders/models.py:160
-#: apps/orders/models.py:180 apps/orders/models.py:242
-#: apps/orders/models.py:278 apps/promotions/models.py:180
+#: apps/notifications/models.py:26 apps/orders/models.py:170
+#: apps/orders/models.py:190 apps/orders/models.py:252
+#: apps/orders/models.py:288 apps/promotions/models.py:180
 #: apps/xqpos/models.py:23
 msgid "order"
 msgstr "παραγγελία"
 
 #: apps/loyalty/models.py:224 apps/loyalty/models.py:374
-#: apps/orders/models.py:292
+#: apps/orders/models.py:302
 msgid "by"
 msgstr "από"
 
@@ -936,12 +936,12 @@ msgid "For corrections made in admin."
 msgstr "Για διορθώσεις από τη διαχείριση."
 
 #: apps/loyalty/models.py:227 apps/loyalty/models.py:376
-#: apps/orders/models.py:295 apps/orders/models.py:316
+#: apps/orders/models.py:305 apps/orders/models.py:326
 msgid "note"
 msgstr "σημείωση"
 
 #: apps/loyalty/models.py:228 apps/loyalty/models.py:377
-#: apps/orders/models.py:296
+#: apps/orders/models.py:306
 msgid "time"
 msgstr "ώρα"
 
@@ -1076,7 +1076,7 @@ msgstr "Σε αναμονή"
 msgid "Sent"
 msgstr "Στάλθηκε"
 
-#: apps/notifications/models.py:18 apps/orders/models.py:57
+#: apps/notifications/models.py:18 apps/orders/models.py:64
 msgid "Failed"
 msgstr "Απέτυχε"
 
@@ -1085,7 +1085,7 @@ msgid "recipient"
 msgstr "παραλήπτης"
 
 #: apps/notifications/models.py:29 apps/notifications/models.py:39
-#: apps/orders/models.py:314 apps/promotions/models.py:190
+#: apps/orders/models.py:324 apps/promotions/models.py:190
 #: apps/stores/models.py:35 apps/website/models.py:139
 msgid "email"
 msgstr "email"
@@ -1094,7 +1094,7 @@ msgstr "email"
 msgid "e.g. order_accepted"
 msgstr "π.χ. order_accepted"
 
-#: apps/notifications/models.py:30 apps/orders/models.py:110
+#: apps/notifications/models.py:30 apps/orders/models.py:120
 #: apps/website/models.py:145
 msgid "language"
 msgstr "γλώσσα"
@@ -1222,34 +1222,37 @@ msgstr "Η παραγγελία σας ολοκληρώθηκε. Καλή από
 msgid "View your order"
 msgstr "Δείτε την παραγγελία σας"
 
-#: apps/notifications/templates/emails/orders/_summary.html:14
-#: apps/notifications/templates/emails/orders/_summary.txt:3
-#: apps/orders/models.py:237
+#: apps/notifications/templates/emails/orders/_summary.html:15
+#: apps/notifications/templates/emails/orders/_summary.txt:4
+#: apps/orders/models.py:247
 msgid "Coupon"
 msgstr "Κουπόνι"
 
-#: apps/notifications/templates/emails/orders/_summary.html:17
-#: apps/notifications/templates/emails/orders/_summary.txt:4
+#: apps/notifications/templates/emails/orders/_summary.html:18
+#: apps/notifications/templates/emails/orders/_summary.txt:5
 msgid "Delivery fee"
 msgstr "Κόστος παράδοσης"
 
-#: apps/notifications/templates/emails/orders/_summary.html:19
-#: apps/notifications/templates/emails/orders/_summary.txt:5
+#: apps/notifications/templates/emails/orders/_summary.html:20
+#: apps/notifications/templates/emails/orders/_summary.txt:6
+#: apps/reports/queries.py:214 apps/reports/queries.py:310
+#: apps/reports/queries.py:396 apps/reports/queries.py:648
 msgid "Total"
 msgstr "Σύνολο"
 
-#: apps/notifications/templates/emails/orders/_summary.html:22
-#: apps/notifications/templates/emails/orders/_summary.txt:7
+#: apps/notifications/templates/emails/orders/_summary.html:23
+#: apps/notifications/templates/emails/orders/_summary.txt:8
 msgid "Floor"
 msgstr "Όροφος"
 
-#: apps/notifications/templates/emails/orders/_summary.html:24
-#: apps/notifications/templates/emails/orders/_summary.txt:8
+#: apps/notifications/templates/emails/orders/_summary.html:25
+#: apps/notifications/templates/emails/orders/_summary.txt:9
+#: apps/reports/queries.py:108
 msgid "Payment"
 msgstr "Πληρωμή"
 
-#: apps/notifications/templates/emails/orders/_summary.html:25
-#: apps/notifications/templates/emails/orders/_summary.txt:9
+#: apps/notifications/templates/emails/orders/_summary.html:26
+#: apps/notifications/templates/emails/orders/_summary.txt:10
 msgid "Store phone"
 msgstr "Τηλέφωνο καταστήματος"
 
@@ -1298,6 +1301,7 @@ msgstr "Η παραγγελία #%(number)s ακυρώθηκε."
 #: apps/notifications/templates/emails/orders/order_cancelled.txt:5
 #: apps/notifications/templates/emails/orders/order_rejected.html:6
 #: apps/notifications/templates/emails/orders/order_rejected.txt:5
+#: apps/reports/queries.py:229
 msgid "Reason"
 msgstr "Αιτία"
 
@@ -1371,31 +1375,36 @@ msgstr ""
 msgid "Order #%(number)s could not be accepted"
 msgstr "Η παραγγελία #%(number)s δεν έγινε δεκτή"
 
-#: apps/orders/admin.py:45
+#: apps/orders/admin.py:46
 msgid "options"
 msgstr "επιλογές"
 
-#: apps/orders/admin.py:114
+#: apps/orders/admin.py:129
 msgid "Customer"
 msgstr "Πελάτης"
 
-#: apps/orders/admin.py:128
+#: apps/orders/admin.py:143
 msgid "Order"
 msgstr "Παραγγελία"
 
-#: apps/orders/admin.py:130
+#: apps/orders/admin.py:145
 msgid "Totals"
 msgstr "Σύνολα"
 
-#: apps/orders/admin.py:134
+#: apps/orders/admin.py:149
 msgid "Store answer"
 msgstr "Απάντηση καταστήματος"
 
-#: apps/orders/admin.py:167
+#: apps/orders/admin.py:182
 msgid "Order updated."
 msgstr "Η παραγγελία ενημερώθηκε."
 
-#: apps/orders/apps.py:10
+#: apps/orders/apps.py:10 apps/reports/queries.py:95
+#: apps/reports/queries.py:124 apps/reports/queries.py:154
+#: apps/reports/queries.py:212 apps/reports/queries.py:229
+#: apps/reports/queries.py:267 apps/reports/queries.py:362
+#: apps/reports/queries.py:497 apps/reports/queries.py:527
+#: apps/reports/queries.py:716
 msgid "Orders"
 msgstr "Παραγγελίες"
 
@@ -1446,296 +1455,308 @@ msgstr "Κάρτα κατά την παράδοση"
 msgid "Pay at the store"
 msgstr "Πληρωμή στο κατάστημα"
 
-#: apps/orders/models.py:55
+#: apps/orders/models.py:57 apps/website/apps.py:10
+msgid "Website"
+msgstr "Ιστοσελίδα"
+
+#: apps/orders/models.py:58
+msgid "Mobile app"
+msgstr "Εφαρμογή κινητού"
+
+#: apps/orders/models.py:62
 msgid "Pending"
 msgstr "Εκκρεμεί"
 
-#: apps/orders/models.py:56
+#: apps/orders/models.py:63
 msgid "Paid"
 msgstr "Πληρώθηκε"
 
-#: apps/orders/models.py:58
+#: apps/orders/models.py:65
 msgid "Refunded"
 msgstr "Επιστράφηκαν"
 
-#: apps/orders/models.py:68
+#: apps/orders/models.py:75
 msgid "tracking ID"
 msgstr "κωδικός παρακολούθησης"
 
-#: apps/orders/models.py:72
+#: apps/orders/models.py:79
 msgid "In tracking links: long and random, so links can't be guessed."
 msgstr ""
 "Στους συνδέσμους παρακολούθησης: μακρύς και τυχαίος, ώστε να μην μαντεύεται."
 
-#: apps/orders/models.py:75
+#: apps/orders/models.py:82
 msgid "order number"
 msgstr "αριθμός παραγγελίας"
 
-#: apps/orders/models.py:79
+#: apps/orders/models.py:86
 msgid "Short number for people: 100245. From a database sequence."
 msgstr ""
 "Σύντομος αριθμός για ανθρώπους: 100245. Από ακολουθία της βάσης δεδομένων."
 
-#: apps/orders/models.py:82
+#: apps/orders/models.py:89
 msgid "idempotency key"
 msgstr "κλειδί μοναδικότητας"
 
-#: apps/orders/models.py:86
+#: apps/orders/models.py:93
 msgid ""
 "Sent by the app with each checkout, so a double click creates one order."
 msgstr ""
 "Το στέλνει η εφαρμογή σε κάθε ολοκλήρωση, ώστε ένα διπλό κλικ να δημιουργεί "
 "μία παραγγελία."
 
-#: apps/orders/models.py:96
+#: apps/orders/models.py:103
 msgid "customer account"
 msgstr "λογαριασμός πελάτη"
 
-#: apps/orders/models.py:97
+#: apps/orders/models.py:104
 msgid "Empty for guests."
 msgstr "Κενό για επισκέπτες."
 
-#: apps/orders/models.py:102
+#: apps/orders/models.py:109
 msgid "fulfilment"
 msgstr "τρόπος παραλαβής"
 
-#: apps/orders/models.py:113
+#: apps/orders/models.py:111
+msgid "channel"
+msgstr "κανάλι"
+
+#: apps/orders/models.py:123
 msgid "customer name"
 msgstr "όνομα πελάτη"
 
-#: apps/orders/models.py:114
+#: apps/orders/models.py:124
 msgid "customer email"
 msgstr "email πελάτη"
 
-#: apps/orders/models.py:115
+#: apps/orders/models.py:125
 msgid "customer phone"
 msgstr "τηλέφωνο πελάτη"
 
-#: apps/orders/models.py:125
+#: apps/orders/models.py:135
 msgid "delivery location"
 msgstr "τοποθεσία παράδοσης"
 
-#: apps/orders/models.py:126
+#: apps/orders/models.py:136
 msgid "order notes"
 msgstr "σημειώσεις παραγγελίας"
 
-#: apps/orders/models.py:130
+#: apps/orders/models.py:140
 msgid "requested for"
 msgstr "ζητήθηκε για"
 
-#: apps/orders/models.py:130
+#: apps/orders/models.py:140
 msgid "Empty = as soon as possible."
 msgstr "Κενό = το συντομότερο δυνατό."
 
-#: apps/orders/models.py:132
+#: apps/orders/models.py:142
 msgid "placed at"
 msgstr "υποβλήθηκε"
 
-#: apps/orders/models.py:134
+#: apps/orders/models.py:144
 msgid "accept by"
 msgstr "αποδοχή έως"
 
-#: apps/orders/models.py:134
+#: apps/orders/models.py:144
 msgid "The store must answer by then, or the order is cancelled."
 msgstr ""
 "Το κατάστημα πρέπει να απαντήσει έως τότε, αλλιώς η παραγγελία ακυρώνεται."
 
-#: apps/orders/models.py:136
+#: apps/orders/models.py:146
 msgid "accepted at"
 msgstr "έγινε αποδεκτή"
 
-#: apps/orders/models.py:138 apps/orders/models.py:285
+#: apps/orders/models.py:148 apps/orders/models.py:295
 msgid "estimated time"
 msgstr "εκτιμώμενη ώρα"
 
-#: apps/orders/models.py:138
+#: apps/orders/models.py:148
 msgid "Ready (pickup) or arrival time."
 msgstr "Ώρα που θα είναι έτοιμη (παραλαβή) ή ώρα άφιξης."
 
-#: apps/orders/models.py:140
+#: apps/orders/models.py:150
 msgid "completed at"
 msgstr "ολοκληρώθηκε"
 
-#: apps/orders/models.py:141
+#: apps/orders/models.py:151
 msgid "rejection reason"
 msgstr "λόγος απόρριψης"
 
-#: apps/orders/models.py:145
+#: apps/orders/models.py:155
 msgid "subtotal"
 msgstr "υποσύνολο"
 
-#: apps/orders/models.py:146 apps/orders/models.py:263
+#: apps/orders/models.py:156 apps/orders/models.py:273
 msgid "discounts"
 msgstr "εκπτώσεις"
 
-#: apps/orders/models.py:147 apps/stores/models.py:57
+#: apps/orders/models.py:157 apps/stores/models.py:57
 msgid "delivery fee"
 msgstr "κόστος παράδοσης"
 
-#: apps/orders/models.py:148
+#: apps/orders/models.py:158
 msgid "total"
 msgstr "σύνολο"
 
-#: apps/orders/models.py:150
+#: apps/orders/models.py:160
 msgid "payment method"
 msgstr "τρόπος πληρωμής"
 
-#: apps/orders/models.py:153
+#: apps/orders/models.py:163
 msgid "payment status"
 msgstr "κατάσταση πληρωμής"
 
-#: apps/orders/models.py:161
+#: apps/orders/models.py:171
 msgid "orders"
 msgstr "παραγγελίες"
 
-#: apps/orders/models.py:187
+#: apps/orders/models.py:197
 msgid "unit price"
 msgstr "τιμή μονάδας"
 
-#: apps/orders/models.py:187
+#: apps/orders/models.py:197
 msgid "Including options."
 msgstr "Μαζί με τις επιλογές."
 
-#: apps/orders/models.py:188
+#: apps/orders/models.py:198
 msgid "quantity"
 msgstr "ποσότητα"
 
-#: apps/orders/models.py:190
+#: apps/orders/models.py:200
 msgid "line total"
 msgstr "σύνολο γραμμής"
 
-#: apps/orders/models.py:191
+#: apps/orders/models.py:201
 msgid "notes"
 msgstr "σημειώσεις"
 
-#: apps/orders/models.py:194
+#: apps/orders/models.py:204
 msgid "order item"
 msgstr "προϊόν παραγγελίας"
 
-#: apps/orders/models.py:195
+#: apps/orders/models.py:205
 msgid "order items"
 msgstr "προϊόντα παραγγελίας"
 
-#: apps/orders/models.py:204
+#: apps/orders/models.py:214
 msgid "item"
 msgstr "προϊόν"
 
-#: apps/orders/models.py:212
+#: apps/orders/models.py:222
 msgid "chosen under"
 msgstr "επιλέχθηκε κάτω από"
 
-#: apps/orders/models.py:213
+#: apps/orders/models.py:223
 msgid "For nested choices: Syrup -> Caramel."
 msgstr "Για εμφωλευμένες επιλογές: Σιρόπι -> Καραμέλα."
 
-#: apps/orders/models.py:220
+#: apps/orders/models.py:230
 msgid "option"
 msgstr "επιλογή"
 
-#: apps/orders/models.py:224
+#: apps/orders/models.py:234
 msgid "item option"
 msgstr "επιλογή προϊόντος"
 
-#: apps/orders/models.py:225
+#: apps/orders/models.py:235
 msgid "item options"
 msgstr "επιλογές προϊόντος"
 
-#: apps/orders/models.py:236
+#: apps/orders/models.py:246
 msgid "Automatic discount"
 msgstr "Αυτόματη έκπτωση"
 
-#: apps/orders/models.py:238
+#: apps/orders/models.py:248 apps/reports/queries.py:671
 msgid "Points"
 msgstr "Πόντοι"
 
-#: apps/orders/models.py:239
+#: apps/orders/models.py:249
 msgid "Stamp card reward"
 msgstr "Δώρο κάρτας σφραγίδων"
 
-#: apps/orders/models.py:244
+#: apps/orders/models.py:254
 msgid "source"
 msgstr "προέλευση"
 
-#: apps/orders/models.py:245 apps/promotions/models.py:43
+#: apps/orders/models.py:255 apps/promotions/models.py:43
 msgid "code"
 msgstr "κωδικός"
 
-#: apps/orders/models.py:245
+#: apps/orders/models.py:255
 msgid "Coupon code."
 msgstr "Κωδικός κουπονιού."
 
-#: apps/orders/models.py:247
+#: apps/orders/models.py:257
 msgid "amount"
 msgstr "ποσό"
 
-#: apps/orders/models.py:249
+#: apps/orders/models.py:259
 msgid "on the delivery fee"
 msgstr "στο κόστος παράδοσης"
 
-#: apps/orders/models.py:249
+#: apps/orders/models.py:259
 msgid "Free delivery, not the items."
 msgstr "Δωρεάν παράδοση, όχι τα προϊόντα."
 
-#: apps/orders/models.py:257
+#: apps/orders/models.py:267
 msgid "free item"
 msgstr "δωρεάν προϊόν"
 
-#: apps/orders/models.py:258
+#: apps/orders/models.py:268
 msgid "The product made free (free-product coupons, stamp card rewards)."
 msgstr ""
 "Το προϊόν που έγινε δωρεάν (κουπόνια δωρεάν προϊόντος, δώρα κάρτας "
 "σφραγίδων)."
 
-#: apps/orders/models.py:262 apps/promotions/models.py:68
+#: apps/orders/models.py:272 apps/promotions/models.py:68
 #: apps/promotions/models.py:191
 msgid "discount"
 msgstr "έκπτωση"
 
-#: apps/orders/models.py:273
+#: apps/orders/models.py:283
 msgid "Placed"
 msgstr "Υποβλήθηκε"
 
-#: apps/orders/models.py:274
+#: apps/orders/models.py:284
 msgid "Status changed"
 msgstr "Αλλαγή κατάστασης"
 
-#: apps/orders/models.py:275
+#: apps/orders/models.py:285
 msgid "Estimate changed"
 msgstr "Αλλαγή εκτιμώμενης ώρας"
 
-#: apps/orders/models.py:280
+#: apps/orders/models.py:290
 msgid "event"
 msgstr "συμβάν"
 
-#: apps/orders/models.py:282
+#: apps/orders/models.py:292
 msgid "from"
 msgstr "από"
 
-#: apps/orders/models.py:284
+#: apps/orders/models.py:294
 msgid "to"
 msgstr "σε"
 
-#: apps/orders/models.py:293
+#: apps/orders/models.py:303
 msgid "Empty = the customer or the system."
 msgstr "Κενό = ο πελάτης ή το σύστημα."
 
-#: apps/orders/models.py:299
+#: apps/orders/models.py:309
 msgid "order event"
 msgstr "συμβάν παραγγελίας"
 
-#: apps/orders/models.py:300
+#: apps/orders/models.py:310
 msgid "order history"
 msgstr "ιστορικό παραγγελίας"
 
-#: apps/orders/models.py:316
+#: apps/orders/models.py:326
 msgid "Why, e.g. «3 fake orders, 6/12»"
 msgstr "Γιατί, π.χ. «3 ψεύτικες παραγγελίες, 6/12»"
 
-#: apps/orders/models.py:320
+#: apps/orders/models.py:330
 msgid "blocked customer"
 msgstr "αποκλεισμένος πελάτης"
 
-#: apps/orders/models.py:321
+#: apps/orders/models.py:331
 msgid "blocked customers"
 msgstr "αποκλεισμένοι πελάτες"
 
@@ -1754,19 +1775,19 @@ msgstr "%(points)s πόντοι"
 msgid "This field is required."
 msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
 
-#: apps/orders/services.py:164
+#: apps/orders/services.py:166
 msgid "Your cart can't be ordered as it is. Please check it and try again."
 msgstr ""
 "Το καλάθι σας δεν μπορεί να παραγγελθεί όπως είναι. Ελέγξτε το και δοκιμάστε "
 "ξανά."
 
-#: apps/orders/services.py:228
+#: apps/orders/services.py:230
 msgid "We can't accept this order online. Please call the store."
 msgstr ""
 "Δεν μπορούμε να δεχτούμε αυτή την παραγγελία online. Παρακαλούμε καλέστε το "
 "κατάστημα."
 
-#: apps/orders/services.py:235
+#: apps/orders/services.py:237
 msgid ""
 "You already have orders waiting for the store's answer. Please wait for them "
 "to be answered before ordering again."
@@ -1774,15 +1795,15 @@ msgstr ""
 "Έχετε ήδη παραγγελίες που περιμένουν απάντηση από το κατάστημα. Περιμένετε "
 "να απαντηθούν πριν παραγγείλετε ξανά."
 
-#: apps/orders/services.py:244
+#: apps/orders/services.py:246
 msgid "This payment method isn't available for this order."
 msgstr "Αυτός ο τρόπος πληρωμής δεν είναι διαθέσιμος για αυτή την παραγγελία."
 
-#: apps/orders/services.py:249
+#: apps/orders/services.py:251
 msgid "Please add a delivery address."
 msgstr "Προσθέστε διεύθυνση παράδοσης."
 
-#: apps/orders/services.py:254
+#: apps/orders/services.py:256
 msgid "This store doesn't deliver to this address."
 msgstr "Το κατάστημα δεν κάνει παράδοση σε αυτή τη διεύθυνση."
 
@@ -1874,7 +1895,8 @@ msgstr ""
 "Δωρεάν προϊόν: επιλέξτε τα προϊόντα ή τις κατηγορίες που μπορούν να γίνουν "
 "δωρεάν."
 
-#: apps/promotions/admin.py:62
+#: apps/promotions/admin.py:62 apps/reports/queries.py:364
+#: apps/reports/queries.py:527
 msgid "Discount"
 msgstr "Έκπτωση"
 
@@ -2163,6 +2185,454 @@ msgstr "Αυτή η παραγγελία δεν έχει κόστος παράδ
 msgid "This coupon isn't valid for the items in your cart."
 msgstr "Το κουπόνι δεν ισχύει για τα προϊόντα του καλαθιού σας."
 
+#
+#: apps/reports/admin.py:20 apps/reports/queries.py:93
+msgid "Overview"
+msgstr "Σύνοψη"
+
+#
+#: apps/reports/admin.py:21 apps/reports/queries.py:264
+#: apps/reports/queries.py:323
+msgid "Per store"
+msgstr "Ανά κατάστημα"
+
+#
+#: apps/reports/admin.py:22 apps/reports/queries.py:358
+#: apps/reports/queries.py:419
+msgid "Products"
+msgstr "Προϊόντα"
+
+#: apps/reports/admin.py:23 apps/reports/queries.py:475
+msgid "Discounts & loyalty"
+msgstr "Εκπτώσεις & επιβράβευση"
+
+#: apps/reports/admin.py:24 apps/reports/queries.py:718
+msgid "Hours & days"
+msgstr "Ώρες & ημέρες"
+
+#
+#: apps/reports/apps.py:8 apps/reports/templates/admin/reports/report.html:36
+msgid "Reports"
+msgstr "Αναφορές"
+
+#: apps/reports/filters.py:19
+msgid "Today"
+msgstr "Σήμερα"
+
+#: apps/reports/filters.py:20
+msgid "Yesterday"
+msgstr "Χθες"
+
+#: apps/reports/filters.py:21
+msgid "This week"
+msgstr "Αυτή η εβδομάδα"
+
+#: apps/reports/filters.py:22
+msgid "This month"
+msgstr "Αυτός ο μήνας"
+
+#: apps/reports/filters.py:23
+msgid "Last month"
+msgstr "Προηγούμενος μήνας"
+
+#: apps/reports/filters.py:24
+msgid "Dates"
+msgstr "Ημερομηνίες"
+
+#: apps/reports/filters.py:29
+msgid "Period"
+msgstr "Περίοδος"
+
+#: apps/reports/filters.py:31
+msgid "From"
+msgstr "Από"
+
+#: apps/reports/filters.py:34
+msgid "To"
+msgstr "Έως"
+
+#
+#: apps/reports/filters.py:37 apps/reports/queries.py:266
+#: apps/reports/queries.py:610
+msgid "Store"
+msgstr "Κατάστημα"
+
+#
+#: apps/reports/filters.py:37
+#: apps/reports/templates/admin/reports/report.html:56
+msgid "All stores"
+msgstr "Όλα τα καταστήματα"
+
+#
+#: apps/reports/filters.py:40
+msgid "Fulfilment"
+msgstr "Τρόπος"
+
+#: apps/reports/filters.py:40 apps/reports/filters.py:43
+msgid "All"
+msgstr "Όλα"
+
+#: apps/reports/filters.py:43
+msgid "Channel"
+msgstr "Κανάλι"
+
+#: apps/reports/models.py:15
+msgid "Can view reports"
+msgstr "Μπορεί να βλέπει τις αναφορές"
+
+#
+#: apps/reports/models.py:16
+msgid "report"
+msgstr "αναφορά"
+
+#
+#: apps/reports/models.py:17
+msgid "reports"
+msgstr "αναφορές"
+
+#: apps/reports/queries.py:96 apps/reports/queries.py:268
+#: apps/reports/queries.py:363
+msgid "Sales before discounts"
+msgstr "Πωλήσεις προ εκπτώσεων"
+
+#
+#: apps/reports/queries.py:97 apps/reports/queries.py:269
+#: apps/reports/queries.py:477
+msgid "Discounts"
+msgstr "Εκπτώσεις"
+
+#
+#: apps/reports/queries.py:98
+msgid "Delivery fees"
+msgstr "Κόστη παράδοσης"
+
+#
+#: apps/reports/queries.py:99 apps/reports/queries.py:124
+#: apps/reports/queries.py:154 apps/reports/queries.py:270
+#: apps/reports/queries.py:716
+msgid "Revenue"
+msgstr "Έσοδα"
+
+#
+#: apps/reports/queries.py:100 apps/reports/queries.py:154
+#: apps/reports/queries.py:271 apps/reports/queries.py:716
+msgid "Average order"
+msgstr "Μέση παραγγελία"
+
+#
+#: apps/reports/queries.py:101 apps/reports/queries.py:211
+msgid "Lost orders"
+msgstr "Χαμένες παραγγελίες"
+
+#
+#: apps/reports/queries.py:102 apps/reports/queries.py:194
+#: apps/reports/queries.py:195
+msgid "Customers"
+msgstr "Πελάτες"
+
+#
+#: apps/reports/queries.py:106
+msgid "Delivery or pickup"
+msgstr "Παράδοση ή παραλαβή"
+
+#
+#: apps/reports/queries.py:107
+msgid "Website or app"
+msgstr "Ιστοσελίδα ή εφαρμογή"
+
+#: apps/reports/queries.py:124
+msgid "Share of revenue"
+msgstr "Μερίδιο εσόδων"
+
+#: apps/reports/queries.py:153
+msgid "Per day"
+msgstr "Ανά ημέρα"
+
+#
+#: apps/reports/queries.py:154 apps/reports/queries.py:730
+msgid "Day"
+msgstr "Ημέρα"
+
+#: apps/reports/queries.py:195
+msgid "Share"
+msgstr "Ποσοστό"
+
+#
+#: apps/reports/queries.py:197
+msgid "New (first order)"
+msgstr "Νέοι (πρώτη παραγγελία)"
+
+#: apps/reports/queries.py:198
+msgid "Returning"
+msgstr "Επαναλαμβανόμενοι"
+
+#
+#: apps/reports/queries.py:199
+msgid "With an account"
+msgstr "Με λογαριασμό"
+
+#: apps/reports/queries.py:200
+msgid "Guests"
+msgstr "Επισκέπτες"
+
+#: apps/reports/queries.py:202
+msgid "A customer is an account, or a guest's email address."
+msgstr "Πελάτης είναι ένας λογαριασμός ή το email ενός επισκέπτη."
+
+#
+#: apps/reports/queries.py:212 apps/reports/queries.py:672
+msgid "Value"
+msgstr "Αξία"
+
+#
+#: apps/reports/queries.py:228
+msgid "Most common rejection reasons"
+msgstr "Συχνότεροι λόγοι απόρριψης"
+
+#
+#: apps/reports/queries.py:273
+msgid "From the app"
+msgstr "Από την εφαρμογή"
+
+#
+#: apps/reports/queries.py:274
+msgid "Acceptance rate"
+msgstr "Ποσοστό αποδοχής"
+
+#
+#: apps/reports/queries.py:275
+msgid "Rejections"
+msgstr "Απορρίψεις"
+
+#
+#: apps/reports/queries.py:276
+msgid "Not answered"
+msgstr "Χωρίς απάντηση"
+
+#: apps/reports/queries.py:277
+msgid "Time to accept"
+msgstr "Χρόνος αποδοχής"
+
+#: apps/reports/queries.py:280
+msgid ""
+"Acceptance rate: of the orders the store answered or let expire, how many it "
+"accepted. Time to accept: average minutes from placing to the store's "
+"acceptance."
+msgstr ""
+"Ποσοστό αποδοχής: από τις παραγγελίες που απάντησε ή άφησε να λήξουν το "
+"κατάστημα, πόσες δέχτηκε. Χρόνος αποδοχής: μέσος χρόνος σε λεπτά από την "
+"υποβολή ως την αποδοχή."
+
+#
+#: apps/reports/queries.py:360
+msgid "Product"
+msgstr "Προϊόν"
+
+#
+#: apps/reports/queries.py:361
+msgid "Quantity"
+msgstr "Ποσότητα"
+
+#: apps/reports/queries.py:365
+msgid "Net sales"
+msgstr "Καθαρές πωλήσεις"
+
+#
+#: apps/reports/queries.py:366
+msgid "Average discount"
+msgstr "Μέση έκπτωση"
+
+#
+#: apps/reports/queries.py:367
+msgid "Share of sales"
+msgstr "Μερίδιο πωλήσεων"
+
+#: apps/reports/queries.py:371
+msgid ""
+"Free products (stamp rewards, free-product coupons) count fully on that "
+"product; other discounts are shared over the order's products in proportion "
+"to their price. Free delivery is not a product discount."
+msgstr ""
+"Τα δωρεάν προϊόντα (δώρα κάρτας σφραγίδων, κουπόνια δωρεάν προϊόντος) "
+"μετράνε ολόκληρα σε εκείνο το προϊόν· οι υπόλοιπες εκπτώσεις μοιράζονται στα "
+"προϊόντα της παραγγελίας ανάλογα με την τιμή τους. Η δωρεάν παράδοση δεν "
+"είναι έκπτωση προϊόντος."
+
+#
+#: apps/reports/queries.py:414
+msgid "Most chosen options"
+msgstr "Συχνότερες επιλογές"
+
+#
+#: apps/reports/queries.py:415
+msgid "Group"
+msgstr "Ομάδα"
+
+#
+#: apps/reports/queries.py:415
+msgid "Option"
+msgstr "Επιλογή"
+
+#: apps/reports/queries.py:415
+msgid "Times"
+msgstr "Φορές"
+
+#: apps/reports/queries.py:478
+msgid "Orders with a discount"
+msgstr "Παραγγελίες με έκπτωση"
+
+#
+#: apps/reports/queries.py:479
+msgid "Average discount per order"
+msgstr "Μέση έκπτωση ανά παραγγελία"
+
+#: apps/reports/queries.py:481
+msgid "Average discount per discounted order"
+msgstr "Μέση έκπτωση ανά παραγγελία με έκπτωση"
+
+#
+#: apps/reports/queries.py:496
+msgid "Discounts by kind"
+msgstr "Εκπτώσεις ανά είδος"
+
+#
+#: apps/reports/queries.py:497 apps/reports/queries.py:527
+msgid "Amount"
+msgstr "Ποσό"
+
+#
+#: apps/reports/queries.py:497
+msgid "Share of discounts"
+msgstr "Μερίδιο εκπτώσεων"
+
+#
+#: apps/reports/queries.py:514
+msgid "Coupons"
+msgstr "Κουπόνια"
+
+#
+#: apps/reports/queries.py:515
+msgid "Automatic discounts"
+msgstr "Αυτόματες εκπτώσεις"
+
+#: apps/reports/queries.py:527
+msgid "Code"
+msgstr "Κωδικός"
+
+#
+#: apps/reports/queries.py:572
+msgid "Stamp cards"
+msgstr "Κάρτες σφραγίδων"
+
+#
+#: apps/reports/queries.py:574
+msgid "Program"
+msgstr "Πρόγραμμα"
+
+#: apps/reports/queries.py:575
+msgid "Stamps given"
+msgstr "Σφραγίδες που δόθηκαν"
+
+#
+#: apps/reports/queries.py:576 apps/reports/queries.py:611
+msgid "Rewards"
+msgstr "Δώρα"
+
+#: apps/reports/queries.py:577
+msgid "Stamps used"
+msgstr "Σφραγίδες που εξαργυρώθηκαν"
+
+#
+#: apps/reports/queries.py:578 apps/reports/queries.py:613
+msgid "Value of rewards"
+msgstr "Αξία δώρων"
+
+#: apps/reports/queries.py:582
+msgid "Unknown"
+msgstr "Άγνωστο"
+
+#: apps/reports/queries.py:608
+#
+msgid "Stamps redeemed per store"
+msgstr "Εξαργυρωμένες σφραγίδες ανά κατάστημα"
+
+#: apps/reports/queries.py:612
+#
+msgid "Stamps redeemed"
+msgstr "Εξαργυρωμένες σφραγίδες"
+
+#: apps/reports/queries.py:614
+msgid "Average value per stamp"
+msgstr "Μέση αξία ανά σφραγίδα"
+
+#: apps/reports/queries.py:615
+msgid "Coffee (kg)"
+msgstr "Καφές (kg)"
+
+#: apps/reports/queries.py:616
+#
+msgid "Stamps left over"
+msgstr "Σφραγίδες υπόλοιπο"
+
+#: apps/reports/queries.py:619
+#, python-format
+msgid ""
+"1 kg of coffee for every %(stamps)s stamps redeemed at the store. The stamps "
+"left over don't make a whole kilo yet: carry them over to the next period."
+msgstr "1 kg καφέ για κάθε %(stamps)s σφραγίδες που εξαργυρώθηκαν στο κατάστημα. Το υπόλοιπο σφραγίδων δεν συμπληρώνει ακόμα ολόκληρο κιλό: μεταφέρεται στην επόμενη περίοδο."
+
+#
+#: apps/reports/queries.py:674
+msgid "Points earned"
+msgstr "Πόντοι που κερδήθηκαν"
+
+#
+#: apps/reports/queries.py:675
+msgid "Points used"
+msgstr "Πόντοι που χρησιμοποιήθηκαν"
+
+#: apps/reports/queries.py:676
+msgid "Discount from points"
+msgstr "Έκπτωση από πόντους"
+
+#: apps/reports/queries.py:677
+msgid "Points customers hold now (all stores)"
+msgstr "Πόντοι που έχουν τώρα οι πελάτες (όλα τα καταστήματα)"
+
+#: apps/reports/queries.py:722
+msgid "Per hour"
+msgstr "Ανά ώρα"
+
+#: apps/reports/queries.py:723
+msgid "Hour"
+msgstr "Ώρα"
+
+#: apps/reports/queries.py:729
+msgid "Per day of the week"
+msgstr "Ανά ημέρα της εβδομάδας"
+
+#: apps/reports/templates/admin/reports/report.html:35
+#: apps/stores/templates/admin/stores/deliveryzone/import.html:6
+msgid "Home"
+msgstr "Αρχική"
+
+#: apps/reports/templates/admin/reports/report.html:52
+msgid "Show"
+msgstr "Εμφάνιση"
+
+#: apps/reports/templates/admin/reports/report.html:57
+msgid "Sales: orders the store accepted (in progress or completed)."
+msgstr ""
+"Πωλήσεις: παραγγελίες που δέχτηκε το κατάστημα (σε εξέλιξη ή ολοκληρωμένες)."
+
+#: apps/reports/templates/admin/reports/report.html:69
+msgid "Download Excel (CSV)"
+msgstr "Λήψη Excel (CSV)"
+
+#: apps/reports/templates/admin/reports/report.html:94
+msgid "Nothing in this period."
+msgstr "Τίποτα σε αυτή την περίοδο."
+
 #: apps/stores/admin.py:70
 msgid "Contact and location"
 msgstr "Επικοινωνία και τοποθεσία"
@@ -2447,10 +2917,6 @@ msgstr "Το αρχείο KMZ είναι κατεστραμμένο."
 msgid "Import from file"
 msgstr "Εισαγωγή από αρχείο"
 
-#: apps/stores/templates/admin/stores/deliveryzone/import.html:6
-msgid "Home"
-msgstr "Αρχική"
-
 #: apps/stores/templates/admin/stores/deliveryzone/import.html:15
 msgid ""
 "In Google My Maps: open the map, click the three dots, choose \"Export to "
@@ -2478,10 +2944,6 @@ msgstr "φωτογραφία"
 #: apps/website/admin.py:52
 msgid "no photo: not shown"
 msgstr "χωρίς φωτογραφία: δεν εμφανίζεται"
-
-#: apps/website/apps.py:10
-msgid "Website"
-msgstr "Ιστοσελίδα"
 
 #: apps/website/models.py:38
 msgid "Large photos are made smaller automatically."

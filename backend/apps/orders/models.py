@@ -51,6 +51,13 @@ PAYMENT_METHODS_FOR = {
 }
 
 
+class Channel(models.TextChoices):
+    """Where the order was placed. Orders from before this was recorded count as website."""
+
+    WEBSITE = "website", _("Website")
+    APP = "app", _("Mobile app")
+
+
 class PaymentStatus(models.TextChoices):
     PENDING = "pending", _("Pending")
     PAID = "paid", _("Paid")
@@ -100,6 +107,9 @@ class Order(TimeStampedModel):
         Store, on_delete=models.PROTECT, related_name="orders", verbose_name=_("store")
     )
     fulfilment = models.CharField(_("fulfilment"), max_length=10, choices=Fulfilment.choices)
+    channel = models.CharField(
+        _("channel"), max_length=10, choices=Channel.choices, default=Channel.WEBSITE
+    )
     status = models.CharField(
         _("status"),
         max_length=20,

@@ -32,8 +32,8 @@ def make_order(*, store: Store | None = None, fulfilment: str = "delivery", **fi
         delivery_city="Athina" if fulfilment == "delivery" else "",
         placed_at=now,
         accept_by=fields.pop("accept_by", now + timedelta(minutes=10)),
-        subtotal=Decimal("3.00"),
-        total=Decimal("3.00"),
+        subtotal=fields.pop("subtotal", Decimal("3.00")),
+        total=fields.pop("total", Decimal("3.00")),
         payment_method="cash" if fulfilment == "delivery" else "pay_at_store",
         **fields,
     )

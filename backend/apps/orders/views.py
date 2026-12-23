@@ -24,7 +24,7 @@ from apps.catalog.serializers import to_cart_lines
 from apps.stores.selectors import store_get
 
 from . import selectors, workflow
-from .models import Order
+from .models import Channel, Order
 from .protection import PlacedOrdersThrottle, turnstile_passed
 from .quote import checkout_quote
 from .serializers import (
@@ -100,6 +100,9 @@ class OrderCreateView(APIView):
                     save_stamp_cards=tuple(values["save_stamp_cards"]),
                     language=get_language() or "el",  # emails in the customer's language
                     user=user,
+                    channel=Channel.APP
+                    if isinstance(request.successful_authenticator, SessionTokenAuthentication)
+                    else Channel.WEBSITE,
                 )
             )
         except CheckoutError as error:

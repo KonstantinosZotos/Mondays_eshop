@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 import time_machine
+from allauth.account.models import EmailAddress
 from django.urls import reverse
 
 from apps.accounts.models import Address
@@ -148,6 +149,29 @@ def test_the_same_checkout_twice_creates_one_order(api_client, freddo):
     assert (first.status_code, second.status_code) == (201, 200)
     assert first.json()["public_id"] == second.json()["public_id"]
     assert Order.objects.count() == 1
+
+
+@time_machine.travel(NOON, tick=False)
+def test_orders_record_whether_they_came_from_the_app(api_client, user, freddo):
+    website = api_client.post(URL, checkout(freddo), format="json")
+    assert Order.objects.get(number=website.json()["number"]).channel == "website"
+
+    # The app logs in through allauth's app API and sends its session token.
+    EmailAddress.objects.create(user=user, email=user.email, primary=True, verified=True)
+    login = api_client.post(
+        "/_allauth/app/v1/auth/login",
+        {"email": user.email, "password": "Coffee-lover-2026"},
+        format="json",
+    )
+    token = login.json()["meta"]["session_token"]
+    app = api_client.post(
+        URL,
+        checkout(freddo, customer={"name": "Maria P", "phone": "6912345678"}),
+        format="json",
+        HTTP_X_SESSION_TOKEN=token,
+    )
+    assert app.status_code == 201
+    assert Order.objects.get(number=app.json()["number"]).channel == "app"
 
 
 @time_machine.travel(NOON, tick=False)
