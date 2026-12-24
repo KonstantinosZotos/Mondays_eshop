@@ -1,6 +1,9 @@
+import { consentTexts } from '@mondays/web'
 import { useTranslation } from 'react-i18next'
 
+import { consent } from '../lib/consent'
 import { sitePage } from '../lib/site'
+import { AppBadges } from './AppBadges'
 
 const SITE_LINKS = [
   { path: '', label: 'footer.home' },
@@ -33,8 +36,25 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">{SITE_LINKS.map(link)}</ul>
         </nav>
         <nav aria-label={t('footer.legal')}>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">{LEGAL_LINKS.map(link)}</ul>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {LEGAL_LINKS.map(link)}
+            {consent.tracking && (
+              <li>
+                <button
+                  type="button"
+                  onClick={consent.openSettings}
+                  className="hover:text-stone-900 hover:underline"
+                >
+                  {consentTexts[i18n.language === 'en' ? 'en' : 'el'].footerLink}
+                </button>
+              </li>
+            )}
+          </ul>
         </nav>
+        <div className="space-y-2 pt-2">
+          <p className="font-semibold text-stone-800">{t('appPromo.footer')}</p>
+          <AppBadges />
+        </div>
         <p className="text-xs text-stone-500">© Monday&apos;s</p>
       </div>
     </footer>

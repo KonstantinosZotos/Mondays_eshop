@@ -6,6 +6,7 @@ import { cookieTexts } from '../content/cookies'
 import { openCookieSettings, TRACKING } from '../lib/consent'
 import { CONTACT } from '../lib/site'
 import { useLang } from '../lib/useLang'
+import { AppBadges } from './AppBadges'
 
 const YEAR = new Date().getFullYear() // the build's year (the site is rebuilt often)
 
@@ -57,6 +58,13 @@ export function Footer() {
             </button>
           )}
         </div>
+      </div>
+      <div className="end-app">
+        <div>
+          <h2>{t.app}</h2>
+          <p>{t.appText}</p>
+        </div>
+        <AppBadges />
       </div>
       <div className="end-bottom">
         <img src={logo} alt="Monday's" width={80} height={40} />

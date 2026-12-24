@@ -338,5 +338,11 @@
     "terms": "Terms of use",
     "privacy": "Privacy policy",
     "cookies": "Cookies"
+  },
+  "appPromo": {
+    "title": "The Monday's app",
+    "text": "Order faster and collect stamps.",
+    "close": "Close",
+    "footer": "Get the app"
   }
 }

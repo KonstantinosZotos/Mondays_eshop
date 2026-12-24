@@ -12,6 +12,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { formatPrice, LINE_NOTES_MAX_LENGTH, toCents } from '@mondays/web'
+import { trackAddToCart } from '../../lib/consent'
 import { MAX_QUANTITY, useCart } from '../cart/cartStore'
 import { ProductImage } from './ProductCard'
 import {
@@ -77,7 +78,7 @@ function ProductForm({
   const money = (cents: number) => formatPrice(cents, currency, i18n.language)
 
   function addToCart() {
-    addLine(storeSlug, currency, {
+    const line = {
       productId: product.id,
       name: product.name,
       summary: describeChoices(groups, choices),
@@ -85,7 +86,9 @@ function ProductForm({
       unitPrice: price,
       quantity,
       notes: notes.trim(),
-    })
+    }
+    addLine(storeSlug, currency, line)
+    trackAddToCart(line, currency)
     onClose()
   }
 

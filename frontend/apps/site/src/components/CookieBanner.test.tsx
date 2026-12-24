@@ -20,8 +20,15 @@ async function renderBanner({ ga = 'G-TEST', ads = '' } = {}) {
 
 const googleScript = () => document.head.querySelector('script[src*="googletagmanager"]')
 
+/** The saved choice, from the cookie both sites share. */
+function savedChoice() {
+  const cookie = document.cookie.split('; ').find((part) => part.startsWith('mondays-consent='))
+  return cookie ? JSON.parse(decodeURIComponent(cookie.split('=')[1])) : null
+}
+
 beforeEach(() => {
   localStorage.clear()
+  document.cookie = 'mondays-consent=; max-age=0; path=/'
   document.head.innerHTML = ''
   delete window.gtag
   delete window.dataLayer
@@ -48,9 +55,7 @@ describe('the cookie banner', () => {
       'js',
       'config',
     ])
-    expect(JSON.parse(localStorage.getItem('mondays-consent')!)).toMatchObject({
-      analytics: true,
-    })
+    expect(savedChoice()).toMatchObject({ analytics: true })
   })
 
   it('remembers a refusal and loads nothing', async () => {
@@ -61,10 +66,7 @@ describe('the cookie banner', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(googleScript()).toBeNull()
-    expect(JSON.parse(localStorage.getItem('mondays-consent')!)).toMatchObject({
-      analytics: false,
-      marketing: false,
-    })
+    expect(savedChoice()).toMatchObject({ analytics: false, marketing: false })
   })
 
   it('lets the visitor choose per category, and change it later', async () => {
@@ -81,6 +83,18 @@ describe('the cookie banner', () => {
     consent.openCookieSettings()
     expect(await screen.findByRole('checkbox', { name: /Στατιστικά/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /Διαφημίσεις/ })).not.toBeChecked()
+  })
+
+  it('keeps a choice made before, when it was saved in localStorage, and moves it to the cookie', async () => {
+    localStorage.setItem(
+      'mondays-consent',
+      JSON.stringify({ analytics: true, marketing: false, version: 1, savedAt: Date.now() }),
+    )
+    await renderBanner()
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(savedChoice()).toMatchObject({ analytics: true, marketing: false })
+    expect(localStorage.getItem('mondays-consent')).toBeNull()
   })
 
   it('isn’t shown when the build has no analytics', async () => {

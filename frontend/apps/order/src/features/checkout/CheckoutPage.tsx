@@ -5,13 +5,14 @@
  */
 import { ApiError, type CheckoutError, type Profile, type Store, unwrap } from '@mondays/api'
 import { useQueryClient } from '@tanstack/react-query'
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 
 import { FormErrors, PrimaryButton, TextField } from '../../components/forms'
 import { ErrorState, LoadingState } from '../../components/states'
 import { api } from '../../lib/api'
+import { trackBeginCheckout, trackPurchase } from '../../lib/consent'
 import type { FieldError } from '../../lib/auth'
 import { errorFor, fieldErrors, randomId } from '@mondays/web'
 import { formatPrice, toCents } from '@mondays/web'
@@ -48,8 +49,17 @@ export function CheckoutPage() {
   // to the order page happens a moment later (React Router navigates as a
   // low-priority update), so don't treat the empty cart as "nothing to order".
   const [placed, setPlaced] = useState(false)
+  const hasCart = cart.storeSlug === storeSlug && cart.lines.length > 0
 
-  if (!placed && (cart.storeSlug !== storeSlug || cart.lines.length === 0)) {
+  // Once per visit to the page, for Analytics (only sent with the visitor's consent).
+  const checkoutTracked = useRef(false)
+  useEffect(() => {
+    if (checkoutTracked.current || !hasCart) return
+    checkoutTracked.current = true
+    trackBeginCheckout(cart.lines, cart.currency, storeSlug)
+  }, [hasCart, cart.lines, cart.currency, storeSlug])
+
+  if (!placed && !hasCart) {
     return <Navigate to={`/${storeSlug}`} replace />
   }
   if (
@@ -183,6 +193,7 @@ function CheckoutForm({ store, profile, onPlaced }: Props) {
         }),
       )
       onPlaced()
+      trackPurchase(order)
       rememberOrder(order.public_id) // for the "your order" bubble
       if (couponApplied) coupon.clear()
       cart.clear()

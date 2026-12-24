@@ -923,6 +923,36 @@ body[data-theme='green'] .bar .pill,
 .end-link:hover {
   color: #fff;
 }
+.end-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgb(244 239 230 / 0.25);
+  color: #f3e3d4;
+  font-size: 0.95rem;
+}
+.end-app h2 {
+  margin-bottom: 6px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--color-green-light);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.app-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.app-badges img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
 .end-bottom {
   display: flex;
   justify-content: space-between;

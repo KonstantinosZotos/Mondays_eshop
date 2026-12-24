@@ -29,6 +29,8 @@ export const common = {
       social: 'SOCIAL',
       company: "MONDAY'S",
       legal: 'ΝΟΜΙΚΑ',
+      app: 'Η ΕΦΑΡΜΟΓΗ',
+      appText: 'Παράγγειλε πιο γρήγορα από το κινητό σου και μάζεψε σφραγίδες.',
       links: [
         { label: 'Σχετικά', path: 'about' },
         { label: 'Καταστήματα', path: 'stores' },
@@ -64,6 +66,8 @@ export const common = {
       social: 'SOCIAL',
       company: "MONDAY'S",
       legal: 'LEGAL',
+      app: 'THE APP',
+      appText: 'Order faster from your phone and collect stamps.',
       links: [
         { label: 'About', path: 'about' },
         { label: 'Stores', path: 'stores' },

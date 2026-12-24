@@ -69,6 +69,12 @@ describe('files for search engines', () => {
   it('lists only the cookies the build can set', () => {
     expect(cookieList('el', { ga: '', ads: '' })).toEqual([])
     const names = cookieList('en', { ga: 'G-H9FEG6CR1T', ads: '' }).map((cookie) => cookie.name)
-    expect(names).toEqual(['mondays-consent', '_ga', '_ga_H9FEG6CR1T'])
+    expect(names).toEqual([
+      'mondays-consent',
+      'sessionid, csrftoken',
+      'mondays.*',
+      '_ga',
+      '_ga_H9FEG6CR1T',
+    ])
   })
 })

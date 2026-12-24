@@ -3,6 +3,8 @@
  * list follows the build's settings (lib/consent.ts): a cookie is listed only
  * when the site can set it.
  */
+import { consentTexts } from '@mondays/web'
+
 import type { Lang } from '../lib/paths'
 
 type Category = 'necessary' | 'analytics' | 'marketing'
@@ -17,37 +19,11 @@ export interface CookieEntry {
 
 export const cookieTexts = {
   el: {
-    title: 'Cookies',
-    text: {
-      analytics:
-        'Με τη συγκατάθεσή σας, χρησιμοποιούμε cookies για να μετράμε συγκεντρωτικά πόσοι επισκέπτονται το site και ποιες σελίδες διαβάζουν.',
-      both: 'Με τη συγκατάθεσή σας, χρησιμοποιούμε cookies για να μετράμε την επισκεψιμότητα του site και την απόδοση των διαφημίσεών μας.',
-    },
-    more: 'Περισσότερα',
-    accept: 'ΑΠΟΔΟΧΗ ΟΛΩΝ',
-    reject: 'ΑΠΟΡΡΙΨΗ',
-    settings: 'ΡΥΘΜΙΣΕΙΣ',
-    save: 'ΑΠΟΘΗΚΕΥΣΗ ΕΠΙΛΟΓΩΝ',
-    close: 'Κλείσιμο',
-    footerLink: 'Ρυθμίσεις cookies',
-    categories: {
-      necessary: {
-        name: 'Απαραίτητα',
-        text: 'Θυμούνται τις επιλογές σας για τα cookies. Είναι πάντα ενεργά.',
-      },
-      analytics: {
-        name: 'Στατιστικά (Google Analytics)',
-        text: 'Μας δείχνουν συγκεντρωτικά πόσοι επισκέπτονται το site και ποιες σελίδες διαβάζουν.',
-      },
-      marketing: {
-        name: 'Διαφημίσεις (Google Ads)',
-        text: 'Μετρούν αν οι διαφημίσεις μας στη Google φέρνουν επισκέψεις, και μπορεί να σας δείχνουν διαφημίσεις μας σε άλλα sites.',
-      },
-    } satisfies Record<Category, unknown>,
+    ...consentTexts.el,
     list: {
-      title: 'Τα cookies αυτού του ιστότοπου',
+      title: 'Τα cookies των ιστότοπών μας',
       intro:
-        'Ο πίνακας δείχνει ό,τι αποθηκεύει σήμερα το mondayscafe.gr στον browser σας. Όσα δεν είναι απαραίτητα μπαίνουν μόνο με τη συγκατάθεσή σας.',
+        'Ο πίνακας δείχνει ό,τι αποθηκεύουν σήμερα στον browser σας το mondayscafe.gr και το order.mondayscafe.gr (η σελίδα παραγγελιών). Όσα δεν είναι απαραίτητα μπαίνουν μόνο με τη συγκατάθεσή σας, και η επιλογή σας ισχύει και για τους δύο.',
       none: 'Αυτή τη στιγμή το mondayscafe.gr δεν χρησιμοποιεί cookies.',
       columns: ['Όνομα', 'Πάροχος', 'Σκοπός', 'Διάρκεια', 'Κατηγορία'],
       google:
@@ -57,37 +33,11 @@ export const cookieTexts = {
     },
   },
   en: {
-    title: 'Cookies',
-    text: {
-      analytics:
-        'With your consent, we use cookies to measure, in aggregate, how many people visit the site and which pages they read.',
-      both: 'With your consent, we use cookies to measure visits to the site and how well our ads work.',
-    },
-    more: 'Learn more',
-    accept: 'ACCEPT ALL',
-    reject: 'REJECT',
-    settings: 'SETTINGS',
-    save: 'SAVE CHOICES',
-    close: 'Close',
-    footerLink: 'Cookie settings',
-    categories: {
-      necessary: {
-        name: 'Necessary',
-        text: 'Remember your cookie choices. Always on.',
-      },
-      analytics: {
-        name: 'Statistics (Google Analytics)',
-        text: 'Show us, in aggregate, how many people visit the site and which pages they read.',
-      },
-      marketing: {
-        name: 'Advertising (Google Ads)',
-        text: 'Measure whether our Google ads bring visits, and may show you our ads on other sites.',
-      },
-    } satisfies Record<Category, unknown>,
+    ...consentTexts.en,
     list: {
-      title: 'The cookies of this website',
+      title: 'The cookies of our websites',
       intro:
-        'This table shows everything mondayscafe.gr stores in your browser today. Anything not necessary is only stored with your consent.',
+        'This table shows everything mondayscafe.gr and order.mondayscafe.gr (the ordering site) store in your browser today. Anything not necessary is only stored with your consent, and your choice applies to both.',
       none: 'mondayscafe.gr currently uses no cookies.',
       columns: ['Name', 'Provider', 'Purpose', 'Duration', 'Category'],
       google: 'Google may also set its own cookies on its own websites (e.g. google.com), under',
@@ -106,9 +56,27 @@ export function cookieList(lang: Lang, { ga, ads }: { ga: string; ads: string })
       name: 'mondays-consent',
       provider: "Monday's",
       purpose: el
-        ? 'Θυμάται τις επιλογές σας για τα cookies. Μένει στον browser σας (localStorage) και δεν στέλνεται πουθενά.'
-        : 'Remembers your cookie choices. It stays in your browser (localStorage) and is not sent anywhere.',
+        ? 'Θυμάται τις επιλογές σας για τα cookies, για το mondayscafe.gr και το order.mondayscafe.gr.'
+        : 'Remembers your cookie choices, for mondayscafe.gr and order.mondayscafe.gr.',
       duration: el ? '12 μήνες' : '12 months',
+      category: 'necessary',
+    },
+    {
+      name: 'sessionid, csrftoken',
+      provider: "Monday's",
+      purpose: el
+        ? 'Κρατούν τη σύνδεσή σας στον λογαριασμό σας και προστατεύουν τις φόρμες (order.mondayscafe.gr).'
+        : 'Keep you logged in to your account and protect the forms (order.mondayscafe.gr).',
+      duration: el ? '2 εβδομάδες / 1 χρόνος' : '2 weeks / 1 year',
+      category: 'necessary',
+    },
+    {
+      name: 'mondays.*',
+      provider: "Monday's",
+      purpose: el
+        ? 'Θυμούνται το καλάθι, το κατάστημα, τη γλώσσα και τις πρόσφατες παραγγελίες σας (order.mondayscafe.gr). Μένουν στον browser σας (localStorage) και δεν στέλνονται πουθενά.'
+        : 'Remember your cart, store, language and recent orders (order.mondayscafe.gr). They stay in your browser (localStorage) and are not sent anywhere.',
+      duration: el ? 'Μέχρι να τα διαγράψετε' : 'Until you delete them',
       category: 'necessary',
     },
   ]

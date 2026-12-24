@@ -8,6 +8,11 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 
 import { router } from './app/router'
+import { consent } from './lib/consent'
+
+// The visitor's earlier cookie choice (made here or on mondayscafe.gr) starts Analytics, if accepted.
+const saved = consent.readConsent()
+if (saved) consent.applyConsent(saved)
 
 const queryClient = new QueryClient({
   defaultOptions: {
