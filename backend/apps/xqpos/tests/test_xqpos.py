@@ -230,10 +230,63 @@ def test_card_on_delivery_is_written_in_the_notes(store):
     assert "ΚΑΡΤΑ" in order_payload(order)["inst"]
 
 
-@pytest.mark.parametrize("sku", ["NEW-047", "WOO-OPT-1", "", "FC004"])
-def test_products_without_a_code_or_needing_a_size_cant_be_sent(store, sku):
+@pytest.mark.parametrize("sku", ["NEW-047", "WOO-OPT-1", ""])
+def test_products_without_a_code_cant_be_sent(store, sku):
     order = sendable_order(store, sku=sku)
     assert unsendable_items(order) == ["Φρέντο Εσπρέσο"]
+
+
+def with_size(order, size_code, name="XLarge"):
+    """The customer's size option on the order's product, as checkout saves it."""
+    item = order.items.get()
+    OrderItemModifier.objects.create(
+        order_item=item,
+        modifier=make_freddo(order.store).option("Medium"),
+        modifier_sku=size_code,
+        group_name="Μέγεθος",
+        modifier_name=name,
+        price=Decimal("1.00"),
+    )
+    return order
+
+
+def test_sized_products_go_with_the_size_in_di_and_not_as_text(store):
+    order = with_size(sendable_order(store, sku="FC005"), "WOO-OPT-3850")  # XLarge
+
+    lines = order_payload(order)["items"]
+
+    # As xqpos support showed: the parent code, and the size's child code in "di".
+    assert lines == [{"kind": "I", "id": "FC005", "q": "1", "v": "2.90", "di": "000065"}]
+    assert unsendable_items(order) == []
+
+
+@pytest.mark.parametrize(
+    ("sku", "size_code", "child"),
+    [
+        ("FC005", "WOO-OPT-3849", "000064"),  # Διπλός -> ΔΙΠΛΟΣ
+        ("FC021", "WOO-OPT-4011", "000156"),  # 400ml -> ΚΑΝΟΝΙΚΟΣ
+        ("FC021", "WOO-OPT-4012", "000157"),  # 500ml -> XL
+        ("000073", "WOO-OPT-6684", "000234"),  # Frappe XL -> 2Χ ΦΡΑΠΕ
+    ],
+)
+def test_each_size_option_finds_its_child_code(store, sku, size_code, child):
+    order = with_size(sendable_order(store, sku=sku), size_code)
+    assert order_payload(order)["items"][0]["di"] == child
+
+
+def test_a_sized_product_without_a_size_choice_goes_as_the_regular_size(store):
+    order = sendable_order(store, sku="FC014")  # Φίλτρου
+    assert order_payload(order)["items"][0]["di"] == "000141"
+
+
+def test_the_make_your_own_juice_has_its_own_size_choice(store):
+    order = with_size(sendable_order(store, sku="FC031"), "MYJUICE-500", name="500ml")
+    line = order_payload(order)["items"][0]
+    assert (line["id"], line["di"]) == ("FC031", "000175")  # XL ΦΤΙΑΞΕ ΤΟ ΧΥΜΟ
+
+
+def test_other_products_have_no_size(store):
+    assert "di" not in order_payload(sendable_order(store))["items"][0]
 
 
 # --- When it is sent -----------------------------------------------------------------------
@@ -278,7 +331,7 @@ def test_a_sent_order_keeps_the_xqpos_id_and_number(store, monkeypatch):
 
 def test_orders_with_products_xqpos_cant_take_are_left_for_staff(store, monkeypatch):
     xqpos = FakeXqpos(monkeypatch)
-    order = sendable_order(store, sku="FC004")
+    order = sendable_order(store, sku="NEW-047")
     queued(order)
 
     pos = services.pos_order_send(order_id=order.id)

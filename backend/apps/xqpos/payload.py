@@ -5,7 +5,10 @@ saved order, so every rule is easy to test without calling xqpos.
 - Products go with their xqpos code (the order's product_sku) and OUR price
   ("v"), so prices, offers and options are always the site's. xqpos adds the
   environmental tax by itself, so it is taken off where our price includes it.
-- Options and item notes go as text lines under the product: the price
+- Sized products (coffees ΔΙΠΛΟΣ/ΤΕΤΡΑΠΛΟΣ, juices ΚΑΝΟΝΙΚΟΣ/XL) go as the
+  parent code with the size's child code in "di", as xqpos support showed
+  (2026-12-24). xqpos then prints the size under the product itself.
+- Other options and item notes go as text lines under the product: the price
   already includes them, and the staff read them on the POS ticket.
 - Discounts (coupons, points, free items) are taken off the products' prices,
   so the lines add up exactly to "total", what the customer pays for the
@@ -22,15 +25,41 @@ from apps.catalog.cart import Fulfilment
 from apps.catalog.pricing import xqpos_unit_price
 from apps.orders.models import Order, OrderItem, PaymentMethod
 
-# Products xqpos sells only in a size ("dimensions": regular / 4Χ / XL...).
-# xqpos refuses them without one, and how to send the size is still an open
-# question to xqpos support, so orders with them are entered by hand for now.
-# From the export's ΜΕΛΗ file: every parent item with sizes.
-NEEDS_SIZE = frozenset(
-    "000005 000009 000010 000021 000062 000063 000064 000065 000066 000073 000074 000134 "
-    "FC002 FC004 FC005 FC006 FC007 FC008 FC014 FC021 FC022 FC023 FC024 FC025 FC026 FC027 "
-    "FC028 FC029 FC030 FC031 FC069".split()
-)
+# Products xqpos sells only in a size, with each size's child code: (regular, large).
+# From the export's ΜΕΛΗ file (and the same in xqpos's own menu data).
+SIZE_CHILDREN = {
+    "000005": ("000073", "000074"),  # Flat white: ΔΙΠΛΟΣ, ΤΕΤΡΑΠΛΟΣ
+    "000009": ("000067", "000068"),  # Espresso americano
+    "000010": ("000070", "000071"),  # Espresso on the rocks
+    "000021": ("000058", "000059"),  # Espresso macchiato
+    "000073": ("000233", "000234"),  # Frappe: ΦΡΑΠΕ, 2Χ ΦΡΑΠΕ
+    "000074": ("000236", "000237"),  # Nes: ΝΕΣ, 2Χ ΝΕΣ
+    "FC002": ("000061", "000062"),  # Espresso
+    "FC004": ("000132", "000133"),  # Cappuccino
+    "FC005": ("000064", "000065"),  # Freddo espresso
+    "FC006": ("000129", "000130"),  # Freddo cappuccino
+    "FC007": ("000135", "000136"),  # Latte
+    "FC008": ("000138", "000139"),  # Freddo latte
+    "FC014": ("000141", "000142"),  # Φίλτρου (no size on the site: always ΔΙΠΛΟΣ)
+    "FC021": ("000156", "000157"),  # Green island: ΚΑΝΟΝΙΚΟΣ, XL
+    "FC022": ("000162", "000163"),  # Morning sun
+    "FC023": ("000147", "000148"),  # Beetroot love
+    "FC024": ("000153", "000154"),  # Golden coast
+    "FC025": ("000144", "000145"),  # Banana bay
+    "FC026": ("000168", "000169"),  # Sweet kiss
+    "FC027": ("000171", "000172"),  # Vitamin beam
+    "FC028": ("000150", "000151"),  # Ginger witch
+    "FC029": ("000159", "000160"),  # Horn drill
+    "FC030": ("000165", "000166"),  # Sun ember
+    "FC031": ("000174", "000175"),  # Φτιάξτε το δικό σας χυμό
+    "FC069": ("000177", "000178"),  # Φυσικός χυμός πορτοκάλι
+}
+# The site's size options, by their code (the same in every language).
+# Regular: Διπλός, Κανονικός, 400ml, 400ml of «Φτιάξτε το δικό σας χυμό».
+# Large: XLarge, XL, 500ml, 500ml of «Φτιάξτε το δικό σας χυμό».
+REGULAR_SIZE = frozenset({"WOO-OPT-3849", "WOO-OPT-6683", "WOO-OPT-4011", "MYJUICE-400"})
+LARGE_SIZE = frozenset({"WOO-OPT-3850", "WOO-OPT-6684", "WOO-OPT-4012", "MYJUICE-500"})
+
 # Codes that are ours, not xqpos's: temporary codes of new products and options.
 TEMPORARY_CODE = re.compile(r"^(NEW-|WOO)")
 
@@ -40,11 +69,11 @@ PAYMENT_NOTE = {
 
 
 def unsendable_items(order: Order) -> list[str]:
-    """The names of the products xqpos can't take (no xqpos code, or a size is needed)."""
+    """The names of the products xqpos can't take (no xqpos code yet)."""
     names = []
     for item in order.items.all():
         sku = item.product_sku.strip()
-        if not sku or TEMPORARY_CODE.match(sku) or sku in NEEDS_SIZE:
+        if not sku or TEMPORARY_CODE.match(sku):
             names.append(item.product_name)
     return list(dict.fromkeys(names))  # each name once, in order
 
@@ -143,9 +172,11 @@ def _item_lines(item: OrderItem, discounts: list[int]) -> list[dict]:
     1 × €1.89), each with its text, so the sum stays exact.
     """
     price = round(_unit_price(item) * 100)
+    code, size = _code_and_size(item)
     texts = []
     modifiers = list(item.modifiers.all())
-    for modifier in (m for m in modifiers if m.parent_id is None):
+    top_level = (m for m in modifiers if m.parent_id is None)
+    for modifier in (m for m in top_level if m.modifier_sku not in REGULAR_SIZE | LARGE_SIZE):
         children = [m.modifier_name for m in modifiers if m.parent_id == modifier.id]
         texts.append(
             f"{modifier.modifier_name}: {', '.join(children)}"
@@ -157,11 +188,22 @@ def _item_lines(item: OrderItem, discounts: list[int]) -> list[dict]:
     lines = []
     for discount, quantity in sorted(Counter(discounts).items()):
         unit = Decimal(price - discount) / 100
-        lines.append(
-            {"kind": "I", "id": item.product_sku.strip(), "q": str(quantity), "v": _money(unit)}
-        )
+        line = {"kind": "I", "id": code, "q": str(quantity), "v": _money(unit)}
+        if size:
+            line["di"] = size
+        lines.append(line)
         lines.extend({"kind": "M", "name": text} for text in texts)
     return lines
+
+
+def _code_and_size(item: OrderItem) -> tuple[str, str]:
+    """The xqpos code, and the size's child code for sized products ("" if none)."""
+    sku = item.product_sku.strip()
+    if sku not in SIZE_CHILDREN:
+        return sku, ""
+    regular, large = SIZE_CHILDREN[sku]
+    chosen = {m.modifier_sku for m in item.modifiers.all()}
+    return sku, large if chosen & LARGE_SIZE else regular
 
 
 def _notes(order: Order) -> str:

@@ -26,7 +26,10 @@ What tests with `calc` showed (2026-12-07):
   sent as real UTF-8, not `\u` escapes.
 - Products sold in sizes (coffees, juices: parent items with "dimensions" in
   the ΜΕΛΗ export) are refused without a size, and no way of sending the size
-  worked (`#1080 item … child -> [] undefined`). Asked xqpos support.
+  worked (`#1080 item … child -> [] undefined`). Asked xqpos support; their
+  example (2026-12-24): the parent code in `id` and the size's child code in
+  `di` (`{"kind": "I", "id": "FC005", "q": "1", "di": "000064", "v": "2.00"}`).
+  xqpos then adds the size's name under the product itself.
 
 HQ decided: an order goes to the POS **when the store accepts it**; a store
 can also choose to **accept new orders automatically** with its default
@@ -54,11 +57,18 @@ in xqpos, so it goes in the notes with the customer's total); `pay` = CASH,
 with "card on delivery" in the notes. `when` is not sent: scheduled orders
 don't exist yet.
 
+**Sizes.** `payload.SIZE_CHILDREN` lists each sized product's child codes
+(regular, large) from the ΜΕΛΗ export. The customer's size option is found
+by its code (the same in every language): `REGULAR_SIZE` / `LARGE_SIZE`.
+A sized product with no size choice on the site (Φίλτρου) goes as the
+regular size. «Φτιάξτε το δικό σας χυμό» has its own size choice
+(400ml / 500ml +€0.40, codes MYJUICE-400/500), which replaced the separate
+«… XL» product (NEW-017, switched off on 2026-12-24). The size option isn't
+sent as text.
+
 **What can't be sent.** Orders with a product whose code is temporary
-(`NEW-…`, `WOO…`), empty, or a sized parent (`payload.NEEDS_SIZE`) are not
-sent: the portal says "enter it in the POS by hand" and names the products.
-When xqpos explains sizes, only this part changes (a table "product +
-size option → xqpos child code").
+(`NEW-…`, `WOO…`) or empty are not sent: the portal says "enter it in the
+POS by hand" and names the products.
 
 **Never twice.** Errors are split by `client.XqposError.retry`: no answer,
 timeouts and 5xx (POS offline) are retried after 1, 2, 5 and 10 minutes,
@@ -86,8 +96,9 @@ Never in the repository.
 ## Consequences
 
 - Staff stop typing orders, and POS totals match what customers pay.
-- Until xqpos explains sizes, orders with coffees or juices are still
-  entered by hand: most orders. That's the next step.
+- Since 2026-12-24 orders with coffees and juices are sent too (sizes in
+  `di`). A new size option, or a new sized product, needs its code added to
+  the tables in `payload.py`.
 - Product codes must stay right: a wrong code makes xqpos refuse the order
   (shown as "not sent" with xqpos's message), and a new product needs its
   xqpos code before it can be sent.
