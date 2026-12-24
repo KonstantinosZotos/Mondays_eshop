@@ -1568,6 +1568,10 @@ p.split-text {
 .form-section .split-text {
   margin-top: 1.2rem;
 }
+/* «ΕΠΙΚΟΙΝΩΝΙΑΣ» is a long word: on phones the title shrinks with the screen, so it fits. */
+.interest h2 {
+  font-size: min(clamp(3.2rem, 7vw, 7rem), 10.5vw);
+}
 .interest > img {
   position: sticky;
   top: 110px;

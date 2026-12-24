@@ -45,7 +45,7 @@ export const franchise = {
     },
     interest: {
       label: 'ΕΚΔΗΛΩΣΗ ΕΝΔΙΑΦΕΡΟΝΤΟΣ',
-      title: ['ΑΣ', '*ΜΙΛΗΣΟΥΜΕ*'] as [string, string],
+      title: ['ΦΟΡΜΑ', '*ΕΠΙΚΟΙΝΩΝΙΑΣ*'] as [string, string],
       text: 'Στείλτε μας τα στοιχεία σας και την περιοχή που σας ενδιαφέρει, και θα επικοινωνήσουμε μαζί σας.',
       or: 'Προτιμάτε να μιλήσουμε; Καλέστε μας στο',
     },
@@ -90,7 +90,7 @@ export const franchise = {
     },
     interest: {
       label: 'EXPRESS YOUR INTEREST',
-      title: ["LET'S", '*TALK*'] as [string, string],
+      title: ['CONTACT', '*FORM*'] as [string, string],
       text: 'Send us your details and the area you are interested in, and we will get in touch.',
       or: 'Rather talk? Call us on',
     },
