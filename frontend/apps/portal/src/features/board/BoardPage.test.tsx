@@ -101,6 +101,18 @@ describe('orders board', () => {
     )
   })
 
+  it("lists today's finished orders with the date and time they were placed", async () => {
+    const user = userEvent.setup()
+    fakeBoard([{ ...pendingOrder, status: 'completed' }])
+    renderPortal('/stores/kallithea')
+
+    await user.click(await screen.findByText(/Ολοκληρωμένες σήμερα \(1\)/))
+    const row = screen.getByRole('listitem')
+    expect(row).toHaveTextContent('#100245')
+    expect(row).toHaveTextContent('Ολοκληρώθηκε')
+    expect(row).toHaveTextContent('7 Δεκ 2026, 12:00') // Athens time
+  })
+
   it('shows accepted orders with their time and next step', async () => {
     fakeBoard([acceptedOrder])
     renderPortal('/stores/kallithea')

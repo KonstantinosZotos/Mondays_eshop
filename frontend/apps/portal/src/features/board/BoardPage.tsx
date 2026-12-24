@@ -1,4 +1,5 @@
 import type { PortalAction, PortalOrder } from '@mondays/api'
+import { formatDateTime } from '@mondays/web'
 import { useOutletContext, useParams } from 'react-router'
 
 import { usePrint } from '../printing/context'
@@ -98,10 +99,13 @@ export function BoardPage() {
                 {order.status === 'cancelled' && order.pos?.status === 'sent' && (
                   <span className="font-semibold text-red-700">{T.posCancelToo}</span>
                 )}
+                <time dateTime={order.placed_at} className="ml-auto text-stone-600">
+                  {formatDateTime(order.placed_at, 'el')}
+                </time>
                 <button
                   type="button"
                   onClick={() => print({ order, storeName: store.name })}
-                  className="ml-auto underline"
+                  className="underline"
                 >
                   🖨 {T.print}
                 </button>
