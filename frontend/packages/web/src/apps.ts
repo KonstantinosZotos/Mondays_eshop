@@ -3,14 +3,14 @@
  * visitor's phone (the websites show the matching "Get it on" badge).
  */
 
-export const APP_LINKS = {
-  android: 'https://play.google.com/store/apps/details?id=gr.mondayscafe.order',
-  // Filled in once the App Store publishes the app (its Apple ID, from App
-  // Store Connect → App Information). Empty = the App Store badge is hidden.
-  ios: '',
-} as const
-
 export type AppPlatform = 'android' | 'ios'
+
+export const APP_LINKS: Record<AppPlatform, string> = {
+  android: 'https://play.google.com/store/apps/details?id=gr.mondayscafe.order',
+  // Apple ID 6849226202 (App Store Connect → App Information). An empty link
+  // would hide the App Store badge.
+  ios: 'https://apps.apple.com/gr/app/mondays-cafe/id6849226202',
+}
 
 /**
  * The visitor's phone, from the browser: Android, iPhone/iPad, or null for

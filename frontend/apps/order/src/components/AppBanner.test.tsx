@@ -9,6 +9,8 @@ import { AppBanner } from './AppBanner'
 
 const ANDROID =
   'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36'
+const IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'
 const WINDOWS =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36'
 
@@ -51,6 +53,17 @@ describe('the app banner', () => {
     expect(screen.queryByText("The Monday's app")).not.toBeInTheDocument()
   })
 
+  it('offers the App Store on an iPhone', () => {
+    onA(IPHONE)
+    renderBanner('/mondays-kallithea')
+
+    expect(screen.getByRole('link', { name: 'Download on the App Store' })).toHaveAttribute(
+      'href',
+      'https://apps.apple.com/gr/app/mondays-cafe/id6849226202',
+    )
+    expect(screen.queryByRole('link', { name: 'Get it on Google Play' })).not.toBeInTheDocument()
+  })
+
   it('is not shown on computers or at checkout', () => {
     onA(WINDOWS)
     renderBanner()
@@ -69,5 +82,9 @@ describe('the footer badges', () => {
     onA(WINDOWS)
     render(<AppBadges />)
     expect(screen.getByRole('link', { name: 'Get it on Google Play' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Download on the App Store' })).toHaveAttribute(
+      'href',
+      'https://apps.apple.com/gr/app/mondays-cafe/id6849226202',
+    )
   })
 })

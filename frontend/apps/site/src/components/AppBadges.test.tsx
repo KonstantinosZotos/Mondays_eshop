@@ -21,4 +21,15 @@ describe('the app badges', () => {
       screen.queryByRole('link', { name: 'Download on the App Store' }),
     ).not.toBeInTheDocument()
   })
+
+  it('narrow to the App Store on an iPhone', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+    )
+    render(<AppBadges />)
+
+    const link = await screen.findByRole('link', { name: 'Download on the App Store' })
+    expect(link).toHaveAttribute('href', 'https://apps.apple.com/gr/app/mondays-cafe/id6849226202')
+    expect(screen.queryByRole('link', { name: 'Get it on Google Play' })).not.toBeInTheDocument()
+  })
 })

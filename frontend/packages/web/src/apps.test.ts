@@ -24,7 +24,8 @@ describe('appPlatform', () => {
 describe('badgesFor', () => {
   it("shows the phone's own store, or every published store on computers", () => {
     expect(badgesFor('android')).toEqual(['android'])
-    expect(badgesFor(null)).toEqual(APP_LINKS.ios ? ['ios', 'android'] : ['android'])
-    expect(badgesFor('ios')).toEqual(APP_LINKS.ios ? ['ios'] : []) // until the App Store link is set
+    expect(badgesFor('ios')).toEqual(['ios'])
+    expect(badgesFor(null)).toEqual(['ios', 'android'])
+    expect(APP_LINKS.ios).toBe('https://apps.apple.com/gr/app/mondays-cafe/id6849226202')
   })
 })
