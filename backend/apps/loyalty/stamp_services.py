@@ -124,6 +124,30 @@ def stamps_reverse_for_order(*, order) -> int:
     return given_back
 
 
+def stamps_take_back_for_order(*, order) -> int:
+    """
+    A completed order was cancelled (an HQ test order): take back the stamps it
+    earned, as a correction, as far as the card still has them (never below 0).
+    """
+    taken = 0
+    for earned in StampTransaction.objects.filter(order=order, kind=Kind.EARN):
+        with transaction.atomic():
+            card = StampCard.objects.select_for_update().get(pk=earned.card_id)
+            if card.transactions.filter(order=order, kind=Kind.ADJUST).exists():
+                continue  # already taken back
+            stamps = min(earned.stamps, card.stamps_balance)
+            if stamps > 0:
+                _record(
+                    card,
+                    Kind.ADJUST,
+                    -stamps,
+                    order=order,
+                    note=_("Test order: stamps taken back."),
+                )
+                taken += stamps
+    return taken
+
+
 # --- HQ and the daily job ------------------------------------------------------------------
 
 

@@ -7,8 +7,10 @@ in step 8 gives staff a simpler screen for the same actions.)
 
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
+from django.db.models import Sum
 from django.http import HttpRequest, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
+from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
@@ -110,6 +112,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_select_related = ["store"]
     date_hierarchy = "placed_at"
     inlines = [OrderItemInline, OrderEventInline]
+    actions = ["cancel_as_test"]
     fieldsets = [
         (
             None,
@@ -159,6 +162,45 @@ class OrderAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("items__modifiers")
+
+    # --- Test orders -------------------------------------------------------------------
+
+    @admin.action(description=_("Cancel as test order"), permissions=["change"])
+    def cancel_as_test(self, request: HttpRequest, queryset):
+        """
+        Orders placed only to try the site: cancelled (even when completed), so
+        the reports leave them out, with the customer's stamps and points put
+        right and no email or notification. A confirmation page comes first.
+        """
+        orders = list(queryset.select_related("store", "pos").order_by("number"))
+        cancellable = [o for o in orders if o.status not in workflow.FAILED]
+        if request.POST.get("confirm") == "yes":
+            done = 0
+            for order in cancellable:
+                try:
+                    workflow.order_cancel_as_test(order=order, actor=request.user)
+                    done += 1
+                except OrderStatusError as error:  # changed meanwhile
+                    self.message_user(request, f"#{order.number}: {error}", messages.ERROR)
+            self.message_user(
+                request,
+                _("%(count)s orders cancelled as test orders.") % {"count": done},
+                messages.SUCCESS,
+            )
+            return None  # back to the list
+        return TemplateResponse(
+            request,
+            "admin/orders/order/cancel_as_test.html",
+            {
+                **self.admin_site.each_context(request),
+                "title": _("Cancel as test orders"),
+                "opts": self.model._meta,
+                "rows": [_test_order_summary(order) for order in cancellable],
+                "skipped": [o for o in orders if o not in cancellable],
+                "selected": [o.pk for o in orders],
+                "action_checkbox_name": admin.helpers.ACTION_CHECKBOX_NAME,
+            },
+        )
 
     # --- Staff actions -------------------------------------------------------------------
 
@@ -213,6 +255,25 @@ class OrderAdmin(admin.ModelAdmin):
                 "default_minutes": default_minutes,
             }
         return super().change_view(request, object_id, form_url, extra_context)
+
+
+def _sum(rows, field: str, **kinds) -> int:
+    return rows.filter(**kinds).aggregate(total=Sum(field))["total"] or 0
+
+
+def _test_order_summary(order: Order) -> dict:
+    """What cancelling this test order changes, for the confirmation page."""
+    stamps = order.stamp_transactions.all()
+    points = order.points_transactions.all()
+    pos = getattr(order, "pos", None)
+    return {
+        "order": order,
+        "stamps_used": -_sum(stamps, "stamps", kind="redeem"),
+        "stamps_earned": _sum(stamps, "stamps", kind="earn"),
+        "points_used": -_sum(points, "points", kind="redeem"),
+        "points_earned": _sum(points, "points", kind__in=["earn", "welcome"]),
+        "in_pos": bool(pos and pos.status == "sent"),
+    }
 
 
 @admin.register(BlockedCustomer)

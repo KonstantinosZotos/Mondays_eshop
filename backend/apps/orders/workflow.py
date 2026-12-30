@@ -116,6 +116,27 @@ def order_complete(*, order: Order, actor: User) -> Order:
     return _change_status(order, S.COMPLETED, actor=actor, completed_at=timezone.now())
 
 
+# Already out of every report and given back: a test order in these needs nothing.
+FAILED = {S.REJECTED, S.NOT_RESPONDED, S.CANCELLED}
+
+
+def order_cancel_as_test(*, order: Order, actor: User) -> Order:
+    """
+    HQ: an order placed only to try the site is cancelled, whatever its status
+    (even completed), so the reports leave it out. Loyalty gives back the stamps
+    and points it used and takes back what it earned. The customer gets no email
+    or notification. The order stays, cancelled, with the reason in its history.
+    """
+    return _change_status(
+        order,
+        S.CANCELLED,
+        actor=actor,
+        note=_("Test order: cancelled by HQ."),
+        allowed=lambda locked: locked.status not in FAILED,
+        notify=False,
+    )
+
+
 def order_cancel_by_store(*, order: Order, actor: User, reason: str) -> Order:
     """Rare: the store can't finish an accepted order (e.g. a power cut)."""
     return _change_status(order, S.CANCELLED, actor=actor, note=reason, rejection_reason=reason)
@@ -248,11 +269,13 @@ def _change_status(
     actor: User | None = None,
     note: str = "",
     allowed: Callable[[Order], bool] | None = None,
+    notify: bool = True,
     **fields,
 ) -> Order:
     """
     `allowed` replaces the usual status-flow check, for system changes with
     their own rule (auto-complete). It sees the order after locking it.
+    `notify=False` tells listeners not to email or notify the customer.
     """
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
@@ -277,7 +300,11 @@ def _change_status(
         )
     transaction.on_commit(
         lambda: order_status_changed.send(
-            sender=Order, order=order, from_status=from_status, to_status=to_status
+            sender=Order,
+            order=order,
+            from_status=from_status,
+            to_status=to_status,
+            notify=notify,
         )
     )
     return order

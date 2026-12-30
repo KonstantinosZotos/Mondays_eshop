@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+{% comment %}
+  The confirmation page of the "Cancel as test order" action: what will change
+  for each order before anything is done.
+{% endcomment %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<p>{% blocktranslate %}These orders will be <strong>cancelled</strong>, even if they were completed, and the reports will leave them out. For each customer, the stamps and points an order used are given back and the ones it earned are taken back. The customers get <strong>no email or notification</strong>. The orders stay in admin, cancelled, with the reason in their history.{% endblocktranslate %}</p>
+
+{% if rows %}
+<table style="width: 100%; margin: 1rem 0">
+  <thead>
+    <tr>
+      <th>{% translate "Order" %}</th>
+      <th>{% translate "Store" %}</th>
+      <th>{% translate "Status" %}</th>
+      <th>{% translate "Customer" %}</th>
+      <th>{% translate "Stamps given back" %}</th>
+      <th>{% translate "Stamps taken back" %}</th>
+      <th>{% translate "Points given back" %}</th>
+      <th>{% translate "Points taken back" %}</th>
+      <th>{% translate "POS" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td><a href="{% url opts|admin_urlname:'change' row.order.pk %}">#{{ row.order.number }}</a></td>
+      <td>{{ row.order.store.name }}</td>
+      <td>{{ row.order.get_status_display }}</td>
+      <td>{{ row.order.customer_name }}</td>
+      <td>{{ row.stamps_used|default:"–" }}</td>
+      <td>{{ row.stamps_earned|default:"–" }}</td>
+      <td>{{ row.points_used|default:"–" }}</td>
+      <td>{{ row.points_earned|default:"–" }}</td>
+      <td>{% if row.in_pos %}<strong style="color: var(--error-fg)">{% translate "In the POS: cancel it there too" %}</strong>{% else %}–{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if skipped %}
+<p>{% translate "Already rejected, unanswered or cancelled (nothing to do):" %}
+  {% for order in skipped %}#{{ order.number }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+
+<form method="post">{% csrf_token %}
+  {% for pk in selected %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ pk }}">{% endfor %}
+  <input type="hidden" name="action" value="cancel_as_test">
+  <input type="hidden" name="confirm" value="yes">
+  {% if rows %}
+  <input type="submit" value="{% translate 'Yes, cancel them as test orders' %}">
+  {% endif %}
+  <a href="{% url opts|admin_urlname:'changelist' %}" class="button cancel-link">{% translate "No, take me back" %}</a>
+</form>
+{% endblock %}

@@ -127,6 +127,27 @@ def points_reverse_for_order(*, order) -> int:
     return -used.points
 
 
+def points_take_back_for_order(*, order) -> int:
+    """
+    A completed order was cancelled (an HQ test order): take back the points it
+    earned (with a welcome bonus), as a correction, never below 0.
+    """
+    earned = PointsTransaction.objects.filter(order=order, kind__in=[Kind.EARN, Kind.WELCOME])
+    if not earned:
+        return 0
+    with transaction.atomic():
+        account = LoyaltyAccount.objects.select_for_update().get(pk=earned[0].account_id)
+        if account.transactions.filter(order=order, kind=Kind.ADJUST).exists():
+            return 0  # already taken back
+        points = min(sum(row.points for row in earned), account.points_balance)
+        if points <= 0:
+            return 0
+        _record(
+            account, Kind.ADJUST, -points, order=order, note=_("Test order: points taken back.")
+        )
+    return points
+
+
 # --- HQ and the daily job ------------------------------------------------------------------
 
 
