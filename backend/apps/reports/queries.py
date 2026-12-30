@@ -8,6 +8,8 @@ unanswered and cancelled orders are "lost" and only appear as such.
 """
 
 from collections import Counter, defaultdict
+from dataclasses import replace
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F, Q, Sum
@@ -58,6 +60,12 @@ def orders_in(f: Filters):
 
 def sales(f: Filters):
     return orders_in(f).filter(status__in=SALE_STATUSES)
+
+
+def sales_before(f: Filters):
+    """The sales before the period, with the same store / fulfilment / channel filters."""
+    first_ever = date(2020, 1, 1)  # before the shop opened online (date.min overflows in UTC)
+    return sales(replace(f, first_day=first_ever, last_day=f.first_day - timedelta(days=1)))
 
 
 def _money(value) -> Money:
@@ -508,7 +516,7 @@ def discounts(f: Filters) -> Report:
         )
     )
     report.tables.append(_stamps_table(sold))
-    report.tables.append(_stamps_per_store_table(sold))
+    report.tables.append(_stamps_per_store_table(f, sold))
     report.tables.append(_points_table(sold))
     for source, key, title, field in [
         (OrderDiscount.Source.COUPON, "coupons", _("Coupons"), "code"),
@@ -589,13 +597,26 @@ def _stamps_table(sold) -> Table:
 STAMPS_PER_KG_OF_COFFEE = 50
 
 
-def _stamps_per_store_table(sold) -> Table:
-    """Stamps redeemed per store, the rewards' value, and the coffee owed for them."""
-    redeemed = (
-        StampTransaction.objects.filter(order__in=sold, kind=StampTransaction.Kind.REDEEM)
+def _redeemed_per_store(orders) -> dict[int, dict]:
+    """Per store: the stamp rewards given in these orders and the stamps they used."""
+    return {
+        row["order__store_id"]: {"rewards": row["rewards"], "stamps": -(row["stamps"] or 0)}
+        for row in StampTransaction.objects.filter(
+            order__in=orders, kind=StampTransaction.Kind.REDEEM
+        )
         .values("order__store_id")
         .annotate(rewards=Count("id"), stamps=Sum("stamps"))
-    )
+    }
+
+
+def _stamps_per_store_table(f: Filters, sold) -> Table:
+    """
+    Stamps redeemed per store, the rewards' value (and average), and the coffee
+    owed for them. The stamps that didn't make a whole kilo before the period
+    carry over into it, so no stamp is ever lost between two reports.
+    """
+    redeemed = _redeemed_per_store(sold)
+    before = _redeemed_per_store(sales_before(f))
     values = dict(
         OrderDiscount.objects.filter(order__in=sold, source=OrderDiscount.Source.STAMP_REWARD)
         .values("order__store_id")
@@ -611,47 +632,51 @@ def _stamps_per_store_table(sold) -> Table:
             _("Rewards"),
             _("Stamps redeemed"),
             _("Value of rewards"),
-            _("Average value per stamp"),
+            _("Average value per reward"),
+            _("Carried over"),
             _("Coffee (kg)"),
             _("Stamps left over"),
         ],
         note=_(
-            "1 kg of coffee for every %(stamps)s stamps redeemed at the store. The stamps left "
-            "over don't make a whole kilo yet: carry them over to the next period."
+            "1 kg of coffee for every %(stamps)s stamps redeemed at the store. Stamps that "
+            "didn't make a whole kilo before this period are carried over and counted here; "
+            "the stamps left over carry over to the next period by themselves."
         )
         % {"stamps": STAMPS_PER_KG_OF_COFFEE},
     )
-    totals = {"rewards": 0, "stamps": 0, "value": ZERO}
     rows = []
-    for row in redeemed:
-        stamps = -(row["stamps"] or 0)
-        value = values.get(row["order__store_id"]) or ZERO
-        rows.append((names.get(row["order__store_id"], "?"), row["rewards"], stamps, value))
-        totals["rewards"] += row["rewards"]
-        totals["stamps"] += stamps
-        totals["value"] += value
-    for name, rewards, stamps, value in sorted(rows, key=lambda r: -r[2]):
-        kilos, left = divmod(stamps, STAMPS_PER_KG_OF_COFFEE)
-        table.rows.append(
+    for store_id in redeemed.keys() | before.keys():
+        now = redeemed.get(store_id, {"rewards": 0, "stamps": 0})
+        carried = before.get(store_id, {"stamps": 0})["stamps"] % STAMPS_PER_KG_OF_COFFEE
+        if not now["stamps"] and not carried:
+            continue
+        kilos, left = divmod(carried + now["stamps"], STAMPS_PER_KG_OF_COFFEE)
+        value = values.get(store_id) or ZERO
+        rows.append(
             [
-                name,
-                rewards,
-                stamps,
+                names.get(store_id, "?"),
+                now["rewards"],
+                now["stamps"],
                 Money(value),
-                Money(value / stamps if stamps else ZERO),
+                Money(value / now["rewards"] if now["rewards"] else ZERO),  # (2.08 + 2.25) / 2
+                carried,
                 kilos,
                 left,
             ]
         )
+    table.rows = sorted(rows, key=lambda row: (-row[2], row[0]))
     if len(table.rows) > 1:
+        rewards = sum(row[1] for row in table.rows)
+        value = sum((row[3].value for row in table.rows), ZERO)
         table.total = [
             _("Total"),
-            totals["rewards"],
-            totals["stamps"],
-            Money(totals["value"]),
-            Money(totals["value"] / totals["stamps"] if totals["stamps"] else ZERO),
+            rewards,
+            sum(row[2] for row in table.rows),
+            Money(value),
+            Money(value / rewards if rewards else ZERO),
             sum(row[5] for row in table.rows),
-            "",
+            sum(row[6] for row in table.rows),
+            sum(row[7] for row in table.rows),
         ]
     return table
 

@@ -2562,8 +2562,8 @@ msgid "Stamps redeemed"
 msgstr "Εξαργυρωμένες σφραγίδες"
 
 #: apps/reports/queries.py:614
-msgid "Average value per stamp"
-msgstr "Μέση αξία ανά σφραγίδα"
+msgid "Average value per reward"
+msgstr "Μέση αξία δώρου"
 
 #: apps/reports/queries.py:615
 msgid "Coffee (kg)"
@@ -2577,9 +2577,13 @@ msgstr "Σφραγίδες υπόλοιπο"
 #: apps/reports/queries.py:619
 #, python-format
 msgid ""
-"1 kg of coffee for every %(stamps)s stamps redeemed at the store. The stamps "
-"left over don't make a whole kilo yet: carry them over to the next period."
-msgstr "1 kg καφέ για κάθε %(stamps)s σφραγίδες που εξαργυρώθηκαν στο κατάστημα. Το υπόλοιπο σφραγίδων δεν συμπληρώνει ακόμα ολόκληρο κιλό: μεταφέρεται στην επόμενη περίοδο."
+"1 kg of coffee for every %(stamps)s stamps redeemed at the store. Stamps that "
+"didn't make a whole kilo before this period are carried over and counted here; "
+"the stamps left over carry over to the next period by themselves."
+msgstr "1 kg καφέ για κάθε %(stamps)s σφραγίδες που εξαργυρώθηκαν στο κατάστημα. Οι σφραγίδες που δεν συμπλήρωσαν ολόκληρο κιλό πριν από αυτή την περίοδο μεταφέρονται και μετράνε εδώ· το υπόλοιπο μεταφέρεται μόνο του στην επόμενη περίοδο."
+
+msgid "Carried over"
+msgstr "Μεταφορά από πριν"
 
 #
 #: apps/reports/queries.py:674
