@@ -391,25 +391,25 @@ def test_stamps_redeemed_per_store_and_the_coffee_owed(stores, freddo, user):
         )
         StampTransaction.objects.create(card=card, kind="redeem", stamps=-8, order=order)
 
-    for _ in range(14):  # 112 stamps: 2 kg, 12 left over
+    for _ in range(53):  # 53 rewards: 1 kg (for 50 rewards), 3 left over
         reward(kallithea, "3.00")
     reward(kallithea, "3.00", status="rejected")  # given back: doesn't count
     reward(tavros, "2.08")  # a freddo espresso
-    reward(tavros, "2.25")  # a cappuccino, another day: 16 stamps, no kilo yet
+    reward(tavros, "2.25")  # a cappuccino, another day: 2 rewards, no kilo yet
 
     table = discounts(THE_DAY).table("stamps_stores")
     by_store = {row[0]: row[1:] for row in rows_of(table)}
     # rewards, stamps, value, average value per reward, carried over, kg, left over
-    assert by_store["Store kallithea"] == [14, 112, Decimal("42.00"), Decimal("3.00"), 0, 2, 12]
-    assert by_store["Store tavros"] == [2, 16, Decimal("4.33"), Decimal("2.165"), 0, 0, 16]
+    assert by_store["Store kallithea"] == [53, 424, Decimal("159.00"), Decimal("3.00"), 0, 1, 3]
+    assert by_store["Store tavros"] == [2, 16, Decimal("4.33"), Decimal("2.165"), 0, 0, 2]
     with translation.override("el"):
         assert table.rows[1][4].show() == "2,17 €"  # rounded to the cent, as admin shows it
-    assert table.total[2] == 128
-    assert table.total[4].value == Decimal("46.33") / 16  # the average over every reward
-    assert table.total[6] == 2
+    assert table.total[1] == 55
+    assert table.total[4].value == Decimal("163.33") / 55  # the average over every reward
+    assert table.total[6] == 1
 
 
-def test_stamps_that_didnt_make_a_kilo_carry_over_to_the_next_period(stores, freddo, user):
+def test_rewards_that_didnt_make_a_kilo_carry_over_to_the_next_period(stores, freddo, user):
     kallithea, tavros = stores
     program = StampCardProgram.objects.create(name_el="Κάρτα", is_active=True, stamps_required=5)
     card = StampCard.objects.create(program=program, user=user)
@@ -424,17 +424,17 @@ def test_stamps_that_didnt_make_a_kilo_carry_over_to_the_next_period(stores, fre
         StampTransaction.objects.create(card=card, kind="redeem", stamps=-5, order=order)
 
     last_month = DAY - timedelta(days=30)
-    for _ in range(14):  # 70 stamps before the period: 1 kg given then, 20 carried over
+    for _ in range(70):  # 70 rewards before the period: 1 kg given then, 20 carried over
         reward(kallithea, last_month)
-    for _ in range(7):  # 35 stamps in the period: 20 + 35 = 55 -> 1 kg, 5 left over
+    for _ in range(35):  # 35 rewards in the period: 20 + 35 = 55 -> 1 kg, 5 left over
         reward(kallithea, DAY)
-    for _ in range(6):  # 30 stamps before, none in the period: still shown, nothing owed
+    for _ in range(30):  # 30 rewards before, none in the period: still shown, nothing owed
         reward(tavros, last_month)
 
     by_store = {row[0]: row[1:] for row in rows_of(discounts(THE_DAY).table("stamps_stores"))}
 
     # rewards, stamps, value, average value per reward, carried over, kg, left over
-    assert by_store["Store kallithea"] == [7, 35, Decimal("14.00"), Decimal("2.00"), 20, 1, 5]
+    assert by_store["Store kallithea"] == [35, 175, Decimal("70.00"), Decimal("2.00"), 20, 1, 5]
     assert by_store["Store tavros"] == [0, 0, Decimal("0"), Decimal("0"), 30, 0, 30]
 
 

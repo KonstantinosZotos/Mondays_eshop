@@ -2577,13 +2577,16 @@ msgstr "Σφραγίδες υπόλοιπο"
 #: apps/reports/queries.py:619
 #, python-format
 msgid ""
-"1 kg of coffee for every %(stamps)s stamps redeemed at the store. Stamps that "
+"1 kg of coffee for every %(rewards)s rewards given at the store. Rewards that "
 "didn't make a whole kilo before this period are carried over and counted here; "
-"the stamps left over carry over to the next period by themselves."
-msgstr "1 kg καφέ για κάθε %(stamps)s σφραγίδες που εξαργυρώθηκαν στο κατάστημα. Οι σφραγίδες που δεν συμπλήρωσαν ολόκληρο κιλό πριν από αυτή την περίοδο μεταφέρονται και μετράνε εδώ· το υπόλοιπο μεταφέρεται μόνο του στην επόμενη περίοδο."
+"the rewards left over carry over to the next period by themselves."
+msgstr "1 kg καφέ για κάθε %(rewards)s δώρα που δόθηκαν στο κατάστημα. Τα δώρα που δεν συμπλήρωσαν ολόκληρο κιλό πριν από αυτή την περίοδο μεταφέρονται και μετράνε εδώ· το υπόλοιπο μεταφέρεται μόνο του στην επόμενη περίοδο."
 
-msgid "Carried over"
-msgstr "Μεταφορά από πριν"
+msgid "Rewards carried over"
+msgstr "Δώρα από πριν"
+
+msgid "Rewards left over"
+msgstr "Δώρα υπόλοιπο"
 
 #
 #: apps/reports/queries.py:674

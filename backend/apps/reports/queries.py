@@ -592,13 +592,13 @@ def _stamps_table(sold) -> Table:
     return table
 
 
-# Monday's gives a store 1 kg of coffee for every 50 stamps redeemed there
-# (a marketing campaign that pays the stores back for the free products).
-STAMPS_PER_KG_OF_COFFEE = 50
+# Monday's gives a store 1 kg of coffee for every 50 stamp-card rewards (free
+# products) given there: a marketing campaign that pays the stores back.
+REWARDS_PER_KG_OF_COFFEE = 50
 
 
 def _redeemed_per_store(orders) -> dict[int, dict]:
-    """Per store: the stamp rewards given in these orders and the stamps they used."""
+    """Per store: the stamp rewards given in these orders (one full card each) and their stamps."""
     return {
         row["order__store_id"]: {"rewards": row["rewards"], "stamps": -(row["stamps"] or 0)}
         for row in StampTransaction.objects.filter(
@@ -611,9 +611,9 @@ def _redeemed_per_store(orders) -> dict[int, dict]:
 
 def _stamps_per_store_table(f: Filters, sold) -> Table:
     """
-    Stamps redeemed per store, the rewards' value (and average), and the coffee
-    owed for them. The stamps that didn't make a whole kilo before the period
-    carry over into it, so no stamp is ever lost between two reports.
+    Stamp rewards per store, their value (and average), and the coffee owed for
+    them. The rewards that didn't make a whole kilo before the period carry over
+    into it, so no reward is ever lost between two reports.
     """
     redeemed = _redeemed_per_store(sold)
     before = _redeemed_per_store(sales_before(f))
@@ -633,24 +633,24 @@ def _stamps_per_store_table(f: Filters, sold) -> Table:
             _("Stamps redeemed"),
             _("Value of rewards"),
             _("Average value per reward"),
-            _("Carried over"),
+            _("Rewards carried over"),
             _("Coffee (kg)"),
-            _("Stamps left over"),
+            _("Rewards left over"),
         ],
         note=_(
-            "1 kg of coffee for every %(stamps)s stamps redeemed at the store. Stamps that "
+            "1 kg of coffee for every %(rewards)s rewards given at the store. Rewards that "
             "didn't make a whole kilo before this period are carried over and counted here; "
-            "the stamps left over carry over to the next period by themselves."
+            "the rewards left over carry over to the next period by themselves."
         )
-        % {"stamps": STAMPS_PER_KG_OF_COFFEE},
+        % {"rewards": REWARDS_PER_KG_OF_COFFEE},
     )
     rows = []
     for store_id in redeemed.keys() | before.keys():
         now = redeemed.get(store_id, {"rewards": 0, "stamps": 0})
-        carried = before.get(store_id, {"stamps": 0})["stamps"] % STAMPS_PER_KG_OF_COFFEE
-        if not now["stamps"] and not carried:
+        carried = before.get(store_id, {"rewards": 0})["rewards"] % REWARDS_PER_KG_OF_COFFEE
+        if not now["rewards"] and not carried:
             continue
-        kilos, left = divmod(carried + now["stamps"], STAMPS_PER_KG_OF_COFFEE)
+        kilos, left = divmod(carried + now["rewards"], REWARDS_PER_KG_OF_COFFEE)
         value = values.get(store_id) or ZERO
         rows.append(
             [
