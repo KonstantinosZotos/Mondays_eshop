@@ -31,6 +31,7 @@ from apps.stores.selectors import store_delivers_to
 from .models import (
     PAYMENT_METHODS_FOR,
     BlockedCustomer,
+    Channel,
     Order,
     OrderDiscount,
     OrderEvent,
@@ -83,6 +84,7 @@ class Checkout:
     coupon_code: str = ""
     use_points: bool = False  # logged-in customers: pay part with points
     save_stamp_cards: tuple[int, ...] = ()  # full cards the customer keeps for later
+    channel: str = Channel.WEBSITE  # website or the mobile app
 
 
 class CheckoutError(Exception):
@@ -264,6 +266,7 @@ def _create_order(checkout: Checkout, quote: CheckoutQuote, now: datetime) -> Or
         user=checkout.user,
         store=checkout.store,
         fulfilment=checkout.fulfilment,
+        channel=checkout.channel,
         language=checkout.language,
         customer_name=customer.name,
         customer_email=_customer_email(checkout),

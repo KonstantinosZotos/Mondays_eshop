@@ -101,16 +101,30 @@ class OrderAdmin(admin.ModelAdmin):
         "store",
         "status",
         "fulfilment",
+        "channel",
         "customer_name",
         "total",
     ]
-    list_filter = ["status", "store", "fulfilment", "payment_method"]
+    list_filter = ["status", "store", "fulfilment", "channel", "payment_method"]
     search_fields = ["number", "customer_name__unaccent", "customer_email", "customer_phone"]
     list_select_related = ["store"]
     date_hierarchy = "placed_at"
     inlines = [OrderItemInline, OrderEventInline]
     fieldsets = [
-        (None, {"fields": ["number", "status", "store", "fulfilment", "placed_at", "accept_by"]}),
+        (
+            None,
+            {
+                "fields": [
+                    "number",
+                    "status",
+                    "store",
+                    "fulfilment",
+                    "channel",
+                    "placed_at",
+                    "accept_by",
+                ]
+            },
+        ),
         (
             _("Customer"),
             {"fields": ["customer_name", "customer_email", "customer_phone", "user", "language"]},
